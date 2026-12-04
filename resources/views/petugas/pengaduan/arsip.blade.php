@@ -1,1857 +1,845 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('petugas.petugas')
 
-<head>
+@section('title', 'Arsip Pengaduan - SIPMAS')
 
-    <meta charset="UTF-8">
+@section('breadcrumb')
+    <strong>Arsip Pengaduan</strong>
+@endsection
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+@push('styles')
+<style>
+    /* =========================================================
+       ARSIP PENGADUAN
+       Tampilan mengikuti desain SIPMAS Petugas
+    ========================================================= */
 
-    <title>Arsip Pengaduan - SIPMAS</title>
+    .arsip-page {
+        width: 100%;
+    }
 
+    .arsip-heading {
+        margin-bottom: 20px;
+    }
 
-    <style>
+    .arsip-heading h1 {
+        margin: 0 0 4px;
+        color: #243b53;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
 
-        * {
-            box-sizing: border-box;
+    .arsip-heading p {
+        margin: 0;
+        color: #7890a6;
+        font-size: 14px;
+    }
+
+    /* FILTER */
+
+    .arsip-filter-card {
+        background: #ffffff;
+        border: 1px solid #dfe7ef;
+        border-radius: 9px;
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .arsip-filter {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) 180px 180px 180px;
+        gap: 10px;
+    }
+
+    .arsip-input,
+    .arsip-select {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #d7e1ea;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #334e68;
+        font-size: 13px;
+        padding: 0 14px;
+        outline: none;
+    }
+
+    .arsip-input {
+        padding-left: 38px;
+    }
+
+    .arsip-input-wrap {
+        position: relative;
+    }
+
+    .arsip-input-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8ca0b3;
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    .arsip-input:focus,
+    .arsip-select:focus {
+        border-color: #3b7db5;
+        box-shadow: 0 0 0 2px rgba(59, 125, 181, 0.08);
+    }
+
+    /* TABLE CARD */
+
+    .arsip-table-card {
+        background: #ffffff;
+        border: 1px solid #dfe7ef;
+        border-radius: 9px;
+        overflow: hidden;
+    }
+
+    .arsip-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .arsip-table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: collapse;
+    }
+
+    .arsip-table thead th {
+        height: 44px;
+        padding: 0 12px;
+        background: #f8fafc;
+        border-bottom: 1px solid #dfe7ef;
+        color: #71859a;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+        white-space: nowrap;
+    }
+
+    .arsip-table tbody td {
+        height: 48px;
+        padding: 0 12px;
+        border-bottom: 1px solid #e5ebf1;
+        color: #334e68;
+        font-size: 13px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .arsip-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .arsip-table tbody tr:hover {
+        background: #fbfdff;
+    }
+
+    .arsip-ticket {
+        color: #2e6ea5;
+        font-weight: 700;
+    }
+
+    .arsip-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 61px;
+        padding: 5px 10px;
+        border-radius: 14px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .arsip-status.selesai {
+        background: #d9f2e3;
+        color: #258057;
+    }
+
+    .arsip-status.ditolak {
+        background: #ffdede;
+        color: #d24e55;
+    }
+
+    .arsip-rating {
+        color: #e5a51b;
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+
+    .arsip-rating-empty {
+        color: #8fa0af;
+        font-size: 13px;
+    }
+
+    .arsip-view {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 29px;
+        min-width: 53px;
+        padding: 0 12px;
+        border: 1px solid #b9cee0;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #2f6595;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .arsip-view:hover {
+        background: #eef5fb;
+        border-color: #8fb1cf;
+    }
+
+    /* EMPTY */
+
+    .arsip-empty {
+        text-align: center;
+        padding: 45px 20px !important;
+        color: #8a9bac !important;
+    }
+
+    /* FOOTER TABLE */
+
+    .arsip-table-footer {
+        min-height: 54px;
+        padding: 0 12px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+        border-top: 1px solid #e5ebf1;
+        background: #ffffff;
+    }
+
+    .arsip-total {
+        margin-right: 8px;
+        color: #8294a6;
+        font-size: 12px;
+    }
+
+    .arsip-page-btn {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #cbd8e4;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #71859a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    .arsip-page-btn:hover {
+        background: #f2f7fb;
+    }
+
+    .arsip-page-btn.active {
+        background: #356fa4;
+        border-color: #356fa4;
+        color: #ffffff;
+    }
+
+    /* INFO */
+
+    .arsip-info {
+        margin-top: 12px;
+        min-height: 40px;
+        padding: 10px 14px;
+        border: 1px solid #c7def5;
+        background: #edf6ff;
+        border-radius: 7px;
+        color: #2d6ca5;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+    }
+
+    .arsip-info-icon {
+        margin-right: 7px;
+        font-size: 14px;
+    }
+
+    .arsip-info strong {
+        font-weight: 700;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
+        .arsip-filter {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .arsip-heading h1 {
+            font-size: 24px;
         }
 
-
-        body {
-            margin: 0;
-
-            font-family:
-                Arial,
-                Helvetica,
-                sans-serif;
-
-            background: #f3f7fb;
-
-            color: #253b53;
+        .arsip-filter {
+            grid-template-columns: 1fr;
         }
 
-
-        /* =====================================================
-           SIDEBAR
-        ===================================================== */
-
-        .sidebar {
-
-            position: fixed;
-
-            left: 0;
-            top: 0;
-            bottom: 0;
-
-            width: 270px;
-
-            background: #10324f;
-
-            color: white;
-
-            padding: 20px 14px;
-
-            overflow-y: auto;
-
-            z-index: 100;
-        }
-
-
-        .brand {
-            padding: 0 8px 18px;
-        }
-
-
-        .brand-name {
-
-            font-size: 23px;
-
-            font-weight: 700;
-
-            letter-spacing: .2px;
-        }
-
-
-        .brand-subtitle {
-
-            margin-top: 3px;
-
-            font-size: 8px;
-
-            line-height: 1.5;
-
-            color: #a9bfd0;
-        }
-
-
-        .sidebar-line {
-
-            height: 1px;
-
-            background: rgba(
-                255,
-                255,
-                255,
-                .08
-            );
-
-            margin: 0 0 18px;
-        }
-
-
-        .menu-title {
-
-            font-size: 9px;
-
-            color: #89a5ba;
-
-            margin:
-
-                0 8px 9px;
-
-            text-transform: uppercase;
-        }
-
-
-        .menu {
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 4px;
-        }
-
-
-        .menu a {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            min-height: 38px;
-
-            padding: 9px 9px;
-
-            border-radius: 7px;
-
-            color: #e2edf5;
-
-            text-decoration: none;
-
-            font-size: 13px;
-
-            transition: .2s;
-        }
-
-
-        .menu a:hover {
-
-            background: rgba(
-                255,
-                255,
-                255,
-                .08
-            );
-        }
-
-
-        .menu a.active {
-
-            background: #2f6695;
-
-            color: white;
-        }
-
-
-        .menu-icon {
-
-            width: 18px;
-
-            text-align: center;
-
-            font-size: 15px;
-
-            flex-shrink: 0;
-        }
-
-
-        .badge {
-
-            margin-left: auto;
-
-            min-width: 18px;
-
-            height: 18px;
-
-            padding: 0 5px;
-
-            display: flex;
-
-            align-items: center;
-
+        .arsip-table-footer {
             justify-content: center;
-
-            border-radius: 5px;
-
-            background: #ff7272;
-
-            color: white;
-
-            font-size: 9px;
-
-            font-weight: 700;
+            flex-wrap: wrap;
+            padding: 10px;
         }
+    }
+</style>
+@endpush
 
 
-        /* =====================================================
-           PROFILE
-        ===================================================== */
+@section('content')
 
-        .sidebar-bottom {
+<div class="arsip-page">
 
-            position: absolute;
+    {{-- JUDUL --}}
 
-            left: 14px;
+    <div class="arsip-heading">
 
-            right: 14px;
+        <h1>
+            Arsip Pengaduan
+        </h1>
 
-            bottom: 18px;
-
-            padding-top: 14px;
-
-            border-top: 1px solid
-                rgba(
-                    255,
-                    255,
-                    255,
-                    .08
-                );
-        }
-
-
-        .profile {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 9px;
-        }
-
-
-        .profile-avatar {
-
-            width: 28px;
-
-            height: 28px;
-
-            border-radius: 50%;
-
-            background: #286a9c;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-size: 9px;
-
-            font-weight: 700;
-        }
-
-
-        .profile-name {
-
-            font-size: 9px;
-
-            font-weight: 700;
-        }
-
-
-        .profile-role {
-
-            margin-top: 2px;
-
-            color: #a9bfd0;
-
-            font-size: 8px;
-        }
-
-
-        .logout {
-
-            margin-top: 10px;
-
-            color: #a9bfd0;
-
-            font-size: 9px;
-
-            text-decoration: none;
-        }
-
-
-        .logout:hover {
-
-            color: white;
-        }
-
-
-        /* =====================================================
-           MAIN
-        ===================================================== */
-
-        .main {
-
-            margin-left: 270px;
-
-            min-height: 100vh;
-
-            background: #f3f7fb;
-        }
-
-
-        /* =====================================================
-           TOPBAR
-        ===================================================== */
-
-        .topbar {
-
-            height: 43px;
-
-            background: white;
-
-            border-top: 3px solid #1787df;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            padding: 0 24px;
-
-            border-bottom: 1px solid
-                #e5edf4;
-        }
-
-
-        .breadcrumb {
-
-            color: #8298ab;
-
-            font-size: 10px;
-        }
-
-
-        .breadcrumb span {
-
-            color: #45637d;
-        }
-
-
-        .top-search {
-
-            width: 220px;
-
-            height: 31px;
-
-            border: 1px solid #d8e4ef;
-
-            border-radius: 5px;
-
-            display: flex;
-
-            align-items: center;
-
-            padding: 0 9px;
-
-            gap: 7px;
-
-            background: white;
-        }
-
-
-        .top-search span {
-
-            color: #7190aa;
-
-            font-size: 13px;
-        }
-
-
-        .top-search input {
-
-            width: 100%;
-
-            border: 0;
-
-            outline: none;
-
-            font-size: 9px;
-
-            color: #536d84;
-        }
-
-
-        .top-search input::placeholder {
-
-            color: #9db0c1;
-        }
-
-
-        /* =====================================================
-           CONTENT
-        ===================================================== */
-
-        .content {
-
-            padding: 27px 22px 50px;
-        }
-
-
-        .title-area {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            margin-bottom: 15px;
-        }
-
-
-        .title-icon {
-
-            width: 30px;
-
-            height: 30px;
-
-            border-radius: 6px;
-
-            background: #4da6f5;
-
-            color: white;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-size: 17px;
-        }
-
-
-        .page-title {
-
-            margin: 0;
-
-            font-size: 20px;
-
-            color: #173b61;
-
-            font-weight: 700;
-        }
-
-
-        .page-subtitle {
-
-            margin-top: 3px;
-
-            color: #89a2b8;
-
-            font-size: 9px;
-        }
-
-
-        /* =====================================================
-           FILTER
-        ===================================================== */
-
-        .filter-card {
-
-            background: white;
-
-            border: 1px solid #e0eaf3;
-
-            border-radius: 8px;
-
-            padding: 16px;
-
-            margin-bottom: 15px;
-
-            box-shadow:
-                0 1px 3px
-                rgba(
-                    26,
-                    66,
-                    98,
-                    .03
-                );
-        }
-
-
-        .filter-grid {
-
-            display: grid;
-
-            grid-template-columns:
-                1.1fr
-                1fr
-                1fr
-                1fr;
-
-            gap: 13px;
-
-            align-items: end;
-        }
-
-
-        .filter-group label {
-
-            display: block;
-
-            margin-bottom: 6px;
-
-            color: #4b6277;
-
-            font-size: 9px;
-
-            font-weight: 700;
-        }
-
-
-        .input-wrap {
-
-            height: 35px;
-
-            border: 1px solid #d8e4ef;
-
-            border-radius: 5px;
-
-            display: flex;
-
-            align-items: center;
-
-            background: white;
-
-            overflow: hidden;
-        }
-
-
-        .input-wrap span {
-
-            padding-left: 9px;
-
-            color: #7190aa;
-
-            font-size: 13px;
-        }
-
-
-        .input-wrap input,
-        .input-wrap select {
-
-            width: 100%;
-
-            height: 100%;
-
-            border: 0;
-
-            outline: none;
-
-            padding: 0 9px;
-
-            background: white;
-
-            color: #4d6479;
-
-            font-size: 10px;
-        }
-
-
-        .input-wrap input {
-
-            padding-left: 7px;
-        }
-
-
-        .filter-buttons {
-
-            display: flex;
-
-            justify-content: flex-end;
-
-            gap: 8px;
-
-            margin-top: 12px;
-        }
-
-
-        .btn {
-
-            height: 31px;
-
-            padding: 0 15px;
-
-            border: 0;
-
-            border-radius: 6px;
-
-            font-size: 9px;
-
-            font-weight: 600;
-
-            cursor: pointer;
-
-            text-decoration: none;
-
-            display: inline-flex;
-
-            align-items: center;
-
-            justify-content: center;
-        }
-
-
-        .btn-reset {
-
-            background: #edf4f9;
-
-            color: #55758e;
-        }
-
-
-        .btn-apply {
-
-            background: #2e6595;
-
-            color: white;
-        }
-
-
-        /* =====================================================
-           ARCHIVE CARD
-        ===================================================== */
-
-        .archive-card {
-
-            background: white;
-
-            border: 1px solid #e0eaf3;
-
-            border-radius: 8px;
-
-            padding: 13px;
-
-            box-shadow:
-                0 1px 3px
-                rgba(
-                    26,
-                    66,
-                    98,
-                    .03
-                );
-        }
-
-
-        .archive-header {
-
-            display: flex;
-
-            justify-content: space-between;
-
-            align-items: center;
-
-            padding: 5px 1px 13px;
-        }
-
-
-        .archive-title {
-
-            margin: 0;
-
-            color: #314a63;
-
-            font-size: 14px;
-
-            font-weight: 700;
-        }
-
-
-        .archive-count {
-
-            color: #8099ae;
-
-            font-size: 9px;
-
-            margin-left: 5px;
-        }
-
-
-        .btn-export {
-
-            background: #edf5fb;
-
-            color: #4b7392;
-
-            border: 0;
-
-            border-radius: 6px;
-
-            height: 31px;
-
-            padding: 0 13px;
-
-            font-size: 9px;
-
-            font-weight: 600;
-
-            cursor: pointer;
-        }
-
-
-        /* =====================================================
-           TABLE
-        ===================================================== */
-
-        .table-wrapper {
-
-            overflow-x: auto;
-        }
-
-
-        table {
-
-            width: 100%;
-
-            border-collapse: collapse;
-
-            min-width: 760px;
-        }
-
-
-        thead th {
-
-            background: #f1f6fb;
-
-            color: #7690a7;
-
-            font-size: 8px;
-
-            font-weight: 700;
-
-            text-align: left;
-
-            padding: 10px 8px;
-
-            border-bottom: 1px solid
-                #dce7f0;
-        }
-
-
-        tbody td {
-
-            padding: 12px 8px;
-
-            border-bottom: 1px solid
-                #e3ebf2;
-
-            color: #526b82;
-
-            font-size: 9px;
-
-            vertical-align: middle;
-        }
-
-
-        tbody tr:last-child td {
-
-            border-bottom: 0;
-        }
-
-
-        .ticket {
-
-            color: #326994;
-
-            font-weight: 700;
-
-            white-space: nowrap;
-        }
-
-
-        .title-cell {
-
-            color: #425a71;
-
-            font-weight: 500;
-        }
-
-
-        .category {
-
-            color: #91a5b7;
-        }
-
-
-        .status {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            padding: 4px 9px;
-
-            border-radius: 5px;
-
-            font-size: 8px;
-
-            font-weight: 700;
-        }
-
-
-        .status-selesai {
-
-            background: #d9f5e8;
-
-            color: #269467;
-        }
-
-
-        .status-ditolak {
-
-            background: #ffe1df;
-
-            color: #e35c59;
-        }
-
-
-        .detail-btn {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            height: 30px;
-
-            padding: 0 12px;
-
-            border-radius: 6px;
-
-            background: #edf4fa;
-
-            color: #47718f;
-
-            text-decoration: none;
-
-            font-size: 9px;
-
-            font-weight: 700;
-        }
-
-
-        .detail-btn:hover {
-
-            background: #dcecf8;
-        }
-
-
-        /* =====================================================
-           PAGINATION
-        ===================================================== */
-
-        .archive-footer {
-
-            display: flex;
-
-            justify-content: space-between;
-
-            align-items: center;
-
-            padding-top: 13px;
-
-            margin-top: 3px;
-
-            border-top: 1px solid
-                #edf2f6;
-        }
-
-
-        .showing {
-
-            color: #8aa0b4;
-
-            font-size: 8px;
-        }
-
-
-        .pagination {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 4px;
-        }
-
-
-        .pagination a,
-        .pagination span {
-
-            min-width: 23px;
-
-            height: 23px;
-
-            padding: 0 5px;
-
-            border: 1px solid #d8e4ee;
-
-            border-radius: 5px;
-
-            background: white;
-
-            color: #64809a;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            text-decoration: none;
-
-            font-size: 8px;
-        }
-
-
-        .pagination .active {
-
-            background: #286a9c;
-
-            border-color: #286a9c;
-
-            color: white;
-        }
-
-
-        .pagination .disabled {
-
-            opacity: .5;
-
-            pointer-events: none;
-        }
-
-
-        /* =====================================================
-           EMPTY
-        ===================================================== */
-
-        .empty {
-
-            text-align: center;
-
-            padding: 45px 20px;
-
-            color: #8da2b5;
-
-            font-size: 10px;
-        }
-
-
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
-
-        @media (max-width: 950px) {
-
-            .sidebar {
-
-                width: 220px;
-            }
-
-
-            .main {
-
-                margin-left: 220px;
-            }
-
-
-            .filter-grid {
-
-                grid-template-columns:
-                    1fr 1fr;
-            }
-        }
-
-
-        @media (max-width: 700px) {
-
-            .sidebar {
-
-                position: relative;
-
-                width: 100%;
-
-                height: auto;
-
-                min-height: auto;
-            }
-
-
-            .sidebar-bottom {
-
-                position: relative;
-
-                left: auto;
-
-                right: auto;
-
-                bottom: auto;
-
-                margin-top: 25px;
-            }
-
-
-            .main {
-
-                margin-left: 0;
-            }
-
-
-            .topbar {
-
-                padding: 0 14px;
-            }
-
-
-            .top-search {
-
-                display: none;
-            }
-
-
-            .content {
-
-                padding: 20px 14px;
-            }
-
-
-            .filter-grid {
-
-                grid-template-columns: 1fr;
-            }
-
-
-            .filter-buttons {
-
-                justify-content: stretch;
-            }
-
-
-            .filter-buttons .btn {
-
-                flex: 1;
-            }
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-
-<!-- =====================================================
-     SIDEBAR
-===================================================== -->
-
-<aside class="sidebar">
-
-
-    <div class="brand">
-
-        <div class="brand-name">
-            SIPMAS
-        </div>
-
-        <div class="brand-subtitle">
-            Sistem Pengaduan Masyarakat<br>
-            Kelurahan Sungai Bangek
-        </div>
+        <p>
+            Pengaduan yang sudah selesai atau ditolak. Hanya dapat dilihat.
+        </p>
 
     </div>
 
 
-    <div class="sidebar-line"></div>
+    {{-- FILTER --}}
 
+    <div class="arsip-filter-card">
 
-    <div class="menu-title">
-        PETUGAS
-    </div>
+        <div class="arsip-filter">
 
+            {{-- SEARCH --}}
 
-    <nav class="menu">
+            <div class="arsip-input-wrap">
 
-
-        <!-- DASHBOARD -->
-
-        <a href="{{ route('petugas.dashboard') }}">
-
-            <span class="menu-icon">
-                ⌂
-            </span>
-
-            <span>
-                Dashboard
-            </span>
-
-        </a>
-
-
-        <!-- PENGADUAN MASUK -->
-
-        <a href="{{ route('petugas.pengaduan.index') }}">
-
-            <span class="menu-icon">
-                ▱
-            </span>
-
-            <span>
-                Pengaduan Masuk
-            </span>
-
-            @php
-
-                $jumlahMasuk =
-                    \Illuminate\Support\Facades\DB::table(
-                        'pengaduan'
-                    )
-                    ->where(
-                        'status',
-                        'diajukan'
-                    )
-                    ->count();
-
-            @endphp
-
-
-            @if($jumlahMasuk > 0)
-
-                <span class="badge">
-                    {{ $jumlahMasuk }}
+                <span class="arsip-input-icon">
+                    ⌕
                 </span>
 
-            @endif
-
-        </a>
-
-
-        <!-- INPUT PENGADUAN -->
-
-        <a href="{{ route('petugas.pengaduan.create') }}">
-
-            <span class="menu-icon">
-                ＋
-            </span>
-
-            <span>
-                Input Pengaduan
-            </span>
-
-        </a>
-
-
-        <!-- DATA PENGADUAN -->
-
-        <a href="{{ route('petugas.pengaduan.data') }}">
-
-            <span class="menu-icon">
-                ▤
-            </span>
-
-            <span>
-                Data Pengaduan
-            </span>
-
-        </a>
-
-
-        <!-- ARSIP PENGADUAN -->
-
-        <a
-            href="{{ route('petugas.pengaduan.arsip') }}"
-            class="active"
-        >
-
-            <span class="menu-icon">
-                ⌁
-            </span>
-
-            <span>
-                Arsip Pengaduan
-            </span>
-
-        </a>
-
-
-        <!-- LAPORAN -->
-
-        <a href="#">
-
-            <span class="menu-icon">
-                ▥
-            </span>
-
-            <span>
-                Laporan
-            </span>
-
-        </a>
-
-
-        <!-- NOTIFIKASI -->
-
-        <a href="#">
-
-            <span class="menu-icon">
-                ♧
-            </span>
-
-            <span>
-                Notifikasi
-            </span>
-
-            <span class="badge">
-                3
-            </span>
-
-        </a>
-
-
-    </nav>
-
-
-    <!-- PROFILE -->
-
-    <div class="sidebar-bottom">
-
-
-        <div class="profile">
-
-
-            <div class="profile-avatar">
-                BS
-            </div>
-
-
-            <div>
-
-                <div class="profile-name">
-                    {{ auth()->user()->nama_lengkap ?? 'Petugas SIPMAS' }}
-                </div>
-
-                <div class="profile-role">
-                    Petugas
-                </div>
+                <input
+                    type="text"
+                    class="arsip-input"
+                    placeholder="Cari arsip berdasarkan tiket atau judul..."
+                    id="arsipSearch"
+                >
 
             </div>
 
+
+            {{-- PERIODE --}}
+
+            <select class="arsip-select" id="arsipPeriode">
+
+                <option value="">
+                    Agt - Okt 2026
+                </option>
+
+                <option value="2026">
+                    Tahun 2026
+                </option>
+
+                <option value="2025">
+                    Tahun 2025
+                </option>
+
+            </select>
+
+
+            {{-- KATEGORI --}}
+
+            <select class="arsip-select" id="arsipKategori">
+
+                <option value="">
+                    Semua kategori
+                </option>
+
+                @if(isset($kategori))
+
+                    @foreach($kategori as $itemKategori)
+
+                        <option value="{{ $itemKategori->id_kategori }}">
+                            {{ $itemKategori->nama_kategori }}
+                        </option>
+
+                    @endforeach
+
+                @endif
+
+            </select>
+
+
+            {{-- STATUS --}}
+
+            <select class="arsip-select" id="arsipStatus">
+
+                <option value="">
+                    Selesai & Ditolak
+                </option>
+
+                <option value="selesai">
+                    Selesai
+                </option>
+
+                <option value="ditolak">
+                    Ditolak
+                </option>
+
+            </select>
 
         </div>
-
-
-        <form
-            method="POST"
-            action="{{ route('logout') }}"
-        >
-
-            @csrf
-
-            <button
-                type="submit"
-                class="logout"
-                style="
-                    background:none;
-                    border:0;
-                    padding:0;
-                    cursor:pointer;
-                    font-family:inherit;
-                "
-            >
-                ← Keluar
-            </button>
-
-        </form>
-
 
     </div>
 
 
-</aside>
+    {{-- TABLE --}}
 
+    <div class="arsip-table-card">
 
+        <div class="arsip-table-wrapper">
 
-<!-- =====================================================
-     MAIN
-===================================================== -->
+            <table class="arsip-table">
 
-<main class="main">
+                <thead>
 
+                    <tr>
 
-    <!-- TOPBAR -->
+                        <th>
+                            Tiket
+                        </th>
 
-    <header class="topbar">
+                        <th>
+                            Judul
+                        </th>
 
+                        <th>
+                            Kategori
+                        </th>
 
-        <div class="breadcrumb">
+                        <th>
+                            Ditutup
+                        </th>
 
-            <span>
-                Petugas
-            </span>
+                        <th>
+                            Status
+                        </th>
 
-            &nbsp;/&nbsp;
+                        <th>
+                            Penilaian
+                        </th>
 
-            <span>
-                Arsip Pengaduan
-            </span>
+                        <th>
+                        </th>
 
-        </div>
+                    </tr>
 
+                </thead>
 
-        <div class="top-search">
 
-            <span>
-                ⌕
-            </span>
+                <tbody id="arsipTableBody">
 
-            <input
-                type="text"
-                placeholder="Cari nomor tiket / judul..."
-            >
+                    @php
+                        $dataArsip = $arsip ?? collect();
+                    @endphp
 
-        </div>
 
+                    @forelse($dataArsip as $item)
 
-    </header>
+                        <tr class="arsip-row">
 
+                            {{-- TIKET --}}
 
+                            <td>
 
-    <!-- CONTENT -->
+                                <span class="arsip-ticket">
 
-    <section class="content">
+                                    {{ $item->no_tiket ?? '-' }}
 
-
-        <!-- TITLE -->
-
-        <div class="title-area">
-
-
-            <div class="title-icon">
-                ⌁
-            </div>
-
-
-            <div>
-
-                <h1 class="page-title">
-                    Arsip Pengaduan
-                </h1>
-
-                <div class="page-subtitle">
-                    Kelola pengaduan yang telah selesai atau ditolak
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-
-        <!-- FILTER -->
-
-        <form
-            method="GET"
-            action="{{ route('petugas.pengaduan.arsip') }}"
-            class="filter-card"
-        >
-
-
-            <div class="filter-grid">
-
-
-                <!-- PENCARIAN -->
-
-                <div class="filter-group">
-
-                    <label>
-                        Kata kunci
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <span>
-                            ⌕
-                        </span>
-
-                        <input
-                            type="text"
-                            name="search"
-                            value="{{ request('search') }}"
-                            placeholder="Judul / no. tiket"
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- KATEGORI -->
-
-                <div class="filter-group">
-
-                    <label>
-                        Kategori
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <select name="kategori">
-
-                            <option value="">
-                                Semua
-                            </option>
-
-                            @foreach($kategori as $item)
-
-                                <option
-                                    value="{{ $item->id_kategori }}"
-                                    {{ request('kategori') == $item->id_kategori ? 'selected' : '' }}
-                                >
-                                    {{ $item->nama_kategori }}
-                                </option>
-
-                            @endforeach
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <!-- STATUS -->
-
-                <div class="filter-group">
-
-                    <label>
-                        Status
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <select name="status">
-
-                            <option value="">
-                                Semua Status
-                            </option>
-
-                            <option
-                                value="selesai"
-                                {{ request('status') == 'selesai' ? 'selected' : '' }}
-                            >
-                                Selesai
-                            </option>
-
-                            <option
-                                value="ditolak"
-                                {{ request('status') == 'ditolak' ? 'selected' : '' }}
-                            >
-                                Ditolak
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <!-- PERIODE -->
-
-                <div class="filter-group">
-
-                    <label>
-                        Periode
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <input
-                            type="date"
-                            name="tanggal_mulai"
-                            value="{{ request('tanggal_mulai') }}"
-                        >
-
-                        <span style="
-                            padding:0;
-                            color:#9aaebe;
-                        ">
-                            -
-                        </span>
-
-                        <input
-                            type="date"
-                            name="tanggal_selesai"
-                            value="{{ request('tanggal_selesai') }}"
-                        >
-
-                    </div>
-
-                </div>
-
-
-            </div>
-
-
-            <!-- BUTTON -->
-
-            <div class="filter-buttons">
-
-
-                <a
-                    href="{{ route('petugas.pengaduan.arsip') }}"
-                    class="btn btn-reset"
-                >
-                    Reset
-                </a>
-
-
-                <button
-                    type="submit"
-                    class="btn btn-apply"
-                >
-                    Terapkan
-                </button>
-
-
-            </div>
-
-
-        </form>
-
-
-
-        <!-- ARCHIVE TABLE -->
-
-        <div class="archive-card">
-
-
-            <div class="archive-header">
-
-
-                <div>
-
-                    <h2 class="archive-title">
-
-                        Ditemukan
-                        <span class="archive-count">
-                            {{ $arsip->total() }} arsip
-                        </span>
-
-                    </h2>
-
-                </div>
-
-
-                <button
-                    type="button"
-                    class="btn-export"
-                    onclick="window.print()"
-                >
-                    ↓&nbsp; Ekspor
-                </button>
-
-
-            </div>
-
-
-
-            @if($arsip->count() > 0)
-
-
-                <div class="table-wrapper">
-
-                    <table>
-
-
-                        <thead>
-
-                            <tr>
-
-                                <th>
-                                    NO. TIKET
-                                </th>
-
-                                <th>
-                                    JUDUL
-                                </th>
-
-                                <th>
-                                    KATEGORI
-                                </th>
-
-                                <th>
-                                    TGL MASUK
-                                </th>
-
-                                <th>
-                                    TGL SELESAI
-                                </th>
-
-                                <th>
-                                    STATUS
-                                </th>
-
-                                <th>
-                                    AKSI
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-
-                            @foreach($arsip as $item)
-
-
-                                <tr>
-
-
-                                    <td>
-
-                                        <span class="ticket">
-                                            {{ $item->no_tiket }}
-                                        </span>
-
-                                    </td>
-
-
-                                    <td>
-
-                                        <span class="title-cell">
-                                            {{ $item->judul }}
-                                        </span>
-
-                                    </td>
-
-
-                                    <td>
-
-                                        <span class="category">
-                                            {{ $item->nama_kategori ?? '-' }}
-                                        </span>
-
-                                    </td>
-
-
-                                    <td>
-
-                                        {{ $item->tgl_pengaduan
-                                            ? \Carbon\Carbon::parse(
-                                                $item->tgl_pengaduan
-                                            )->translatedFormat('j M Y')
-                                            : '-'
-                                        }}
-
-                                    </td>
-
-
-                                    <td>
-
-                                        {{ $item->tgl_selesai
-                                            ? \Carbon\Carbon::parse(
-                                                $item->tgl_selesai
-                                            )->translatedFormat('j M Y')
-                                            : '-'
-                                        }}
-
-                                    </td>
-
-
-                                    <td>
-
-
-                                        @if($item->status === 'selesai')
-
-                                            <span
-                                                class="status status-selesai"
-                                            >
-                                                Selesai
-                                            </span>
-
-                                        @else
-
-                                            <span
-                                                class="status status-ditolak"
-                                            >
-                                                Ditolak
-                                            </span>
-
-                                        @endif
-
-
-                                    </td>
-
-
-                                    <td>
-
-                                        <a
-                                            href="#"
-                                            class="detail-btn"
-                                            onclick="
-                                                alert(
-                                                    'Detail pengaduan {{ $item->no_tiket }}'
-                                                );
-                                                return false;
-                                            "
-                                        >
-                                            Detail
-                                        </a>
-
-                                    </td>
-
-
-                                </tr>
-
-
-                            @endforeach
-
-
-                        </tbody>
-
-
-                    </table>
-
-                </div>
-
-
-                <!-- FOOTER -->
-
-                <div class="archive-footer">
-
-
-                    <div class="showing">
-
-                        Menampilkan
-                        {{ $arsip->firstItem() }}
-                        -
-                        {{ $arsip->lastItem() }}
-                        dari
-                        {{ $arsip->total() }}
-                        data
-
-                    </div>
-
-
-                    <div class="pagination">
-
-                        @if($arsip->onFirstPage())
-
-                            <span class="disabled">
-                                ‹
-                            </span>
-
-                        @else
-
-                            <a href="{{ $arsip->previousPageUrl() }}">
-                                ‹
-                            </a>
-
-                        @endif
-
-
-                        @foreach($arsip->getUrlRange(
-                            1,
-                            $arsip->lastPage()
-                        ) as $page => $url)
-
-
-                            @if($page == $arsip->currentPage())
-
-                                <span class="active">
-                                    {{ $page }}
                                 </span>
 
-                            @else
-
-                                <a href="{{ $url }}">
-                                    {{ $page }}
-                                </a>
-
-                            @endif
+                            </td>
 
 
-                        @endforeach
+                            {{-- JUDUL --}}
+
+                            <td>
+
+                                {{ \Illuminate\Support\Str::limit($item->judul ?? '-', 38) }}
+
+                            </td>
 
 
-                        @if($arsip->hasMorePages())
+                            {{-- KATEGORI --}}
 
-                            <a href="{{ $arsip->nextPageUrl() }}">
-                                ›
-                            </a>
+                            <td>
 
-                        @else
+                                {{ $item->nama_kategori ?? '-' }}
 
-                            <span class="disabled">
-                                ›
-                            </span>
-
-                        @endif
-
-                    </div>
+                            </td>
 
 
-                </div>
+                            {{-- DITUTUP --}}
+
+                            <td>
+
+                                @php
+                                    $tanggalTutup =
+                                        $item->tanggal_selesai
+                                        ?? $item->updated_at
+                                        ?? $item->created_at;
+                                @endphp
+
+                                @if($tanggalTutup)
+
+                                    {{ \Carbon\Carbon::parse($tanggalTutup)->format('d M') }}
+
+                                @else
+
+                                    -
+
+                                @endif
+
+                            </td>
 
 
-            @else
+                            {{-- STATUS --}}
+
+                            <td>
+
+                                @if(($item->status ?? '') === 'selesai')
+
+                                    <span class="arsip-status selesai">
+                                        Selesai
+                                    </span>
+
+                                @elseif(($item->status ?? '') === 'ditolak')
+
+                                    <span class="arsip-status ditolak">
+                                        Ditolak
+                                    </span>
+
+                                @else
+
+                                    <span class="arsip-status">
+                                        {{ ucfirst($item->status ?? '-') }}
+                                    </span>
+
+                                @endif
+
+                            </td>
 
 
-                <div class="empty">
+                            {{-- PENILAIAN --}}
 
-                    Belum ada pengaduan yang masuk ke arsip.
+                            <td>
 
-                </div>
+                                @php
+                                    $rating = $item->rating
+                                        ?? $item->penilaian
+                                        ?? null;
+                                @endphp
+
+                                @if($rating)
+
+                                    <span class="arsip-rating">
+
+                                        @for($i = 1; $i <= 5; $i++)
+
+                                            @if($i <= (int) $rating)
+                                                ★
+                                            @else
+                                                ☆
+                                            @endif
+
+                                        @endfor
+
+                                    </span>
+
+                                @else
+
+                                    <span class="arsip-rating-empty">
+                                        —
+                                    </span>
+
+                                @endif
+
+                            </td>
 
 
-            @endif
+                            {{-- AKSI --}}
 
+                            <td>
+
+                                @if(Route::has('petugas.pengaduan.show'))
+
+                                    <a
+                                        href="{{ route('petugas.pengaduan.show', $item->id_pengaduan) }}"
+                                        class="arsip-view"
+                                    >
+                                        Lihat
+                                    </a>
+
+                                @else
+
+                                    <a
+                                        href="{{ route('petugas.pengaduan.index') }}"
+                                        class="arsip-view"
+                                    >
+                                        Lihat
+                                    </a>
+
+                                @endif
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td
+                                colspan="7"
+                                class="arsip-empty"
+                            >
+                                Belum ada pengaduan selesai atau ditolak.
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
 
         </div>
 
 
-    </section>
+        {{-- PAGINATION --}}
+
+        <div class="arsip-table-footer">
+
+            <span class="arsip-total">
+
+                Menampilkan
+                {{ $dataArsip->count() }}
+                pengaduan
+
+            </span>
 
 
-</main>
+            <a
+                href="#"
+                class="arsip-page-btn"
+            >
+                ‹
+            </a>
 
 
-</body>
+            <a
+                href="#"
+                class="arsip-page-btn active"
+            >
+                1
+            </a>
 
-</html>
+
+            <a
+                href="#"
+                class="arsip-page-btn"
+            >
+                2
+            </a>
+
+
+            <a
+                href="#"
+                class="arsip-page-btn"
+            >
+                3
+            </a>
+
+
+            <a
+                href="#"
+                class="arsip-page-btn"
+            >
+                4
+            </a>
+
+
+            <a
+                href="#"
+                class="arsip-page-btn"
+            >
+                ›
+            </a>
+
+        </div>
+
+    </div>
+
+
+    {{-- INFO --}}
+
+    <div class="arsip-info">
+
+        <span class="arsip-info-icon">
+            ⓘ
+        </span>
+
+        <span>
+            Klik <strong>Lihat</strong> untuk membuka
+            <strong>Detail Arsip</strong>:
+            isi pengaduan, riwayat status, tanggapan,
+            dan penilaian warga (hanya dibaca).
+        </span>
+
+    </div>
+
+</div>
+
+
+{{-- SEARCH SEDERHANA --}}
+
+@push('scripts')
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput =
+        document.getElementById('arsipSearch');
+
+    const statusSelect =
+        document.getElementById('arsipStatus');
+
+    const kategoriSelect =
+        document.getElementById('arsipKategori');
+
+    const rows =
+        document.querySelectorAll('.arsip-row');
+
+
+    function filterArsip() {
+
+        const keyword =
+            searchInput
+                ? searchInput.value.toLowerCase().trim()
+                : '';
+
+        const status =
+            statusSelect
+                ? statusSelect.value.toLowerCase()
+                : '';
+
+        const kategori =
+            kategoriSelect
+                ? kategoriSelect.value.toLowerCase()
+                : '';
+
+
+        rows.forEach(function (row) {
+
+            const text =
+                row.innerText.toLowerCase();
+
+            const statusText =
+                row.children[4]
+                    ? row.children[4].innerText.toLowerCase()
+                    : '';
+
+            const kategoriText =
+                row.children[2]
+                    ? row.children[2].innerText.toLowerCase()
+                    : '';
+
+
+            const cocokKeyword =
+                keyword === '' ||
+                text.includes(keyword);
+
+
+            const cocokStatus =
+                status === '' ||
+                statusText.includes(status);
+
+
+            const cocokKategori =
+                kategori === '' ||
+                kategoriText.includes(kategori);
+
+
+            if (
+                cocokKeyword &&
+                cocokStatus &&
+                cocokKategori
+            ) {
+
+                row.style.display = '';
+
+            } else {
+
+                row.style.display = 'none';
+
+            }
+
+        });
+
+    }
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            'input',
+            filterArsip
+        );
+
+    }
+
+
+    if (statusSelect) {
+
+        statusSelect.addEventListener(
+            'change',
+            filterArsip
+        );
+
+    }
+
+
+    if (kategoriSelect) {
+
+        kategoriSelect.addEventListener(
+            'change',
+            filterArsip
+        );
+
+    }
+
+});
+
+</script>
+
+@endpush
+
+@endsection

@@ -10,36 +10,127 @@ class PengaduanController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | PENGADUAN MASUK / VERIFIKASI
+    | PENGADUAN MASUK
     |--------------------------------------------------------------------------
     */
 
-    public function index()
+    public function index(Request $request)
     {
-        $pengaduan = DB::table('pengaduan')
-            ->leftJoin(
-                'pengguna',
-                'pengaduan.id_pelapor',
-                '=',
-                'pengguna.id_pengguna'
-            )
-            ->leftJoin(
-                'kategori',
+        $query = $this->queryPengaduan();
+
+        // Pencarian
+        if ($request->filled('keyword')) {
+            $keyword = $request->keyword;
+
+            $query->where(function ($q) use ($keyword) {
+                $q->where(
+                    'pengaduan.no_tiket',
+                    'like',
+                    "%{$keyword}%"
+                );
+
+                $q->orWhere(
+                    'pengaduan.judul',
+                    'like',
+                    "%{$keyword}%"
+                );
+
+                $q->orWhere(
+                    'pengguna.nama_lengkap',
+                    'like',
+                    "%{$keyword}%"
+                );
+            });
+        }
+
+        // Filter kategori
+        if ($request->filled('kategori')) {
+            $query->where(
                 'pengaduan.id_kategori',
-                '=',
-                'kategori.id_kategori'
-            )
-            ->select(
-                'pengaduan.*',
-                'pengguna.nama_lengkap as nama_pelapor',
-                'kategori.nama_kategori'
-            )
+                $request->kategori
+            );
+        }
+
+        // Filter prioritas
+        if ($request->filled('prioritas')) {
+            $query->where(
+                'pengaduan.prioritas',
+                $request->prioritas
+            );
+        }
+
+        // Filter status
+        if ($request->filled('status')) {
+            $status = $request->status;
+
+            // Diterima di tampilan = diajukan di database
+            if ($status === 'diterima') {
+                $query->where(
+                    'pengaduan.status',
+                    'diajukan'
+                );
+            } else {
+                $query->where(
+                    'pengaduan.status',
+                    $status
+                );
+            }
+        }
+
+        $pengaduan = $query
             ->orderByDesc('pengaduan.created_at')
             ->get();
 
+        /*
+        |--------------------------------------------------------------------------
+        | KATEGORI
+        |--------------------------------------------------------------------------
+        */
+
+        $kategori = DB::table('kategori')
+            ->orderBy('nama_kategori')
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | JUMLAH DATA UNTUK TAB
+        |--------------------------------------------------------------------------
+        */
+
+        $jumlahSemua = DB::table('pengaduan')
+            ->count();
+
+        $jumlahDiterima = DB::table('pengaduan')
+            ->where('status', 'diajukan')
+            ->count();
+
+        $jumlahDiverifikasi = DB::table('pengaduan')
+            ->where('status', 'diverifikasi')
+            ->count();
+
+        $jumlahDiproses = DB::table('pengaduan')
+            ->whereIn(
+                'status',
+                [
+                    'diteruskan',
+                    'diproses'
+                ]
+            )
+            ->count();
+
+        $jumlahMenunggu = $jumlahDiterima;
+
         return view(
             'petugas.pengaduan.index',
-            compact('pengaduan')
+            compact(
+                'pengaduan',
+                'kategori',
+                'jumlahSemua',
+                'jumlahDiterima',
+                'jumlahDiverifikasi',
+                'jumlahDiproses',
+                'jumlahMenunggu'
+            )
         );
     }
 
@@ -52,67 +143,74 @@ class PengaduanController extends Controller
 
     public function dataPengaduan(Request $request)
     {
-        $query = DB::table('pengaduan')
-            ->leftJoin(
-                'pengguna',
-                'pengaduan.id_pelapor',
-                '=',
-                'pengguna.id_pengguna'
-            )
-            ->leftJoin(
-                'kategori',
-                'pengaduan.id_kategori',
-                '=',
-                'kategori.id_kategori'
-            )
-            ->select(
-                'pengaduan.*',
-                'pengguna.nama_lengkap as nama_pelapor',
-                'kategori.nama_kategori'
-            );
+        $query = $this->queryPengaduan();
 
-        // Pencarian
         if ($request->filled('keyword')) {
+
             $keyword = $request->keyword;
 
             $query->where(function ($q) use ($keyword) {
+
                 $q->where(
                     'pengaduan.no_tiket',
                     'like',
-                    '%' . $keyword . '%'
-                )
-                ->orWhere(
+                    "%{$keyword}%"
+                );
+
+                $q->orWhere(
                     'pengaduan.judul',
                     'like',
-                    '%' . $keyword . '%'
-                )
-                ->orWhere(
+                    "%{$keyword}%"
+                );
+
+                $q->orWhere(
                     'pengguna.nama_lengkap',
                     'like',
-                    '%' . $keyword . '%'
+                    "%{$keyword}%"
                 );
             });
         }
 
-        // Filter status
         if ($request->filled('status')) {
-            $query->where(
-                'pengaduan.status',
-                $request->status
-            );
+
+            $status = $request->status;
+
+            if ($status === 'diterima') {
+
+                $query->where(
+                    'pengaduan.status',
+                    'diajukan'
+                );
+
+            } else {
+
+                $query->where(
+                    'pengaduan.status',
+                    $status
+                );
+            }
         }
 
-        // Filter kategori
         if ($request->filled('kategori')) {
+
             $query->where(
                 'pengaduan.id_kategori',
                 $request->kategori
             );
         }
 
+        if ($request->filled('prioritas')) {
+
+            $query->where(
+                'pengaduan.prioritas',
+                $request->prioritas
+            );
+        }
+
         $pengaduan = $query
             ->orderByDesc('pengaduan.created_at')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         $kategori = DB::table('kategori')
             ->orderBy('nama_kategori')
@@ -130,156 +228,104 @@ class PengaduanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | ARSIP PENGADUAN
+    | DETAIL PENGADUAN
     |--------------------------------------------------------------------------
     */
 
-    public function arsip(Request $request)
+    public function show($id)
     {
-        $query = DB::table('pengaduan')
+        $pengaduan = $this->queryPengaduan()
+            ->where(
+                'pengaduan.id_pengaduan',
+                $id
+            )
+            ->first();
+
+        if (!$pengaduan) {
+
+            return redirect()
+                ->route('petugas.pengaduan.index')
+                ->with(
+                    'error',
+                    'Data pengaduan tidak ditemukan.'
+                );
+        }
+
+        $riwayat = DB::table('riwayat_status')
             ->leftJoin(
                 'pengguna',
-                'pengaduan.id_pelapor',
+                'riwayat_status.id_petugas',
                 '=',
                 'pengguna.id_pengguna'
             )
-            ->leftJoin(
-                'kategori',
-                'pengaduan.id_kategori',
-                '=',
-                'kategori.id_kategori'
+            ->where(
+                'riwayat_status.id_pengaduan',
+                $id
             )
             ->select(
-                'pengaduan.*',
-                'pengguna.nama_lengkap as nama_pelapor',
-                'kategori.nama_kategori'
+                'riwayat_status.*',
+                'pengguna.nama_lengkap'
             )
-            ->whereIn(
-                'pengaduan.status',
-                [
-                    'selesai',
-                    'ditolak'
-                ]
-            );
-
-        /*
-        |--------------------------------------------------------------------------
-        | PENCARIAN
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('keyword')) {
-            $keyword = $request->keyword;
-
-            $query->where(function ($q) use ($keyword) {
-                $q->where(
-                    'pengaduan.no_tiket',
-                    'like',
-                    '%' . $keyword . '%'
-                )
-                ->orWhere(
-                    'pengaduan.judul',
-                    'like',
-                    '%' . $keyword . '%'
-                )
-                ->orWhere(
-                    'pengguna.nama_lengkap',
-                    'like',
-                    '%' . $keyword . '%'
-                );
-            });
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER KATEGORI
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('kategori')) {
-            $query->where(
-                'pengaduan.id_kategori',
-                $request->kategori
-            );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER STATUS
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            $request->filled('status') &&
-            in_array(
-                $request->status,
-                [
-                    'selesai',
-                    'ditolak'
-                ]
+            ->orderBy(
+                'riwayat_status.tgl_perubahan'
             )
-        ) {
-            $query->where(
-                'pengaduan.status',
-                $request->status
-            );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER TANGGAL
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('tanggal')) {
-            $query->whereDate(
-                'pengaduan.tgl_pengaduan',
-                $request->tanggal
-            );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | DATA ARSIP
-        |--------------------------------------------------------------------------
-        |
-        | Gunakan paginate(), bukan get().
-        | Karena halaman arsip menggunakan $arsip->total().
-        |
-        */
-
-        $arsip = $query
-            ->orderByDesc('pengaduan.updated_at')
-            ->paginate(10)
-            ->withQueryString();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | DATA KATEGORI
-        |--------------------------------------------------------------------------
-        */
-
-        $kategori = DB::table('kategori')
-            ->orderBy('nama_kategori')
             ->get();
 
+        $tanggapan = DB::table('tanggapan')
+            ->leftJoin(
+                'pengguna',
+                'tanggapan.id_petugas',
+                '=',
+                'pengguna.id_pengguna'
+            )
+            ->where(
+                'tanggapan.id_pengaduan',
+                $id
+            )
+            ->select(
+                'tanggapan.*',
+                'pengguna.nama_lengkap'
+            )
+            ->orderByDesc(
+                'tanggapan.tgl_tanggapan'
+            )
+            ->get();
 
-        /*
-        |--------------------------------------------------------------------------
-        | VIEW ARSIP
-        |--------------------------------------------------------------------------
-        */
+        $penerusan = DB::table('penerusan')
+            ->leftJoin(
+                'seksi',
+                'penerusan.id_seksi',
+                '=',
+                'seksi.id_seksi'
+            )
+            ->leftJoin(
+                'rt_rw',
+                'penerusan.id_rt_rw',
+                '=',
+                'rt_rw.id_rt_rw'
+            )
+            ->where(
+                'penerusan.id_pengaduan',
+                $id
+            )
+            ->select(
+                'penerusan.*',
+                'seksi.nama_seksi',
+                'rt_rw.no_rt',
+                'rt_rw.no_rw'
+            )
+            ->orderByDesc(
+                'penerusan.tgl_penerusan'
+            )
+            ->first();
 
         return view(
-            'petugas.pengaduan.arsip',
+            'petugas.pengaduan.show',
             compact(
-                'arsip',
-                'kategori'
+                'pengaduan',
+                'riwayat',
+                'tanggapan',
+                'penerusan'
             )
         );
     }
@@ -287,20 +333,532 @@ class PengaduanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | INPUT PENGADUAN ATAS NAMA WARGA
+    | FORM VERIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function formVerifikasi($id)
+    {
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return redirect()
+                ->route('petugas.pengaduan.index')
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        return view(
+            'petugas.pengaduan.verifikasi',
+            compact('pengaduan')
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VERIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function verifikasi(
+        Request $request,
+        $id
+    ) {
+
+        $request->validate([
+            'hasil_verifikasi' => [
+                'required',
+                'in:valid,tidak_valid'
+            ],
+
+            'catatan_verifikasi' => [
+                'nullable',
+                'string'
+            ],
+        ]);
+
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return back()
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        if (
+            $request->hasil_verifikasi ===
+            'valid'
+        ) {
+
+            $status = 'diverifikasi';
+
+            $pesan =
+                'Pengaduan berhasil diverifikasi.';
+
+        } else {
+
+            $status = 'ditolak';
+
+            $pesan =
+                'Pengaduan ditolak.';
+        }
+
+        DB::transaction(function () use (
+            $id,
+            $status,
+            $request
+        ) {
+
+            DB::table('pengaduan')
+                ->where(
+                    'id_pengaduan',
+                    $id
+                )
+                ->update([
+                    'status' =>
+                        $status,
+
+                    'updated_at' =>
+                        now(),
+                ]);
+
+            $this->simpanRiwayat(
+                $id,
+                $status,
+                $request->catatan_verifikasi
+            );
+
+            if (
+                $status ===
+                'ditolak'
+            ) {
+
+                $this->buatNotifikasiWarga(
+                    $id,
+                    'Pengaduan Ditolak',
+                    'Pengaduan Anda ditolak setelah proses verifikasi.'
+                );
+
+            } else {
+
+                $this->buatNotifikasiWarga(
+                    $id,
+                    'Pengaduan Diverifikasi',
+                    'Pengaduan Anda telah berhasil diverifikasi.'
+                );
+            }
+        });
+
+        return redirect()
+            ->route(
+                'petugas.pengaduan.show',
+                $id
+            )
+            ->with(
+                'success',
+                $pesan
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOLAK
+    |--------------------------------------------------------------------------
+    */
+
+    public function tolak(
+        Request $request,
+        $id
+    ) {
+
+        $request->validate([
+            'alasan' => [
+                'required',
+                'string'
+            ],
+        ]);
+
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return back()
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        DB::transaction(function () use (
+            $id,
+            $request
+        ) {
+
+            DB::table('pengaduan')
+                ->where(
+                    'id_pengaduan',
+                    $id
+                )
+                ->update([
+                    'status' =>
+                        'ditolak',
+
+                    'updated_at' =>
+                        now(),
+                ]);
+
+            $this->simpanRiwayat(
+                $id,
+                'ditolak',
+                $request->alasan
+            );
+
+            $this->buatNotifikasiWarga(
+                $id,
+                'Pengaduan Ditolak',
+                $request->alasan
+            );
+        });
+
+        return redirect()
+            ->route(
+                'petugas.pengaduan.show',
+                $id
+            )
+            ->with(
+                'success',
+                'Pengaduan berhasil ditolak.'
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FORM TERUSKAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function formTeruskan($id)
+    {
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return redirect()
+                ->route('petugas.pengaduan.index')
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        $rtRw = DB::table('rt_rw')
+            ->orderBy('no_rt')
+            ->orderBy('no_rw')
+            ->get();
+
+        $seksi = DB::table('seksi')
+            ->orderBy('nama_seksi')
+            ->get();
+
+        return view(
+            'petugas.pengaduan.teruskan',
+            compact(
+                'pengaduan',
+                'rtRw',
+                'seksi'
+            )
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TERUSKAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function teruskan(
+        Request $request,
+        $id
+    ) {
+
+        $request->validate([
+            'prioritas' => [
+                'required',
+                'in:rendah,sedang,tinggi'
+            ],
+
+            'id_rt_rw' => [
+                'required',
+                'exists:rt_rw,id_rt_rw'
+            ],
+
+            'id_seksi' => [
+                'required',
+                'exists:seksi,id_seksi'
+            ],
+
+            'catatan' => [
+                'nullable',
+                'string'
+            ],
+        ]);
+
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return back()
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        DB::transaction(function () use (
+            $request,
+            $id
+        ) {
+
+            DB::table('pengaduan')
+                ->where(
+                    'id_pengaduan',
+                    $id
+                )
+                ->update([
+                    'prioritas' =>
+                        $request->prioritas,
+
+                    'status' =>
+                        'diteruskan',
+
+                    'updated_at' =>
+                        now(),
+                ]);
+
+            DB::table('penerusan')
+                ->insert([
+                    'id_pengaduan' =>
+                        $id,
+
+                    'id_petugas' =>
+                        auth()->user()->id_pengguna,
+
+                    'id_rt_rw' =>
+                        $request->id_rt_rw,
+
+                    'id_seksi' =>
+                        $request->id_seksi,
+
+                    'catatan' =>
+                        $request->catatan,
+
+                    'tgl_penerusan' =>
+                        now(),
+
+                    'created_at' =>
+                        now(),
+
+                    'updated_at' =>
+                        now(),
+                ]);
+
+            $this->simpanRiwayat(
+                $id,
+                'diteruskan',
+                $request->catatan
+            );
+
+            $this->buatNotifikasiWarga(
+                $id,
+                'Pengaduan Diteruskan',
+                'Pengaduan Anda telah diteruskan kepada bagian terkait.'
+            );
+        });
+
+        return redirect()
+            ->route(
+                'petugas.pengaduan.show',
+                $id
+            )
+            ->with(
+                'success',
+                'Prioritas dan penerusan berhasil disimpan.'
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FORM PERBARUI
+    |--------------------------------------------------------------------------
+    */
+
+    public function formPerbarui($id)
+    {
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return redirect()
+                ->route('petugas.pengaduan.index')
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        return view(
+            'petugas.pengaduan.perbarui',
+            compact('pengaduan')
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PERBARUI STATUS & TANGGAPAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function perbarui(
+        Request $request,
+        $id
+    ) {
+
+        $request->validate([
+            'status' => [
+                'required',
+                'in:diproses,selesai'
+            ],
+
+            'isi_tanggapan' => [
+                'required',
+                'string'
+            ],
+        ]);
+
+        $pengaduan = $this->findPengaduan($id);
+
+        if (!$pengaduan) {
+
+            return back()
+                ->with(
+                    'error',
+                    'Pengaduan tidak ditemukan.'
+                );
+        }
+
+        DB::transaction(function () use (
+            $request,
+            $id
+        ) {
+
+            $data = [
+                'status' =>
+                    $request->status,
+
+                'updated_at' =>
+                    now(),
+            ];
+
+            if (
+                $request->status ===
+                'selesai'
+            ) {
+
+                $data['tgl_selesai'] =
+                    now();
+            }
+
+            DB::table('pengaduan')
+                ->where(
+                    'id_pengaduan',
+                    $id
+                )
+                ->update($data);
+
+            DB::table('tanggapan')
+                ->insert([
+                    'id_pengaduan' =>
+                        $id,
+
+                    'id_petugas' =>
+                        auth()->user()->id_pengguna,
+
+                    'isi_tanggapan' =>
+                        $request->isi_tanggapan,
+
+                    'tgl_tanggapan' =>
+                        now(),
+
+                    'created_at' =>
+                        now(),
+
+                    'updated_at' =>
+                        now(),
+                ]);
+
+            $this->simpanRiwayat(
+                $id,
+                $request->status,
+                $request->isi_tanggapan
+            );
+
+            $this->buatNotifikasiWarga(
+                $id,
+                'Status Pengaduan Diperbarui',
+                $request->isi_tanggapan
+            );
+        });
+
+        return redirect()
+            ->route(
+                'petugas.pengaduan.show',
+                $id
+            )
+            ->with(
+                'success',
+                'Status dan tanggapan berhasil diperbarui.'
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | INPUT PENGADUAN
     |--------------------------------------------------------------------------
     */
 
     public function create()
     {
         $warga = DB::table('pengguna')
-            ->where('role', 'warga')
-            ->where('status_akun', 'aktif')
-            ->orderBy('nama_lengkap')
+            ->where(
+                'role',
+                'warga'
+            )
+            ->where(
+                'status_akun',
+                'aktif'
+            )
+            ->orderBy(
+                'nama_lengkap'
+            )
             ->get();
 
         $kategori = DB::table('kategori')
-            ->orderBy('nama_kategori')
+            ->orderBy(
+                'nama_kategori'
+            )
             ->get();
 
         return view(
@@ -315,7 +873,7 @@ class PengaduanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | SIMPAN PENGADUAN
+    | SIMPAN INPUT PENGADUAN
     |--------------------------------------------------------------------------
     */
 
@@ -335,7 +893,7 @@ class PengaduanController extends Controller
             'judul' => [
                 'required',
                 'string',
-                'max:255'
+                'max:150'
             ],
 
             'uraian' => [
@@ -345,8 +903,7 @@ class PengaduanController extends Controller
 
             'lokasi_kejadian' => [
                 'required',
-                'string',
-                'max:255'
+                'string'
             ],
 
             'sumber_pengaduan' => [
@@ -355,74 +912,74 @@ class PengaduanController extends Controller
             ],
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | NOMOR TIKET
-        |--------------------------------------------------------------------------
-        */
-
         $noTiket =
             'SIPMAS-' .
-            now()->format('YmdHis');
+            now()->format('YmdHis') .
+            rand(10, 99);
 
+        DB::transaction(function () use (
+            $validated,
+            $noTiket
+        ) {
 
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN DATA
-        |--------------------------------------------------------------------------
-        */
+            $id = DB::table('pengaduan')
+                ->insertGetId([
+                    'no_tiket' =>
+                        $noTiket,
 
-        DB::table('pengaduan')->insert([
-            'no_tiket' =>
-                $noTiket,
+                    'id_pelapor' =>
+                        $validated['id_pelapor'],
 
-            'id_pelapor' =>
-                $validated['id_pelapor'],
+                    'id_petugas_input' =>
+                        auth()->user()->id_pengguna,
 
-            'id_petugas_input' =>
-                auth()->user()->id_pengguna,
+                    'id_kategori' =>
+                        $validated['id_kategori'],
 
-            'id_kategori' =>
-                $validated['id_kategori'],
+                    'judul' =>
+                        $validated['judul'],
 
-            'judul' =>
-                $validated['judul'],
+                    'uraian' =>
+                        $validated['uraian'],
 
-            'uraian' =>
-                $validated['uraian'],
+                    'lokasi_kejadian' =>
+                        $validated['lokasi_kejadian'],
 
-            'lokasi_kejadian' =>
-                $validated['lokasi_kejadian'],
+                    'sumber_pengaduan' =>
+                        $validated['sumber_pengaduan'],
 
-            'sumber_pengaduan' =>
-                $validated['sumber_pengaduan'],
+                    // Status database:
+                    // diajukan = Diterima di tampilan
+                    'status' =>
+                        'diajukan',
 
-            'status' =>
+                    'prioritas' =>
+                        'sedang',
+
+                    'tgl_pengaduan' =>
+                        now(),
+
+                    'batas_waktu' =>
+                        now()->addDays(7),
+
+                    'created_at' =>
+                        now(),
+
+                    'updated_at' =>
+                        now(),
+                ]);
+
+            $this->simpanRiwayat(
+                $id,
                 'diajukan',
-
-            'prioritas' =>
-                'sedang',
-
-            'tgl_pengaduan' =>
-                now()->toDateString(),
-
-            'batas_waktu' =>
-                now()->addDays(7)->toDateString(),
-
-            'tgl_selesai' =>
-                null,
-
-            'created_at' =>
-                now(),
-
-            'updated_at' =>
-                now(),
-        ]);
-
+                'Pengaduan dibuat oleh petugas.'
+            );
+        });
 
         return redirect()
-            ->route('petugas.pengaduan.index')
+            ->route(
+                'petugas.pengaduan.index'
+            )
             ->with(
                 'success',
                 'Pengaduan berhasil ditambahkan.'
@@ -432,14 +989,12 @@ class PengaduanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | VERIFIKASI PENGADUAN
+    | FORM EDIT PENGADUAN
     |--------------------------------------------------------------------------
     */
 
-    public function verifikasi(
-        Request $request,
-        $id
-    ) {
+    public function edit($id)
+    {
         $pengaduan = DB::table('pengaduan')
             ->where(
                 'id_pengaduan',
@@ -447,68 +1002,107 @@ class PengaduanController extends Controller
             )
             ->first();
 
-
         if (!$pengaduan) {
-            return redirect()
-                ->route('petugas.pengaduan.index')
-                ->with(
-                    'error',
-                    'Data pengaduan tidak ditemukan.'
-                );
+
+            abort(
+                404,
+                'Pengaduan tidak ditemukan.'
+            );
         }
 
+        $warga = DB::table('pengguna')
+            ->where(
+                'role',
+                'warga'
+            )
+            ->where(
+                'status_akun',
+                'aktif'
+            )
+            ->orderBy(
+                'nama_lengkap'
+            )
+            ->get();
+
+        $kategori = DB::table('kategori')
+            ->orderBy(
+                'nama_kategori'
+            )
+            ->get();
+
+        return view(
+            'petugas.pengaduan.edit',
+            compact(
+                'pengaduan',
+                'warga',
+                'kategori'
+            )
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE PENGADUAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function update(
+        Request $request,
+        $id
+    ) {
 
         $validated = $request->validate([
-            'hasil_verifikasi' => [
+            'id_pelapor' => [
                 'required',
-                'in:valid,tidak_valid'
+                'exists:pengguna,id_pengguna'
             ],
 
-            'catatan_verifikasi' => [
-                'nullable',
+            'id_kategori' => [
+                'required',
+                'exists:kategori,id_kategori'
+            ],
+
+            'judul' => [
+                'required',
+                'string',
+                'max:150'
+            ],
+
+            'uraian' => [
+                'required',
                 'string'
+            ],
+
+            'lokasi_kejadian' => [
+                'required',
+                'string'
+            ],
+
+            'sumber_pengaduan' => [
+                'required',
+                'in:online,offline'
             ],
         ]);
 
+        $pengaduan = DB::table('pengaduan')
+            ->where(
+                'id_pengaduan',
+                $id
+            )
+            ->first();
 
-        /*
-        |--------------------------------------------------------------------------
-        | PENGADUAN VALID
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            $validated['hasil_verifikasi']
-            === 'valid'
-        ) {
-            DB::table('pengaduan')
-                ->where(
-                    'id_pengaduan',
-                    $id
-                )
-                ->update([
-                    'status' =>
-                        'diverifikasi',
-
-                    'updated_at' =>
-                        now(),
-                ]);
-
+        if (!$pengaduan) {
 
             return redirect()
-                ->route('petugas.pengaduan.index')
+                ->route(
+                    'petugas.pengaduan.index'
+                )
                 ->with(
-                    'success',
-                    'Pengaduan berhasil diverifikasi.'
+                    'error',
+                    'Pengaduan tidak ditemukan.'
                 );
         }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | PENGADUAN TIDAK VALID
-        |--------------------------------------------------------------------------
-        */
 
         DB::table('pengaduan')
             ->where(
@@ -516,270 +1110,406 @@ class PengaduanController extends Controller
                 $id
             )
             ->update([
-                'status' =>
-                    'ditolak',
+                'id_pelapor' =>
+                    $validated['id_pelapor'],
+
+                'id_kategori' =>
+                    $validated['id_kategori'],
+
+                'judul' =>
+                    $validated['judul'],
+
+                'uraian' =>
+                    $validated['uraian'],
+
+                'lokasi_kejadian' =>
+                    $validated['lokasi_kejadian'],
+
+                'sumber_pengaduan' =>
+                    $validated['sumber_pengaduan'],
 
                 'updated_at' =>
                     now(),
             ]);
 
-
         return redirect()
-            ->route('petugas.pengaduan.index')
+            ->route(
+                'petugas.pengaduan.index'
+            )
             ->with(
                 'success',
-                'Pengaduan berhasil ditolak.'
+                'Data pengaduan berhasil diperbarui.'
             );
     }
 
 
     /*
     |--------------------------------------------------------------------------
-    | LAPORAN PENGADUAN
+    | ARSIP
+    |--------------------------------------------------------------------------
+    */
+
+    public function arsip(Request $request)
+    {
+        $query = $this->queryPengaduan()
+            ->whereIn(
+                'pengaduan.status',
+                [
+                    'selesai',
+                    'ditolak'
+                ]
+            );
+
+        if ($request->filled('keyword')) {
+
+            $keyword = $request->keyword;
+
+            $query->where(function ($q) use ($keyword) {
+
+                $q->where(
+                    'pengaduan.no_tiket',
+                    'like',
+                    "%{$keyword}%"
+                );
+
+                $q->orWhere(
+                    'pengaduan.judul',
+                    'like',
+                    "%{$keyword}%"
+                );
+
+                $q->orWhere(
+                    'pengguna.nama_lengkap',
+                    'like',
+                    "%{$keyword}%"
+                );
+            });
+        }
+
+        if ($request->filled('status')) {
+
+            $query->where(
+                'pengaduan.status',
+                $request->status
+            );
+        }
+
+        $arsip = $query
+            ->orderByDesc(
+                'pengaduan.updated_at'
+            )
+            ->paginate(10)
+            ->withQueryString();
+
+        return view(
+            'petugas.pengaduan.arsip',
+            compact('arsip')
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LAPORAN
     |--------------------------------------------------------------------------
     */
 
     public function laporan(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL PENGADUAN
-        |--------------------------------------------------------------------------
-        */
+        $query = $this->queryPengaduan();
 
-        $totalPengaduan =
-            DB::table('pengaduan')
-                ->count();
+        if ($request->filled('tanggal_mulai')) {
 
+            $query->whereDate(
+                'pengaduan.tgl_pengaduan',
+                '>=',
+                $request->tanggal_mulai
+            );
+        }
 
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL SELESAI
-        |--------------------------------------------------------------------------
-        */
+        if ($request->filled('tanggal_selesai')) {
 
-        $totalSelesai =
-            DB::table('pengaduan')
-                ->where(
-                    'status',
-                    'selesai'
-                )
-                ->count();
+            $query->whereDate(
+                'pengaduan.tgl_pengaduan',
+                '<=',
+                $request->tanggal_selesai
+            );
+        }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL DIPROSES
-        |--------------------------------------------------------------------------
-        */
-
-        $totalDiproses =
-            DB::table('pengaduan')
-                ->whereIn(
-                    'status',
-                    [
-                        'diverifikasi',
-                        'diproses',
-                        'diteruskan'
-                    ]
-                )
-                ->count();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL DITOLAK
-        |--------------------------------------------------------------------------
-        */
-
-        $totalDitolak =
-            DB::table('pengaduan')
-                ->where(
-                    'status',
-                    'ditolak'
-                )
-                ->count();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | KATEGORI
-        |--------------------------------------------------------------------------
-        */
-
-        $kategori = DB::table('kategori')
-            ->orderBy('nama_kategori')
+        $data = $query
+            ->orderByDesc(
+                'pengaduan.tgl_pengaduan'
+            )
             ->get();
 
+        $totalPengaduan =
+            $data->count();
 
-        /*
-        |--------------------------------------------------------------------------
-        | RINGKASAN KATEGORI
-        |--------------------------------------------------------------------------
-        */
+        $totalSelesai =
+            $data->where(
+                'status',
+                'selesai'
+            )->count();
 
-        $ringkasan = [];
+        $totalDiproses =
+            $data->whereIn(
+                'status',
+                [
+                    'diverifikasi',
+                    'diproses',
+                    'diteruskan'
+                ]
+            )->count();
 
-
-        foreach ($kategori as $item) {
-
-            $total =
-                DB::table('pengaduan')
-                    ->where(
-                        'id_kategori',
-                        $item->id_kategori
-                    )
-                    ->count();
-
-
-            $selesai =
-                DB::table('pengaduan')
-                    ->where(
-                        'id_kategori',
-                        $item->id_kategori
-                    )
-                    ->where(
-                        'status',
-                        'selesai'
-                    )
-                    ->count();
-
-
-            $diproses =
-                DB::table('pengaduan')
-                    ->where(
-                        'id_kategori',
-                        $item->id_kategori
-                    )
-                    ->whereIn(
-                        'status',
-                        [
-                            'diverifikasi',
-                            'diproses',
-                            'diteruskan'
-                        ]
-                    )
-                    ->count();
-
-
-            $ditolak =
-                DB::table('pengaduan')
-                    ->where(
-                        'id_kategori',
-                        $item->id_kategori
-                    )
-                    ->where(
-                        'status',
-                        'ditolak'
-                    )
-                    ->count();
-
-
-            $ringkasan[] = (object) [
-                'nama_kategori' =>
-                    $item->nama_kategori,
-
-                'total' =>
-                    $total,
-
-                'selesai' =>
-                    $selesai,
-
-                'diproses' =>
-                    $diproses,
-
-                'ditolak' =>
-                    $ditolak,
-            ];
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | GRAFIK PER BULAN
-        |--------------------------------------------------------------------------
-        */
-
-        $grafik = [];
-
-
-        for (
-            $bulan = 1;
-            $bulan <= 12;
-            $bulan++
-        ) {
-
-            $total =
-                DB::table('pengaduan')
-                    ->whereMonth(
-                        'tgl_pengaduan',
-                        $bulan
-                    )
-                    ->count();
-
-
-            $selesai =
-                DB::table('pengaduan')
-                    ->whereMonth(
-                        'tgl_pengaduan',
-                        $bulan
-                    )
-                    ->where(
-                        'status',
-                        'selesai'
-                    )
-                    ->count();
-
-
-            $diproses =
-                DB::table('pengaduan')
-                    ->whereMonth(
-                        'tgl_pengaduan',
-                        $bulan
-                    )
-                    ->whereIn(
-                        'status',
-                        [
-                            'diverifikasi',
-                            'diproses',
-                            'diteruskan'
-                        ]
-                    )
-                    ->count();
-
-
-            $grafik[] = (object) [
-                'bulan' =>
-                    $bulan,
-
-                'total' =>
-                    $total,
-
-                'selesai' =>
-                    $selesai,
-
-                'diproses' =>
-                    $diproses,
-            ];
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | VIEW LAPORAN
-        |--------------------------------------------------------------------------
-        */
+        $totalDitolak =
+            $data->where(
+                'status',
+                'ditolak'
+            )->count();
 
         return view(
             'petugas.pengaduan.laporan',
             compact(
+                'data',
                 'totalPengaduan',
                 'totalSelesai',
                 'totalDiproses',
-                'totalDitolak',
-                'ringkasan',
-                'grafik'
+                'totalDitolak'
             )
         );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function notifikasi()
+    {
+        $notifikasi = DB::table('notifikasi')
+            ->leftJoin(
+                'pengaduan',
+                'notifikasi.id_pengaduan',
+                '=',
+                'pengaduan.id_pengaduan'
+            )
+            ->where(
+                'notifikasi.id_penerima',
+                auth()->user()->id_pengguna
+            )
+            ->select(
+                'notifikasi.*',
+                'pengaduan.no_tiket',
+                'pengaduan.judul'
+            )
+            ->orderByDesc(
+                'notifikasi.tgl_kirim'
+            )
+            ->get();
+
+        return view(
+            'petugas.pengaduan.notifikasi',
+            compact('notifikasi')
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | BACA SEMUA NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function bacaSemuaNotifikasi()
+    {
+        DB::table('notifikasi')
+            ->where(
+                'id_penerima',
+                auth()->user()->id_pengguna
+            )
+            ->update([
+                'status_baca' =>
+                    'sudah_dibaca',
+
+                'updated_at' =>
+                    now(),
+            ]);
+
+        return back()
+            ->with(
+                'success',
+                'Semua notifikasi sudah dibaca.'
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | BACA SATU NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function bacaNotifikasi($id)
+    {
+        DB::table('notifikasi')
+            ->where(
+                'id_notifikasi',
+                $id
+            )
+            ->where(
+                'id_penerima',
+                auth()->user()->id_pengguna
+            )
+            ->update([
+                'status_baca' =>
+                    'sudah_dibaca',
+
+                'updated_at' =>
+                    now(),
+            ]);
+
+        return back();
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | QUERY PENGADUAN
+    |--------------------------------------------------------------------------
+    */
+
+    private function queryPengaduan()
+    {
+        return DB::table('pengaduan')
+            ->leftJoin(
+                'pengguna',
+                'pengaduan.id_pelapor',
+                '=',
+                'pengguna.id_pengguna'
+            )
+            ->leftJoin(
+                'kategori',
+                'pengaduan.id_kategori',
+                '=',
+                'kategori.id_kategori'
+            )
+            ->select(
+                'pengaduan.*',
+                'pengguna.nama_lengkap as nama_pelapor',
+                'pengguna.nik',
+                'pengguna.no_hp',
+                'pengguna.alamat',
+                'kategori.nama_kategori'
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CARI PENGADUAN
+    |--------------------------------------------------------------------------
+    */
+
+    private function findPengaduan($id)
+    {
+        return $this->queryPengaduan()
+            ->where(
+                'pengaduan.id_pengaduan',
+                $id
+            )
+            ->first();
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SIMPAN RIWAYAT STATUS
+    |--------------------------------------------------------------------------
+    */
+
+    private function simpanRiwayat(
+        $idPengaduan,
+        $status,
+        $keterangan = null
+    ) {
+
+        DB::table('riwayat_status')
+            ->insert([
+                'id_pengaduan' =>
+                    $idPengaduan,
+
+                'id_petugas' =>
+                    auth()->user()->id_pengguna,
+
+                'status' =>
+                    $status,
+
+                'keterangan' =>
+                    $keterangan,
+
+                'tgl_perubahan' =>
+                    now(),
+
+                'created_at' =>
+                    now(),
+
+                'updated_at' =>
+                    now(),
+            ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | BUAT NOTIFIKASI WARGA
+    |--------------------------------------------------------------------------
+    */
+
+    private function buatNotifikasiWarga(
+        $idPengaduan,
+        $jenis,
+        $pesan
+    ) {
+
+        $pengaduan =
+            DB::table('pengaduan')
+                ->where(
+                    'id_pengaduan',
+                    $idPengaduan
+                )
+                ->first();
+
+        if (!$pengaduan) {
+            return;
+        }
+
+        DB::table('notifikasi')
+            ->insert([
+                'id_penerima' =>
+                    $pengaduan->id_pelapor,
+
+                'id_pengaduan' =>
+                    $idPengaduan,
+
+                'jenis' =>
+                    $jenis,
+
+                'pesan' =>
+                    $pesan,
+
+                'status_baca' =>
+                    'belum_dibaca',
+
+                'tgl_kirim' =>
+                    now(),
+
+                'created_at' =>
+                    now(),
+
+                'updated_at' =>
+                    now(),
+            ]);
     }
 }

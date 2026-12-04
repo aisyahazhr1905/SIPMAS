@@ -1,1868 +1,602 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('petugas.petugas')
 
-<head>
+@section('title', 'Laporan - SIPMAS')
 
-    <meta charset="UTF-8">
+@section('breadcrumb')
+    <strong>Laporan</strong>
+@endsection
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+@push('styles')
+<style>
+    /* =====================================================
+       LAPORAN PETUGAS
+       Isi halaman saja.
+       SIDEBAR + NAVBAR berasal dari layouts.petugas.petugas
+    ===================================================== */
 
-    <title>Laporan Pengaduan - SIPMAS</title>
+    .laporan-heading {
+        margin-bottom: 22px;
+    }
 
+    .laporan-heading h1 {
+        margin: 0 0 5px;
+        font-size: 28px;
+        line-height: 1.2;
+        font-weight: 700;
+        color: #203b56;
+    }
 
-    <style>
+    .laporan-heading p {
+        margin: 0;
+        color: #7d91a5;
+        font-size: 14px;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+    .laporan-grid {
+        display: grid;
+        grid-template-columns: 365px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+
+    .laporan-card {
+        background: #ffffff;
+        border: 1px solid #dfe7ef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .laporan-card-header {
+        padding: 16px 14px 8px;
+    }
+
+    .laporan-card-title {
+        margin: 0;
+        color: #253c55;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .laporan-form {
+        padding: 0 14px 14px;
+    }
+
+    .laporan-field {
+        margin-bottom: 12px;
+    }
+
+    .laporan-field label {
+        display: block;
+        margin-bottom: 6px;
+        color: #263c54;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .laporan-field input,
+    .laporan-field select {
+        width: 100%;
+        height: 34px;
+        border: 1px solid #cfdae5;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #34495d;
+        padding: 0 10px;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .laporan-field input:focus,
+    .laporan-field select:focus {
+        border-color: #3978ad;
+    }
+
+    .laporan-two-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .format-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .format-option {
+        height: 34px;
+        border: 1px solid #cfdae5;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        color: #30475d;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    .format-option.active {
+        border-color: #3978ad;
+        background: #eef5fb;
+    }
+
+    .format-radio {
+        width: 13px;
+        height: 13px;
+        border: 2px solid #9db0c2;
+        border-radius: 50%;
+        margin-right: 7px;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .format-option.active .format-radio {
+        border-color: #3978ad;
+    }
+
+    .format-option.active .format-radio::after {
+        content: "";
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #3978ad;
+        left: 2px;
+        top: 2px;
+    }
+
+    .laporan-export {
+        margin-top: 11px;
+        width: 155px;
+        height: 34px;
+        border: none;
+        border-radius: 6px;
+        background: #356f9f;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .laporan-export:hover {
+        background: #2b608d;
+    }
+
+    .preview-card {
+        min-height: 320px;
+    }
+
+    .preview-header {
+        padding: 16px 14px 7px;
+    }
+
+    .preview-title {
+        margin: 0 0 7px;
+        color: #253c55;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .preview-info {
+        color: #7d91a5;
+        font-size: 11px;
+    }
+
+    .preview-table-wrapper {
+        padding: 0 14px;
+        overflow-x: auto;
+    }
+
+    .preview-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid #dbe4ec;
+        border-radius: 8px;
+        overflow: hidden;
+        min-width: 440px;
+    }
+
+    .preview-table th {
+        height: 35px;
+        background: #f3f7fa;
+        color: #71859a;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: left;
+        padding: 0 10px;
+        border-bottom: 1px solid #dbe4ec;
+    }
+
+    .preview-table td {
+        height: 38px;
+        padding: 0 10px;
+        color: #354b61;
+        font-size: 11px;
+        border-bottom: 1px solid #e1e8ee;
+    }
+
+    .preview-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .export-terakhir {
+        padding: 12px 14px 14px;
+    }
+
+    .export-terakhir-title {
+        margin-bottom: 9px;
+        color: #253c55;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .export-terakhir-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: #7c91a5;
+        font-size: 11px;
+    }
+
+    .export-file {
+        color: #6d8297;
+    }
+
+    .export-date {
+        white-space: nowrap;
+    }
+
+    .laporan-note {
+        margin-top: 12px;
+        padding: 11px 13px;
+        border: 1px solid #c9dff4;
+        background: #eef7ff;
+        border-radius: 7px;
+        color: #356b9d;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 1050px) {
+        .laporan-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .laporan-two-column {
+            grid-template-columns: 1fr;
         }
 
-
-        body {
-
-            font-family:
-                Arial,
-                Helvetica,
-                sans-serif;
-
-            background: #f3f7fb;
-
-            color: #29435c;
-
-            font-size: 14px;
+        .format-options {
+            grid-template-columns: 1fr;
         }
 
-
-        /* =====================================================
-           SIDEBAR
-        ===================================================== */
-
-        .sidebar {
-
-            position: fixed;
-
-            left: 0;
-            top: 0;
-            bottom: 0;
-
-            width: 270px;
-
-            background: #12314a;
-
-            color: white;
-
-            padding: 28px 20px;
-
-            overflow-y: auto;
-
-            z-index: 100;
-        }
-
-
-        .brand {
-
-            padding: 0 10px 22px;
-
-            border-bottom:
-                1px solid
-                rgba(255,255,255,.12);
-        }
-
-
-        .brand-name {
-
-            font-size: 22px;
-
-            font-weight: 700;
-
-            color: white;
-        }
-
-
-        .brand-subtitle {
-
-            margin-top: 4px;
-
-            font-size: 9px;
-
-            line-height: 1.5;
-
-            color: #aebfcd;
-        }
-
-
-        .menu-title {
-
-            margin:
-                28px 10px 12px;
-
-            color: #8097aa;
-
-            font-size: 10px;
-
-            text-transform: uppercase;
-        }
-
-
-        .menu {
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 5px;
-        }
-
-
-        .menu a {
-
-            min-height: 42px;
-
-            padding: 0 10px;
-
-            border-radius: 7px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            color: #c0cfda;
-
-            text-decoration: none;
-
-            font-size: 13px;
-
-            transition: .2s;
-        }
-
-
-        .menu a:hover {
-
-            background: #28587f;
-
-            color: white;
-        }
-
-
-        .menu a.active {
-
-            background: #376f9f;
-
-            color: white;
-
-            font-weight: 600;
-        }
-
-
-        .menu-icon {
-
-            width: 20px;
-
-            text-align: center;
-
-            font-size: 16px;
-        }
-
-
-        .badge {
-
-            margin-left: auto;
-
-            min-width: 18px;
-
-            height: 18px;
-
-            padding: 0 5px;
-
-            border-radius: 5px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            background: #ff7777;
-
-            color: white;
-
-            font-size: 9px;
-
-            font-weight: 700;
-        }
-
-
-        /* =====================================================
-           PROFILE
-        ===================================================== */
-
-        .sidebar-bottom {
-
-            position: absolute;
-
-            left: 20px;
-            right: 20px;
-            bottom: 20px;
-
-            padding-top: 14px;
-
-            border-top:
-                1px solid
-                rgba(255,255,255,.10);
-        }
-
-
-        .profile {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 8px;
-        }
-
-
-        .profile-avatar {
-
-            width: 28px;
-
-            height: 28px;
-
-            border-radius: 50%;
-
-            background: #2b6797;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-size: 9px;
-
-            font-weight: bold;
-        }
-
-
-        .profile-name {
-
-            font-size: 9px;
-
-            font-weight: bold;
-        }
-
-
-        .profile-role {
-
-            margin-top: 2px;
-
-            color: #aebfcd;
-
-            font-size: 8px;
-        }
-
-
-        .logout {
-
-            margin-top: 9px;
-
-            background: none;
-
-            border: 0;
-
-            padding: 0;
-
-            color: #aebfcd;
-
-            cursor: pointer;
-
-            font-size: 9px;
-        }
-
-
-        /* =====================================================
-           MAIN
-        ===================================================== */
-
-        .main {
-
-            margin-left: 270px;
-
-            min-height: 100vh;
-        }
-
-
-        /* =====================================================
-           TOPBAR
-        ===================================================== */
-
-        .topbar {
-
-            height: 43px;
-
-            background: white;
-
-            border-top:
-                3px solid
-                #1687df;
-
-            border-bottom:
-                1px solid
-                #e3ebf2;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            padding: 0 24px;
-        }
-
-
-        .breadcrumb {
-
-            font-size: 9px;
-
-            color: #7f96aa;
-        }
-
-
-        .search-box {
-
-            width: 220px;
-
-            height: 31px;
-
-            border:
-                1px solid
-                #d9e5ef;
-
-            border-radius: 5px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 7px;
-
-            padding: 0 9px;
-        }
-
-
-        .search-box span {
-
-            color: #6d8ba5;
-
-            font-size: 13px;
-        }
-
-
-        .search-box input {
-
-            border: 0;
-
-            outline: none;
-
-            width: 100%;
-
-            font-size: 9px;
-        }
-
-
-        /* =====================================================
-           CONTENT
-        ===================================================== */
-
-        .content {
-
-            padding: 18px 22px 40px;
-        }
-
-
-        .page-title {
-
+        .laporan-heading h1 {
             font-size: 24px;
-
-            color: #173b61;
-
-            font-weight: 700;
         }
+    }
+</style>
+@endpush
 
 
-        .page-subtitle {
+@section('content')
 
-            margin-top: 4px;
+    <div class="laporan-heading">
+        <h1>Laporan</h1>
 
-            color: #7d98b1;
-
-            font-size: 11px;
-        }
-
-
-        /* =====================================================
-           STAT CARDS
-        ===================================================== */
-
-        .stats {
-
-            margin-top: 15px;
-
-            display: grid;
-
-            grid-template-columns:
-                repeat(4, 1fr);
-
-            gap: 12px;
-        }
-
-
-        .stat-card {
-
-            min-height: 68px;
-
-            background: white;
-
-            border:
-                1px solid
-                #dce8f2;
-
-            border-radius: 7px;
-
-            padding: 11px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            box-shadow:
-                0 1px 3px
-                rgba(30,60,90,.03);
-        }
-
-
-        .stat-icon {
-
-            width: 34px;
-
-            height: 34px;
-
-            border-radius: 50%;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            color: white;
-
-            font-size: 16px;
-
-            flex-shrink: 0;
-        }
-
-
-        .icon-blue {
-            background: #0879e5;
-        }
-
-
-        .icon-green {
-            background: #22b573;
-        }
-
-
-        .icon-orange {
-            background: #ff9f19;
-        }
-
-
-        .icon-red {
-            background: #ff3d3d;
-        }
-
-
-        .stat-label {
-
-            color: #58718a;
-
-            font-size: 9px;
-
-            font-weight: 600;
-        }
-
-
-        .stat-number {
-
-            margin-top: 2px;
-
-            font-size: 21px;
-
-            line-height: 1;
-
-            color: #173b61;
-
-            font-weight: 700;
-        }
-
-
-        .stat-description {
-
-            margin-top: 4px;
-
-            color: #9aafc0;
-
-            font-size: 7px;
-        }
-
-
-        /* =====================================================
-           FILTER
-        ===================================================== */
-
-        .filter-card {
-
-            margin-top: 12px;
-
-            background: white;
-
-            border:
-                1px solid
-                #dce8f2;
-
-            border-radius: 7px;
-
-            padding: 12px;
-
-            display: grid;
-
-            grid-template-columns:
-                1.1fr
-                1fr
-                1fr
-                auto;
-
-            gap: 10px;
-
-            align-items: end;
-        }
-
-
-        .filter-group label {
-
-            display: block;
-
-            margin-bottom: 5px;
-
-            font-size: 9px;
-
-            color: #516c85;
-
-            font-weight: 700;
-        }
-
-
-        .filter-group input,
-        .filter-group select {
-
-            width: 100%;
-
-            height: 32px;
-
-            border:
-                1px solid
-                #d5e2ed;
-
-            border-radius: 5px;
-
-            padding: 0 9px;
-
-            outline: none;
-
-            background: white;
-
-            color: #58718a;
-
-            font-size: 9px;
-        }
-
-
-        .filter-button {
-
-            height: 32px;
-
-            border: 0;
-
-            border-radius: 5px;
-
-            background: #123b61;
-
-            color: white;
-
-            padding: 0 16px;
-
-            cursor: pointer;
-
-            font-size: 9px;
-
-            font-weight: 600;
-        }
-
-
-        .filter-button:hover {
-
-            background: #1b5685;
-        }
-
-
-        /* =====================================================
-           REPORT GRID
-        ===================================================== */
-
-        .report-grid {
-
-            margin-top: 12px;
-
-            display: grid;
-
-            grid-template-columns:
-                1.45fr
-                .9fr;
-
-            gap: 12px;
-        }
-
-
-        .card {
-
-            background: white;
-
-            border:
-                1px solid
-                #dce8f2;
-
-            border-radius: 7px;
-
-            padding: 12px;
-        }
-
-
-        .card-title {
-
-            font-size: 11px;
-
-            font-weight: 700;
-
-            color: #254968;
-
-            margin-bottom: 12px;
-        }
-
-
-        /* =====================================================
-           BAR CHART
-        ===================================================== */
-
-        .chart {
-
-            height: 145px;
-
-            display: flex;
-
-            align-items: flex-end;
-
-            gap: 14px;
-
-            padding:
-                10px 8px 22px;
-
-            border-bottom:
-                1px solid
-                #dbe6ef;
-        }
-
-
-        .chart-item {
-
-            flex: 1;
-
-            height: 100%;
-
-            display: flex;
-
-            flex-direction: column;
-
-            align-items: center;
-
-            justify-content: flex-end;
-
-            position: relative;
-        }
-
-
-        .bar-value {
-
-            margin-bottom: 3px;
-
-            color: #607b94;
-
-            font-size: 7px;
-        }
-
-
-        .bar {
-
-            width: 23px;
-
-            min-height: 4px;
-
-            border-radius:
-                3px 3px 0 0;
-
-            background: #278be3;
-        }
-
-
-        .bar-label {
-
-            position: absolute;
-
-            bottom: -19px;
-
-            font-size: 7px;
-
-            color: #718aa1;
-        }
-
-
-        /* =====================================================
-           DISTRIBUTION
-        ===================================================== */
-
-        .distribution {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 15px;
-
-            min-height: 145px;
-        }
-
-
-        .donut {
-
-            width: 105px;
-
-            height: 105px;
-
-            border-radius: 50%;
-
-            background:
-                conic-gradient(
-                    #22b573 0deg,
-                    #22b573
-                        calc(
-                            var(--selesai) * 1deg
-                        ),
-                    #2988e4
-                        calc(
-                            var(--selesai) * 1deg
-                        ),
-                    #2988e4
-                        calc(
-                            var(--selesai)
-                            * 1deg
-                            +
-                            var(--diproses)
-                            * 1deg
-                        ),
-                    #ff9f19
-                        calc(
-                            var(--selesai)
-                            * 1deg
-                            +
-                            var(--diproses)
-                            * 1deg
-                        ),
-                    #ff9f19 360deg
-                );
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-        }
-
-
-        .donut-center {
-
-            width: 61px;
-
-            height: 61px;
-
-            background: white;
-
-            border-radius: 50%;
-
-            display: flex;
-
-            flex-direction: column;
-
-            align-items: center;
-
-            justify-content: center;
-        }
-
-
-        .donut-center small {
-
-            color: #8ba0b2;
-
-            font-size: 7px;
-        }
-
-
-        .donut-center strong {
-
-            color: #173b61;
-
-            font-size: 14px;
-        }
-
-
-        .legend {
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 9px;
-        }
-
-
-        .legend-row {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 6px;
-
-            font-size: 8px;
-
-            color: #60798f;
-        }
-
-
-        .legend-dot {
-
-            width: 8px;
-
-            height: 8px;
-
-            border-radius: 50%;
-        }
-
-
-        .legend-total {
-
-            margin-left: auto;
-
-            font-weight: 700;
-
-            color: #294b68;
-        }
-
-
-        /* =====================================================
-           SUMMARY
-        ===================================================== */
-
-        .summary-card {
-
-            margin-top: 12px;
-        }
-
-
-        .summary-table {
-
-            width: 100%;
-
-            border-collapse: collapse;
-        }
-
-
-        .summary-table th {
-
-            background: #edf4fa;
-
-            padding: 9px;
-
-            color: #54718a;
-
-            text-align: left;
-
-            font-size: 8px;
-        }
-
-
-        .summary-table td {
-
-            padding: 9px;
-
-            border-bottom:
-                1px solid
-                #e3ebf2;
-
-            color: #60798f;
-
-            font-size: 8px;
-        }
-
-
-        .summary-table tr:last-child td {
-
-            border-bottom: 0;
-        }
-
-
-        .category-name {
-
-            color: #37658b;
-
-            font-weight: 600;
-        }
-
-
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
-
-        @media(max-width: 1000px) {
-
-            .stats {
-
-                grid-template-columns:
-                    repeat(2, 1fr);
-            }
-
-
-            .filter-card {
-
-                grid-template-columns:
-                    1fr 1fr;
-            }
-
-
-            .report-grid {
-
-                grid-template-columns: 1fr;
-            }
-        }
-
-
-        @media(max-width: 700px) {
-
-            .sidebar {
-
-                position: relative;
-
-                width: 100%;
-
-                height: auto;
-            }
-
-
-            .sidebar-bottom {
-
-                position: relative;
-
-                left: auto;
-                right: auto;
-                bottom: auto;
-
-                margin-top: 30px;
-            }
-
-
-            .main {
-
-                margin-left: 0;
-            }
-
-
-            .stats {
-
-                grid-template-columns: 1fr;
-            }
-
-
-            .filter-card {
-
-                grid-template-columns: 1fr;
-            }
-
-
-            .top-search {
-
-                display: none;
-            }
-
-
-            .content {
-
-                padding: 18px 14px 30px;
-            }
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-
-<!-- =====================================================
-     SIDEBAR
-===================================================== -->
-
-<aside class="sidebar">
-
-
-    <div class="brand">
-
-        <div class="brand-name">
-            SIPMAS
-        </div>
-
-        <div class="brand-subtitle">
-            Sistem Pengaduan Masyarakat<br>
-            Kelurahan Sungai Bangek
-        </div>
-
-    </div>
-
-
-    <div class="menu-title">
-        PELAYANAN
-    </div>
-
-
-    <nav class="menu">
-
-
-        <a href="{{ route('petugas.dashboard') }}">
-
-            <span class="menu-icon">
-                ▦
-            </span>
-
-            <span>
-                Dashboard
-            </span>
-
-        </a>
-
-
-        <a href="{{ route('petugas.pengaduan.index') }}">
-
-            <span class="menu-icon">
-                ▱
-            </span>
-
-            <span>
-                Pengaduan Masuk
-            </span>
-
-        </a>
-
-
-        <a href="{{ route('petugas.pengaduan.create') }}">
-
-            <span class="menu-icon">
-                ⌑
-            </span>
-
-            <span>
-                Input Pengaduan
-            </span>
-
-        </a>
-
-
-        <a href="{{ route('petugas.pengaduan.data') }}">
-
-            <span class="menu-icon">
-                ▤
-            </span>
-
-            <span>
-                Data Pengaduan
-            </span>
-
-        </a>
-
-
-        <a href="{{ route('petugas.pengaduan.arsip') }}">
-
-            <span class="menu-icon">
-                ⌁
-            </span>
-
-            <span>
-                Arsip Pengaduan
-            </span>
-
-        </a>
-
-
-        <a
-            href="{{ route('petugas.pengaduan.laporan') }}"
-            class="active"
-        >
-
-            <span class="menu-icon">
-                ▥
-            </span>
-
-            <span>
-                Laporan
-            </span>
-
-        </a>
-
-
-        <a href="#">
-
-            <span class="menu-icon">
-                ♧
-            </span>
-
-            <span>
-                Notifikasi
-            </span>
-
-            <span class="badge">
-                3
-            </span>
-
-        </a>
-
-
-    </nav>
-
-
-    <div class="sidebar-bottom">
-
-
-        <div class="profile">
-
-            <div class="profile-avatar">
-                BS
-            </div>
-
-            <div>
-
-                <div class="profile-name">
-                    {{ auth()->user()->nama_lengkap ?? 'Petugas SIPMAS' }}
-                </div>
-
-                <div class="profile-role">
-                    Petugas
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <form
-            method="POST"
-            action="{{ route('logout') }}"
-        >
-
-            @csrf
-
-            <button
-                type="submit"
-                class="logout"
-            >
-                ← Keluar
-            </button>
-
-        </form>
-
-
-    </div>
-
-
-</aside>
-
-
-
-<!-- =====================================================
-     MAIN
-===================================================== -->
-
-<main class="main">
-
-
-    <!-- TOPBAR -->
-
-    <header class="topbar">
-
-
-        <div class="breadcrumb">
-
-            Petugas /
-            <strong>Laporan Pengaduan</strong>
-
-        </div>
-
-
-        <div class="search-box">
-
-            <span>
-                ⌕
-            </span>
-
-            <input
-                type="text"
-                placeholder="Cari laporan, kategori, atau kata kunci..."
-            >
-
-        </div>
-
-
-    </header>
-
-
-
-    <!-- CONTENT -->
-
-    <section class="content">
-
-
-        <h1 class="page-title">
-            Laporan Pengaduan
-        </h1>
-
-
-        <p class="page-subtitle">
-            Rekapitulasi dan statistik pengaduan warga
+        <p>
+            Unduh rekap pengaduan dalam format PDF atau Excel.
         </p>
+    </div>
 
 
+    <div class="laporan-grid">
 
-        <!-- =================================================
-             STATISTIK
-        ================================================== -->
+        {{-- =================================================
+             KOLOM KIRI
+        ================================================== --}}
+        <div class="laporan-card">
 
-        <div class="stats">
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon icon-blue">
-                    ▤
-                </div>
-
-                <div>
-
-                    <div class="stat-label">
-                        Total Pengaduan
-                    </div>
-
-                    <div class="stat-number">
-                        {{ $totalPengaduan }}
-                    </div>
-
-                    <div class="stat-description">
-                        Jumlah seluruh pengaduan masuk
-                    </div>
-
-                </div>
-
+            <div class="laporan-card-header">
+                <h2 class="laporan-card-title">
+                    Pengaturan laporan
+                </h2>
             </div>
 
 
+            <div class="laporan-form">
 
-            <div class="stat-card">
+                <div class="laporan-field">
 
-                <div class="stat-icon icon-green">
-                    ✓
-                </div>
+                    <label>
+                        Jenis laporan
+                    </label>
 
-                <div>
-
-                    <div class="stat-label">
-                        Selesai
-                    </div>
-
-                    <div class="stat-number">
-                        {{ $totalSelesai }}
-                    </div>
-
-                    <div class="stat-description">
-                        Pengaduan yang telah ditangani
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon icon-orange">
-                    ◷
-                </div>
-
-                <div>
-
-                    <div class="stat-label">
-                        Diproses
-                    </div>
-
-                    <div class="stat-number">
-                        {{ $totalDiproses }}
-                    </div>
-
-                    <div class="stat-description">
-                        Pengaduan dalam proses penanganan
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon icon-red">
-                    ×
-                </div>
-
-                <div>
-
-                    <div class="stat-label">
-                        Ditolak
-                    </div>
-
-                    <div class="stat-number">
-                        {{ $totalDitolak }}
-                    </div>
-
-                    <div class="stat-description">
-                        Pengaduan tidak dapat diproses
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-
-        <!-- =================================================
-             FILTER
-        ================================================== -->
-
-        <form
-            method="GET"
-            action="{{ route('petugas.pengaduan.laporan') }}"
-            class="filter-card"
-        >
-
-
-            <div class="filter-group">
-
-                <label>
-                    Rentang Tanggal
-                </label>
-
-                <input
-                    type="date"
-                    name="tanggal_mulai"
-                    value="{{ $tanggalMulai }}"
-                >
-
-            </div>
-
-
-            <div class="filter-group">
-
-                <label>
-                    Sampai
-                </label>
-
-                <input
-                    type="date"
-                    name="tanggal_selesai"
-                    value="{{ $tanggalSelesai }}"
-                >
-
-            </div>
-
-
-            <div class="filter-group">
-
-                <label>
-                    Kategori
-                </label>
-
-                <select name="kategori">
-
-                    <option value="">
-                        Semua Kategori
-                    </option>
-
-                    @foreach($kategori as $item)
-
-                        <option
-                            value="{{ $item->id_kategori }}"
-                            {{ request('kategori') == $item->id_kategori ? 'selected' : '' }}
-                        >
-                            {{ $item->nama_kategori }}
+                    <select>
+                        <option>
+                            Rekap pengaduan per kategori
                         </option>
 
-                    @endforeach
-
-                </select>
-
-            </div>
-
-
-            <div class="filter-group">
-
-                <label>
-                    Status
-                </label>
-
-                <select name="status">
-
-                    <option value="">
-                        Semua Status
-                    </option>
-
-                    <option
-                        value="selesai"
-                        {{ request('status') == 'selesai' ? 'selected' : '' }}
-                    >
-                        Selesai
-                    </option>
-
-                    <option
-                        value="diproses"
-                        {{ request('status') == 'diproses' ? 'selected' : '' }}
-                    >
-                        Diproses
-                    </option>
-
-                    <option
-                        value="diteruskan"
-                        {{ request('status') == 'diteruskan' ? 'selected' : '' }}
-                    >
-                        Diteruskan
-                    </option>
-
-                    <option
-                        value="ditolak"
-                        {{ request('status') == 'ditolak' ? 'selected' : '' }}
-                    >
-                        Ditolak
-                    </option>
-
-                    <option
-                        value="diajukan"
-                        {{ request('status') == 'diajukan' ? 'selected' : '' }}
-                    >
-                        Diajukan
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="filter-button"
-            >
-                ▥ &nbsp; Tampilkan Laporan
-            </button>
-
-
-        </form>
-
-
-
-        <!-- =================================================
-             GRAFIK
-        ================================================== -->
-
-        <div class="report-grid">
-
-
-            <!-- GRAFIK BULANAN -->
-
-            <div class="card">
-
-                <div class="card-title">
-                    ▥ &nbsp; Grafik Pengaduan per Bulan
-                </div>
-
-
-                @if(count($grafikBulan) > 0)
-
-                    <div class="chart">
-
-                        @php
-
-                            $maxTotal = collect(
-                                $grafikBulan
-                            )->max('total');
-
-                            if ($maxTotal < 1) {
-                                $maxTotal = 1;
-                            }
-
-                        @endphp
-
-
-                        @foreach($grafikBulan as $bulan)
-
-
-                            <div class="chart-item">
-
-
-                                <div class="bar-value">
-                                    {{ $bulan['total'] }}
-                                </div>
-
-
-                                <div
-                                    class="bar"
-                                    style="
-                                        height:
-                                        {{ ($bulan['total'] / $maxTotal) * 110 }}px;
-                                    "
-                                >
-                                </div>
-
-
-                                <div class="bar-label">
-                                    {{ substr($bulan['nama'], 0, 3) }}
-                                </div>
-
-
-                            </div>
-
-
-                        @endforeach
-
-
-                    </div>
-
-                @else
-
-                    <div
-                        style="
-                            height:145px;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            color:#91a5b6;
-                            font-size:10px;
-                        "
-                    >
-                        Belum ada data pengaduan pada periode ini.
-                    </div>
-
-                @endif
-
-            </div>
-
-
-
-            <!-- DISTRIBUSI -->
-
-            @php
-
-                $totalStatus =
-                    $totalSelesai
-                    +
-                    $totalDiproses
-                    +
-                    $totalDitolak;
-
-                if ($totalStatus == 0) {
-                    $persenSelesai = 0;
-                    $persenDiproses = 0;
-                } else {
-                    $persenSelesai =
-                        ($totalSelesai / $totalStatus) * 360;
-
-                    $persenDiproses =
-                        ($totalDiproses / $totalStatus) * 360;
-                }
-
-            @endphp
-
-
-            <div class="card">
-
-                <div class="card-title">
-                    ◔ &nbsp; Distribusi Status Pengaduan
-                </div>
-
-
-                <div class="distribution">
-
-
-                    <div
-                        class="donut"
-                        style="
-                            --selesai:
-                            {{ $persenSelesai }};
-
-                            --diproses:
-                            {{ $persenDiproses }};
-                        "
-                    >
-
-                        <div class="donut-center">
-
-                            <small>
-                                Total
-                            </small>
-
-                            <strong>
-                                {{ $totalStatus }}
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <div class="legend">
-
-
-                        <div class="legend-row">
-
-                            <span
-                                class="legend-dot"
-                                style="
-                                    background:#22b573;
-                                "
-                            ></span>
-
-                            Selesai
-
-                            <span class="legend-total">
-                                {{ $totalSelesai }}
-                            </span>
-
-                        </div>
-
-
-                        <div class="legend-row">
-
-                            <span
-                                class="legend-dot"
-                                style="
-                                    background:#2988e4;
-                                "
-                            ></span>
-
-                            Diproses
-
-                            <span class="legend-total">
-                                {{ $totalDiproses }}
-                            </span>
-
-                        </div>
-
-
-                        <div class="legend-row">
-
-                            <span
-                                class="legend-dot"
-                                style="
-                                    background:#ff9f19;
-                                "
-                            ></span>
-
-                            Ditolak
-
-                            <span class="legend-total">
-                                {{ $totalDitolak }}
-                            </span>
-
-                        </div>
-
-
-                    </div>
-
+                        <option>
+                            Rekap seluruh pengaduan
+                        </option>
+
+                        <option>
+                            Rekap berdasarkan status
+                        </option>
+
+                        <option>
+                            Rekap berdasarkan prioritas
+                        </option>
+                    </select>
 
                 </div>
 
 
-            </div>
+                <div class="laporan-two-column">
+
+                    <div class="laporan-field">
+
+                        <label>
+                            Dari tanggal
+                        </label>
+
+                        <input
+                            type="date"
+                            value="2026-08-01"
+                        >
+
+                    </div>
 
 
-        </div>
+                    <div class="laporan-field">
+
+                        <label>
+                            Sampai tanggal
+                        </label>
+
+                        <input
+                            type="date"
+                            value="2026-10-31"
+                        >
+
+                    </div>
+
+                </div>
 
 
+                <div class="laporan-two-column">
 
-        <!-- =================================================
-             RINGKASAN
-        ================================================== -->
+                    <div class="laporan-field">
 
-        <div class="card summary-card">
+                        <label>
+                            Kategori
+                        </label>
+
+                        <select>
+
+                            <option>
+                                Semua kategori
+                            </option>
+
+                            <option>
+                                Infrastruktur
+                            </option>
+
+                            <option>
+                                Kebersihan
+                            </option>
+
+                            <option>
+                                Pelayanan
+                            </option>
+
+                            <option>
+                                Keamanan
+                            </option>
+
+                        </select>
+
+                    </div>
 
 
-            <div class="card-title">
-                ▤ &nbsp; Ringkasan Laporan
-            </div>
+                    <div class="laporan-field">
 
+                        <label>
+                            Status
+                        </label>
 
-            <div
-                style="
-                    overflow-x:auto;
-                "
-            >
+                        <select>
 
-                <table class="summary-table">
+                            <option>
+                                Semua status
+                            </option>
 
+                            <option>
+                                Diterima
+                            </option>
 
-                    <thead>
+                            <option>
+                                Diverifikasi
+                            </option>
 
-                        <tr>
-
-                            <th>
-                                Kategori
-                            </th>
-
-                            <th>
-                                Total
-                            </th>
-
-                            <th>
-                                Selesai
-                            </th>
-
-                            <th>
+                            <option>
                                 Diproses
-                            </th>
+                            </option>
 
-                            <th>
+                            <option>
+                                Selesai
+                            </option>
+
+                            <option>
                                 Ditolak
-                            </th>
+                            </option>
 
-                        </tr>
+                        </select>
 
-                    </thead>
+                    </div>
 
-
-                    <tbody>
-
-
-                        @forelse(
-                            $ringkasanKategori
-                            as $item
-                        )
+                </div>
 
 
-                            <tr>
+                <div class="laporan-field">
 
-                                <td class="category-name">
-
-                                    {{ $item->nama_kategori }}
-
-                                </td>
+                    <label>
+                        Format berkas
+                    </label>
 
 
-                                <td>
-                                    {{ $item->total }}
-                                </td>
+                    <div class="format-options">
+
+                        <div class="format-option active">
+
+                            <span class="format-radio"></span>
+
+                            <span>
+                                PDF
+                            </span>
+
+                        </div>
 
 
-                                <td>
-                                    {{ $item->selesai }}
-                                </td>
+                        <div class="format-option">
+
+                            <span class="format-radio"></span>
+
+                            <span>
+                                Excel (.xlsx)
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
 
-                                <td>
-                                    {{ $item->diproses }}
-                                </td>
-
-
-                                <td>
-                                    {{ $item->ditolak }}
-                                </td>
-
-                            </tr>
-
-
-                        @empty
-
-
-                            <tr>
-
-                                <td
-                                    colspan="5"
-                                    style="
-                                        text-align:center;
-                                        padding:25px;
-                                        color:#91a5b6;
-                                    "
-                                >
-                                    Belum ada data.
-                                </td>
-
-                            </tr>
-
-
-                        @endforelse
-
-
-                    </tbody>
-
-
-                </table>
+                <button
+                    type="button"
+                    class="laporan-export"
+                >
+                    ↓ &nbsp; Ekspor Laporan
+                </button>
 
             </div>
-
 
         </div>
 
 
-    </section>
+        {{-- =================================================
+             KOLOM KANAN
+        ================================================== --}}
+        <div>
+
+            <div class="laporan-card preview-card">
+
+                <div class="preview-header">
+
+                    <h2 class="preview-title">
+                        Pratinjau laporan
+                    </h2>
+
+                    <div class="preview-info">
+                        Agt - Okt 2026 · 128 pengaduan
+                    </div>
+
+                </div>
 
 
-</main>
+                <div class="preview-table-wrapper">
+
+                    <table class="preview-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Kategori</th>
+                                <th>Masuk</th>
+                                <th>Selesai</th>
+                                <th>Ditolak</th>
+                            </tr>
+
+                        </thead>
 
 
-</body>
+                        <tbody>
 
-</html>
+                            <tr>
+                                <td>Infrastruktur</td>
+                                <td>46</td>
+                                <td>38</td>
+                                <td>2</td>
+                            </tr>
+
+                            <tr>
+                                <td>Kebersihan</td>
+                                <td>38</td>
+                                <td>33</td>
+                                <td>1</td>
+                            </tr>
+
+                            <tr>
+                                <td>Pelayanan</td>
+                                <td>27</td>
+                                <td>22</td>
+                                <td>3</td>
+                            </tr>
+
+                            <tr>
+                                <td>Keamanan</td>
+                                <td>17</td>
+                                <td>12</td>
+                                <td>2</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="export-terakhir">
+
+                    <div class="export-terakhir-title">
+                        Ekspor terakhir
+                    </div>
+
+
+                    <div class="export-terakhir-info">
+
+                        <span class="export-file">
+                            Rekap_Agt-Okt_2026.pdf
+                        </span>
+
+                        <span class="export-date">
+                            14 Okt 2026
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="laporan-note">
+                ⓘ &nbsp;
+                Pilih jenis laporan, periode, kategori, status,
+                dan format berkas sebelum melakukan ekspor laporan.
+            </div>
+
+        </div>
+
+    </div>
+
+@endsection

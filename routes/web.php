@@ -2,7 +2,21 @@
 
 use Illuminate\Support\Facades\Route;
 
+
+/*
+|--------------------------------------------------------------------------
+| CONTROLLERS
+|--------------------------------------------------------------------------
+*/
+
 use App\Http\Controllers\AuthController;
+
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN
+|--------------------------------------------------------------------------
+*/
 
 use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Admin\KategoriController;
@@ -10,8 +24,22 @@ use App\Http\Controllers\Admin\RtRwController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\SeksiController;
 
+
+/*
+|--------------------------------------------------------------------------
+| PETUGAS
+|--------------------------------------------------------------------------
+*/
+
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\PengaduanController;
+
+
+/*
+|--------------------------------------------------------------------------
+| WARGA
+|--------------------------------------------------------------------------
+*/
 
 use App\Http\Controllers\Warga\DashboardController as WargaDashboardController;
 
@@ -33,14 +61,20 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/login', [AuthController::class, 'showLogin'])
-    ->name('login');
+Route::get(
+    '/login',
+    [AuthController::class, 'showLogin']
+)->name('login');
 
-Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.process');
+Route::post(
+    '/login',
+    [AuthController::class, 'login']
+)->name('login.process');
 
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
+Route::post(
+    '/logout',
+    [AuthController::class, 'logout']
+)->name('logout');
 
 
 /*
@@ -52,6 +86,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::prefix('warga')
     ->middleware(['auth', 'role:warga'])
     ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD WARGA
+        |--------------------------------------------------------------------------
+        */
 
         Route::get(
             '/dashboard',
@@ -67,19 +107,16 @@ Route::prefix('warga')
 |--------------------------------------------------------------------------
 */
 
-/*
-|--------------------------------------------------------------------------
-| DASHBOARD PETUGAS
-|--------------------------------------------------------------------------
-*/
-
 Route::prefix('petugas')
     ->middleware(['auth', 'role:petugas'])
     ->group(function () {
 
-        // =====================================================
-        // DASHBOARD PETUGAS
-        // =====================================================
+
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD PETUGAS
+        |--------------------------------------------------------------------------
+        */
 
         Route::get(
             '/dashboard',
@@ -87,9 +124,11 @@ Route::prefix('petugas')
         )->name('petugas.dashboard');
 
 
-        // =====================================================
-        // PENGADUAN MASUK / VERIFIKASI
-        // =====================================================
+        /*
+        |--------------------------------------------------------------------------
+        | PENGADUAN MASUK
+        |--------------------------------------------------------------------------
+        */
 
         Route::get(
             '/pengaduan',
@@ -97,34 +136,135 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.index');
 
 
-        // =====================================================
-        // INPUT PENGADUAN
-        // =====================================================
+        /*
+        |--------------------------------------------------------------------------
+        | DATA PENGADUAN
+        |--------------------------------------------------------------------------
+        */
 
         Route::get(
-            '/pengaduan/create',
-            [PengaduanController::class, 'create']
-        )->name('petugas.pengaduan.create');
-
-        Route::post(
-            '/pengaduan',
-            [PengaduanController::class, 'store']
-        )->name('petugas.pengaduan.store');
-
-
-        // =====================================================
-        // DATA PENGADUAN
-        // =====================================================
-
-        Route::get(
-            '/data-pengaduan',
+            '/pengaduan/data',
             [PengaduanController::class, 'dataPengaduan']
         )->name('petugas.pengaduan.data');
 
 
-        // =====================================================
-        // ARSIP PENGADUAN
-        // =====================================================
+        /*
+        |--------------------------------------------------------------------------
+        | INPUT PENGADUAN ATAS NAMA WARGA
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/input-pengaduan',
+            [PengaduanController::class, 'create']
+        )->name('petugas.pengaduan.create');
+
+        Route::post(
+            '/input-pengaduan',
+            [PengaduanController::class, 'store']
+        )->name('petugas.pengaduan.store');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | EDIT PENGADUAN
+        |--------------------------------------------------------------------------
+        |
+        | Data pengaduan yang sudah masuk dapat diedit.
+        |
+        */
+
+        Route::get(
+            '/pengaduan/{id}/edit',
+            [PengaduanController::class, 'edit']
+        )->name('petugas.pengaduan.edit');
+
+        Route::put(
+            '/pengaduan/{id}',
+            [PengaduanController::class, 'update']
+        )->name('petugas.pengaduan.update');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DETAIL PENGADUAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/pengaduan/{id}',
+            [PengaduanController::class, 'show']
+        )->name('petugas.pengaduan.show');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | VERIFIKASI PENGADUAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/pengaduan/{id}/verifikasi',
+            [PengaduanController::class, 'formVerifikasi']
+        )->name('petugas.pengaduan.form-verifikasi');
+
+        Route::post(
+            '/pengaduan/{id}/verifikasi',
+            [PengaduanController::class, 'verifikasi']
+        )->name('petugas.pengaduan.verifikasi');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOLAK PENGADUAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            '/pengaduan/{id}/tolak',
+            [PengaduanController::class, 'tolak']
+        )->name('petugas.pengaduan.tolak');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TERUSKAN PENGADUAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/pengaduan/{id}/teruskan',
+            [PengaduanController::class, 'formTeruskan']
+        )->name('petugas.pengaduan.form-teruskan');
+
+        Route::post(
+            '/pengaduan/{id}/teruskan',
+            [PengaduanController::class, 'teruskan']
+        )->name('petugas.pengaduan.teruskan');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PERBARUI STATUS & TANGGAPAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/pengaduan/{id}/perbarui',
+            [PengaduanController::class, 'formPerbarui']
+        )->name('petugas.pengaduan.form-perbarui');
+
+        Route::post(
+            '/pengaduan/{id}/perbarui',
+            [PengaduanController::class, 'perbarui']
+        )->name('petugas.pengaduan.perbarui');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ARSIP PENGADUAN
+        |--------------------------------------------------------------------------
+        */
 
         Route::get(
             '/arsip-pengaduan',
@@ -132,24 +272,52 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.arsip');
 
 
-        // =====================================================
-        // LAPORAN PENGADUAN
-        // =====================================================
+        /*
+        |--------------------------------------------------------------------------
+        | LAPORAN
+        |--------------------------------------------------------------------------
+        */
 
         Route::get(
-            '/laporan-pengaduan',
+            '/laporan',
             [PengaduanController::class, 'laporan']
         )->name('petugas.pengaduan.laporan');
 
 
-        // =====================================================
-        // VERIFIKASI PENGADUAN
-        // =====================================================
+        /*
+        |--------------------------------------------------------------------------
+        | NOTIFIKASI
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/notifikasi',
+            [PengaduanController::class, 'notifikasi']
+        )->name('petugas.notifikasi.index');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TANDAI SEMUA NOTIFIKASI SUDAH DIBACA
+        |--------------------------------------------------------------------------
+        */
 
         Route::post(
-            '/pengaduan/{id}/verifikasi',
-            [PengaduanController::class, 'verifikasi']
-        )->name('petugas.pengaduan.verifikasi');
+            '/notifikasi/baca-semua',
+            [PengaduanController::class, 'bacaSemuaNotifikasi']
+        )->name('petugas.notifikasi.baca.semua');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TANDAI SATU NOTIFIKASI SUDAH DIBACA
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            '/notifikasi/{id}/baca',
+            [PengaduanController::class, 'bacaNotifikasi']
+        )->name('petugas.notifikasi.baca');
 
     });
 
@@ -164,14 +332,15 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
 
+
         /*
         |--------------------------------------------------------------------------
         | DASHBOARD ADMIN
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
+        Route::get('/admin/dashboard', function () {
+            return redirect()->route('admin.pengguna.index');
         })->name('admin.dashboard');
 
 
