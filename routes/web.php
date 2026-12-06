@@ -1,23 +1,15 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Http\Request;
 
-
-/*
-|--------------------------------------------------------------------------
-| CONTROLLERS
-|--------------------------------------------------------------------------
-*/
+use App\Models\Pengaduan;
 
 use App\Http\Controllers\AuthController;
 
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN CONTROLLERS
-|--------------------------------------------------------------------------
-*/
-
+// ADMIN CONTROLLERS
 use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Admin\DataMasterController;
 use App\Http\Controllers\Admin\KategoriController;
@@ -25,40 +17,76 @@ use App\Http\Controllers\Admin\RtRwController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\SeksiController;
 
-
-/*
-|--------------------------------------------------------------------------
-| PETUGAS CONTROLLERS
-|--------------------------------------------------------------------------
-*/
-
+// PETUGAS CONTROLLERS
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\PengaduanController;
 
-
-/*
-|--------------------------------------------------------------------------
-| WARGA CONTROLLERS
-|--------------------------------------------------------------------------
-*/
-
+// WARGA CONTROLLERS
 use App\Http\Controllers\Warga\DashboardController as WargaDashboardController;
 
 
 /*
 |--------------------------------------------------------------------------
-| HOME
+| HALAMAN PUBLIK
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('home');
+// BERANDA
+Route::get('/', function (Request $request) {
+
+    $totalPengaduan = '1.248';
+    $pengaduanSelesai = '1.102';
+    $hasilLacak = null;
+    $tiketDicari = $request->query('tiket');
+
+    // Periksa keberadaan tabel pengaduan
+    if (class_exists(Pengaduan::class)) {
+
+        $namaTabel = (new Pengaduan)->getTable();
+
+        if (Schema::hasTable($namaTabel)) {
+
+            $totalPengaduan = Pengaduan::count();
+
+            $pengaduanSelesai = Pengaduan::where(
+                'status',
+                'selesai'
+            )->count();
+
+            if ($tiketDicari) {
+                $hasilLacak = Pengaduan::where(
+                    'nomor_tiket',
+                    $tiketDicari
+                )->first();
+            }
+        }
+    }
+
+    return view('welcome', compact(
+        'totalPengaduan',
+        'pengaduanSelesai',
+        'hasilLacak',
+        'tiketDicari'
+    ));
+
 })->name('home');
+
+
+// CARA PENGADUAN
+Route::get('/cara-pengaduan', function () {
+    return view('cara-pengaduan');
+})->name('cara-pengaduan');
+
+
+// KONTAK
+Route::get('/kontak', function () {
+    return view('kontak');
+})->name('kontak');
 
 
 /*
 |--------------------------------------------------------------------------
-| LOGIN
+| AUTHENTICATION (LOGIN & LOGOUT)
 |--------------------------------------------------------------------------
 */
 
@@ -88,12 +116,7 @@ Route::prefix('warga')
     ->middleware(['auth', 'role:warga'])
     ->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DASHBOARD WARGA
-        |--------------------------------------------------------------------------
-        */
-
+        // DASHBOARD WARGA
         Route::get(
             '/dashboard',
             [WargaDashboardController::class, 'index']
@@ -112,48 +135,28 @@ Route::prefix('petugas')
     ->middleware(['auth', 'role:petugas'])
     ->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DASHBOARD PETUGAS
-        |--------------------------------------------------------------------------
-        */
-
+        // DASHBOARD PETUGAS
         Route::get(
             '/dashboard',
             [PetugasDashboardController::class, 'index']
         )->name('petugas.dashboard');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | PENGADUAN MASUK
-        |--------------------------------------------------------------------------
-        */
-
+        // PENGADUAN MASUK
         Route::get(
             '/pengaduan',
             [PengaduanController::class, 'index']
         )->name('petugas.pengaduan.index');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATA PENGADUAN
-        |--------------------------------------------------------------------------
-        */
-
+        // DATA PENGADUAN
         Route::get(
             '/pengaduan/data',
             [PengaduanController::class, 'dataPengaduan']
         )->name('petugas.pengaduan.data');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | INPUT PENGADUAN ATAS NAMA WARGA
-        |--------------------------------------------------------------------------
-        */
-
+        // INPUT PENGADUAN ATAS NAMA WARGA
         Route::get(
             '/input-pengaduan',
             [PengaduanController::class, 'create']
@@ -165,12 +168,7 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.store');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | EDIT PENGADUAN
-        |--------------------------------------------------------------------------
-        */
-
+        // EDIT PENGADUAN
         Route::get(
             '/pengaduan/{id}/edit',
             [PengaduanController::class, 'edit']
@@ -182,24 +180,7 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.update');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | DETAIL PENGADUAN
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get(
-            '/pengaduan/{id}',
-            [PengaduanController::class, 'show']
-        )->name('petugas.pengaduan.show');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | VERIFIKASI PENGADUAN
-        |--------------------------------------------------------------------------
-        */
-
+        // VERIFIKASI PENGADUAN
         Route::get(
             '/pengaduan/{id}/verifikasi',
             [PengaduanController::class, 'formVerifikasi']
@@ -211,24 +192,14 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.verifikasi');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | TOLAK PENGADUAN
-        |--------------------------------------------------------------------------
-        */
-
+        // TOLAK PENGADUAN
         Route::post(
             '/pengaduan/{id}/tolak',
             [PengaduanController::class, 'tolak']
         )->name('petugas.pengaduan.tolak');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | TERUSKAN PENGADUAN
-        |--------------------------------------------------------------------------
-        */
-
+        // TERUSKAN PENGADUAN
         Route::get(
             '/pengaduan/{id}/teruskan',
             [PengaduanController::class, 'formTeruskan']
@@ -240,12 +211,7 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.teruskan');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | PERBARUI STATUS & TANGGAPAN
-        |--------------------------------------------------------------------------
-        */
-
+        // PERBARUI STATUS DAN TANGGAPAN
         Route::get(
             '/pengaduan/{id}/perbarui',
             [PengaduanController::class, 'formPerbarui']
@@ -257,67 +223,48 @@ Route::prefix('petugas')
         )->name('petugas.pengaduan.perbarui');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | ARSIP PENGADUAN
-        |--------------------------------------------------------------------------
-        */
+        // DETAIL PENGADUAN
+        Route::get(
+            '/pengaduan/{id}',
+            [PengaduanController::class, 'show']
+        )->name('petugas.pengaduan.show');
 
+
+        // ARSIP PENGADUAN
         Route::get(
             '/arsip-pengaduan',
             [PengaduanController::class, 'arsip']
         )->name('petugas.pengaduan.arsip');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN
-        |--------------------------------------------------------------------------
-        */
-
+        // LAPORAN
         Route::get(
             '/laporan',
             [PengaduanController::class, 'laporan']
         )->name('petugas.pengaduan.laporan');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | NOTIFIKASI
-        |--------------------------------------------------------------------------
-        */
-
+        // NOTIFIKASI
         Route::get(
             '/notifikasi',
             [PengaduanController::class, 'notifikasi']
         )->name('petugas.notifikasi.index');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | TANDAI SEMUA NOTIFIKASI SUDAH DIBACA
-        |--------------------------------------------------------------------------
-        */
-
+        // TANDAI SEMUA NOTIFIKASI SUDAH DIBACA
         Route::post(
             '/notifikasi/baca-semua',
             [PengaduanController::class, 'bacaSemuaNotifikasi']
         )->name('petugas.notifikasi.baca.semua');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | TANDAI SATU NOTIFIKASI SUDAH DIBACA
-        |--------------------------------------------------------------------------
-        */
-
+        // TANDAI SATU NOTIFIKASI SUDAH DIBACA
         Route::post(
             '/notifikasi/{id}/baca',
             [PengaduanController::class, 'bacaNotifikasi']
         )->name('petugas.notifikasi.baca');
 
     });
-
 
 
 /*
@@ -331,146 +278,186 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DASHBOARD
-        |--------------------------------------------------------------------------
-        */
-
+        // DASHBOARD ADMIN
         Route::get('/dashboard', function () {
             return redirect()->route('admin.pengguna.index');
         })->name('dashboard');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATA MASTER
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/data-master', [DataMasterController::class, 'index'])
-            ->name('data-master.index');
+        // DATA MASTER
+        Route::get(
+            '/data-master',
+            [DataMasterController::class, 'index']
+        )->name('data-master.index');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | PENGGUNA
-        |--------------------------------------------------------------------------
-        */
+        // PENGGUNA
+        Route::get(
+            '/pengguna',
+            [PenggunaController::class, 'index']
+        )->name('pengguna.index');
 
-        Route::get('/pengguna', [\App\Http\Controllers\Admin\PenggunaController::class, 'index'])
-            ->name('pengguna.index');
+        Route::get(
+            '/pengguna/create',
+            [PenggunaController::class, 'create']
+        )->name('pengguna.create');
 
-        Route::get('/pengguna/create', [\App\Http\Controllers\Admin\PenggunaController::class, 'create'])
-            ->name('pengguna.create');
+        Route::post(
+            '/pengguna',
+            [PenggunaController::class, 'store']
+        )->name('pengguna.store');
 
-        Route::post('/pengguna', [\App\Http\Controllers\Admin\PenggunaController::class, 'store'])
-            ->name('pengguna.store');
+        Route::get(
+            '/pengguna/{id}/edit',
+            [PenggunaController::class, 'edit']
+        )->name('pengguna.edit');
 
-        Route::get('/pengguna/{id}/edit', [\App\Http\Controllers\Admin\PenggunaController::class, 'edit'])
-            ->name('pengguna.edit');
+        Route::put(
+            '/pengguna/{id}',
+            [PenggunaController::class, 'update']
+        )->name('pengguna.update');
 
-        Route::put('/pengguna/{id}', [\App\Http\Controllers\Admin\PenggunaController::class, 'update'])
-            ->name('pengguna.update');
+        Route::post(
+            '/pengguna/{id}/reset-password',
+            [PenggunaController::class, 'resetPassword']
+        )->name('pengguna.reset-password');
 
-        Route::post('/pengguna/{id}/reset-password', [\App\Http\Controllers\Admin\PenggunaController::class, 'resetPassword'])
-            ->name('pengguna.reset-password');
+        Route::post(
+            '/pengguna/{id}/toggle-status',
+            [PenggunaController::class, 'toggleStatus']
+        )->name('pengguna.toggle-status');
 
-        Route::post('/pengguna/{id}/toggle-status', [\App\Http\Controllers\Admin\PenggunaController::class, 'toggleStatus'])
-            ->name('pengguna.toggle-status');
-
-        Route::delete('/pengguna/{id}', [\App\Http\Controllers\Admin\PenggunaController::class, 'destroy'])
-            ->name('pengguna.destroy');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | KATEGORI
-        |--------------------------------------------------------------------------
-        */
-
-        Route::resource('kategori', KategoriController::class)
-            ->names([
-                'index'   => 'kategori.index',
-                'create'  => 'kategori.create',
-                'store'   => 'kategori.store',
-                'show'    => 'kategori.show',
-                'edit'    => 'kategori.edit',
-                'update'  => 'kategori.update',
-                'destroy' => 'kategori.destroy',
-            ]);
+        Route::delete(
+            '/pengguna/{id}',
+            [PenggunaController::class, 'destroy']
+        )->name('pengguna.destroy');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | RT / RW
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/rt-rw', function () {
-            return view('admin.data-master.rt-rw');
-        })->name('rt_rw.index');
+        // KATEGORI
+        Route::resource(
+            'kategori',
+            KategoriController::class
+        );
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | SEKSI
-        |--------------------------------------------------------------------------
-        */
+        // RT / RW
+        Route::get(
+            '/rt-rw',
+            [RtRwController::class, 'index']
+        )->name('rt_rw.index');
 
-        Route::get('/seksi', function () {
-            return view('admin.data-master.seksi');
-        })->name('seksi.index');
+        Route::get(
+            '/rt-rw/create',
+            [RtRwController::class, 'create']
+        )->name('rt_rw.create');
 
-        /*
-        |--------------------------------------------------------------------------
-        | PROFIL ADMIN
-        |--------------------------------------------------------------------------
-        */
+        Route::post(
+            '/rt-rw',
+            [RtRwController::class, 'store']
+        )->name('rt_rw.store');
 
+        Route::get(
+            '/rt-rw/{id}/edit',
+            [RtRwController::class, 'edit']
+        )->name('rt_rw.edit');
+
+        Route::put(
+            '/rt-rw/{id}',
+            [RtRwController::class, 'update']
+        )->name('rt_rw.update');
+
+        Route::delete(
+            '/rt-rw/{id}',
+            [RtRwController::class, 'destroy']
+        )->name('rt_rw.destroy');
+
+
+        // SEKSI
+        Route::get(
+            '/seksi',
+            [SeksiController::class, 'index']
+        )->name('seksi.index');
+
+
+        // PROFIL ADMIN
         Route::get('/profil', function () {
             return view('admin.profil.index');
         })->name('profil.index');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | BACKUP & RESTORE
-        |--------------------------------------------------------------------------
-        */
+        // BACKUP
+        Route::get(
+            '/backup',
+            [BackupController::class, 'index']
+        )->name('backup.index');
 
-        Route::get('/backup', [\App\Http\Controllers\Admin\BackupController::class, 'index'])
-            ->name('backup.index');
+        Route::post(
+            '/backup',
+            [BackupController::class, 'backup']
+        )->name('backup.create');
 
-        Route::post('/backup/create', [\App\Http\Controllers\Admin\BackupController::class, 'create'])
-            ->name('backup.create');
-
-        Route::post('/backup/restore', [\App\Http\Controllers\Admin\BackupController::class, 'restore'])
-            ->name('backup.restore');
-
-        Route::get('/backup/download/{id}', [\App\Http\Controllers\Admin\BackupController::class, 'download'])
-            ->name('backup.download');
+        // Route backup alternatif dari versi lokal
+        Route::post(
+            '/backup/create',
+            [BackupController::class, 'create']
+        )->name('backup.create.alternative');
 
 
+        // DOWNLOAD BACKUP
+        Route::get(
+            '/backup/download/{filename}',
+            [BackupController::class, 'download']
+        )->name('backup.download');
+
+
+        // RESTORE BACKUP
+        Route::post(
+            '/backup/restore',
+            [BackupController::class, 'restore']
+        )->name('backup.restore');
+
+
+        // HAPUS BACKUP
+        Route::delete(
+            '/backup/{filename}',
+            [BackupController::class, 'destroy']
+        )->name('backup.destroy');
 
     });
 
-// ===============================
-// PIMPINAN
-// ===============================
+
+/*
+|--------------------------------------------------------------------------
+| PIMPINAN
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/pimpinan/dashboard', function () {
-        return view('pimpinan.dashboard');
-    })->name('pimpinan.dashboard');
+    // DASHBOARD PIMPINAN
+    Route::get(
+        '/pimpinan/dashboard',
+        function () {
+            return view('pimpinan.dashboard');
+        }
+    )->name('pimpinan.dashboard');
 
-    Route::get('/pimpinan/laporan', function () {
-        return view('pimpinan.laporan');
-    })->name('pimpinan.laporan');
 
-    Route::get('/pimpinan/notifikasi', function () {
-        return view('pimpinan.notifikasi');
-    })->middleware('auth')->name('pimpinan.notifikasi');
+    // LAPORAN PIMPINAN
+    Route::get(
+        '/pimpinan/laporan',
+        function () {
+            return view('pimpinan.laporan');
+        }
+    )->name('pimpinan.laporan');
+
+
+    // NOTIFIKASI PIMPINAN
+    Route::get(
+        '/pimpinan/notifikasi',
+        function () {
+            return view('pimpinan.notifikasi');
+        }
+    )->name('pimpinan.notifikasi');
 
 });
