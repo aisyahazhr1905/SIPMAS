@@ -6,31 +6,238 @@
 
 @section('content')
 
-<div class="page-heading">
+<style>
+    .dashboard-page {
+        width: 100%;
+    }
 
-    <h1>Dashboard Admin</h1>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+    }
 
-    <p>
-        Kelola dan pantau sistem SIPMAS melalui menu administrasi yang tersedia.
-    </p>
+    .dashboard-header h1 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 1.2;
+        font-weight: 800;
+        color: #183b5d;
+    }
 
-</div>
+    .dashboard-header p {
+        margin: 7px 0 0;
+        color: #6b8299;
+        font-size: 16px;
+    }
+
+    .welcome-card {
+        background: #ffffff;
+        border: 1px solid #d7e1eb;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+    }
+
+    .welcome-card h2 {
+        margin: 0 0 7px;
+        color: #183b5d;
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .welcome-card p {
+        margin: 0;
+        color: #607890;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .section-title {
+        margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+        margin: 0;
+        color: #183b5d;
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+    .section-title p {
+        margin: 5px 0 0;
+        color: #6b8299;
+        font-size: 14px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #d7e1eb;
+        border-radius: 14px;
+        padding: 20px;
+        min-height: 130px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: #edf5fc;
+        right: -18px;
+        top: -18px;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #e8f2fb;
+        color: #286ca5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 13px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #607890;
+    }
+
+    .stat-number {
+        margin-top: 5px;
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 800;
+        color: #183b5d;
+    }
+
+    .stat-description {
+        margin-top: 7px;
+        color: #7b8fa3;
+        font-size: 13px;
+    }
+
+    .management-section {
+        margin-top: 4px;
+    }
+
+    .management-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .management-card {
+        background: #ffffff;
+        border: 1px solid #d7e1eb;
+        border-radius: 14px;
+        padding: 20px;
+        text-decoration: none;
+        display: block;
+        transition: 0.2s ease;
+    }
+
+    .management-card:hover {
+        border-color: #286ca5;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(24, 59, 93, 0.08);
+    }
+
+    .management-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #e8f2fb;
+        color: #286ca5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        margin-bottom: 14px;
+    }
+
+    .management-card h3 {
+        margin: 0;
+        color: #183b5d;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .management-card p {
+        margin: 7px 0 0;
+        color: #6b8299;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .management-arrow {
+        margin-top: 14px;
+        color: #286ca5;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 1000px) {
+        .stats-grid,
+        .management-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 700px) {
+        .dashboard-header {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stats-grid,
+        .management-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-header h1 {
+            font-size: 28px;
+        }
+    }
+</style>
 
 
-{{-- =====================================================
-     SELAMAT DATANG
-===================================================== --}}
+<div class="dashboard-page">
 
-<div class="admin-card welcome-card">
-
-    <div class="welcome-icon">
-        👋
+    {{-- HEADER --}}
+    <div class="dashboard-header">
+        <div>
+            <h1>Dashboard Admin</h1>
+            <p>
+                Kelola dan pantau sistem SIPMAS melalui menu administrasi yang tersedia.
+            </p>
+        </div>
     </div>
 
-    <div>
+
+    {{-- WELCOME --}}
+    <div class="welcome-card">
 
         <h2>
-            Selamat Datang, Admin
+            👋 Selamat Datang, Admin
         </h2>
 
         <p>
@@ -40,231 +247,234 @@
 
     </div>
 
-</div>
+
+    {{-- RINGKASAN DATA --}}
+    <div class="section-title">
+
+        <h2>
+            Ringkasan Data
+        </h2>
+
+        <p>
+            Informasi singkat mengenai data yang terdapat dalam sistem.
+        </p>
+
+    </div>
 
 
-{{-- =====================================================
-     RINGKASAN DATA
-===================================================== --}}
+    <div class="stats-grid">
 
-<div class="summary-heading">
-
-    <h2>
-        Ringkasan Data
-    </h2>
-
-    <p>
-        Informasi singkat mengenai data yang terdapat dalam sistem.
-    </p>
-
-</div>
-
-
-<div class="dashboard-cards">
-
-
-    {{-- TOTAL PENGGUNA --}}
-
-    <div class="stat-card">
-
-        <div class="stat-card-top">
-
-            <div>
-
-                <h3>
-                    Total Pengguna
-                </h3>
-
-                <div class="stat-number">
-                    0
-                </div>
-
-                <p class="stat-card-description">
-                    Pengguna terdaftar
-                </p>
-
-            </div>
+        {{-- TOTAL PENGGUNA --}}
+        <div class="stat-card">
 
             <div class="stat-icon">
                 👤
             </div>
 
+            <h3>
+                Total Pengguna
+            </h3>
+
+            <div class="stat-number">
+                {{ $totalPengguna ?? 0 }}
+            </div>
+
+            <div class="stat-description">
+                Pengguna terdaftar
+            </div>
+
         </div>
 
-    </div>
 
-
-    {{-- TOTAL PENGADUAN --}}
-
-    <div class="stat-card">
-
-        <div class="stat-card-top">
-
-            <div>
-
-                <h3>
-                    Total Pengaduan
-                </h3>
-
-                <div class="stat-number">
-                    0
-                </div>
-
-                <p class="stat-card-description">
-                    Seluruh pengaduan
-                </p>
-
-            </div>
+        {{-- TOTAL PENGADUAN --}}
+        <div class="stat-card">
 
             <div class="stat-icon">
                 📋
             </div>
 
-        </div>
+            <h3>
+                Total Pengaduan
+            </h3>
 
-    </div>
-
-
-    {{-- PENGADUAN SELESAI --}}
-
-    <div class="stat-card">
-
-        <div class="stat-card-top">
-
-            <div>
-
-                <h3>
-                    Pengaduan Selesai
-                </h3>
-
-                <div class="stat-number">
-                    0
-                </div>
-
-                <p class="stat-card-description">
-                    Pengaduan yang telah selesai
-                </p>
-
+            <div class="stat-number">
+                {{ $totalPengaduan ?? 0 }}
             </div>
 
-            <div class="stat-icon stat-icon-success">
+            <div class="stat-description">
+                Seluruh pengaduan
+            </div>
+
+        </div>
+
+
+        {{-- PENGADUAN SELESAI --}}
+        <div class="stat-card">
+
+            <div class="stat-icon">
                 ✓
             </div>
 
+            <h3>
+                Pengaduan Selesai
+            </h3>
+
+            <div class="stat-number">
+                {{ $pengaduanSelesai ?? 0 }}
+            </div>
+
+            <div class="stat-description">
+                Pengaduan yang telah selesai
+            </div>
+
         </div>
 
     </div>
 
-</div>
+
+    {{-- MANAJEMEN SISTEM --}}
+    <div class="management-section">
+
+        <div class="section-title">
+
+            <h2>
+                Manajemen Sistem
+            </h2>
+
+            <p>
+                Gunakan menu berikut untuk mengelola data SIPMAS.
+            </p>
+
+        </div>
 
 
-{{-- =====================================================
-     MANAJEMEN SISTEM
-===================================================== --}}
+        <div class="management-grid">
 
-<div class="admin-card" style="margin-top:25px;">
+            {{-- PENGGUNA --}}
+            <a
+                href="{{ route('admin.pengguna.index') }}"
+                class="management-card"
+            >
 
-    <h2 class="management-heading">
-        Manajemen Sistem
-    </h2>
+                <div class="management-icon">
+                    ♟
+                </div>
 
-    <p class="management-description">
-        Gunakan menu berikut untuk mengelola data SIPMAS.
-    </p>
+                <h3>
+                    Pengguna & Hak Akses
+                </h3>
 
+                <p>
+                    Kelola akun pengguna dan hak akses berdasarkan peran.
+                </p>
 
-    <div class="management-grid">
+                <div class="management-arrow">
+                    Kelola Pengguna →
+                </div>
 
-
-        {{-- PENGGUNA --}}
-
-        <a
-            href="{{ route('admin.pengguna.index') }}"
-            class="management-link"
-        >
-
-            <strong>
-                Pengguna & Hak Akses
-            </strong>
-
-            <span>
-                Kelola akun dan hak akses pengguna.
-            </span>
-
-        </a>
+            </a>
 
 
-        {{-- KATEGORI --}}
+            {{-- KATEGORI --}}
+            <a
+                href="{{ route('admin.kategori.index') }}"
+                class="management-card"
+            >
 
-        <a
-            href="{{ route('admin.kategori.index') }}"
-            class="management-link"
-        >
+                <div class="management-icon">
+                    ▣
+                </div>
 
-            <strong>
-                Kategori Pengaduan
-            </strong>
+                <h3>
+                    Kategori Pengaduan
+                </h3>
 
-            <span>
-                Kelola kategori pengaduan masyarakat.
-            </span>
+                <p>
+                    Kelola kategori pengaduan masyarakat.
+                </p>
 
-        </a>
+                <div class="management-arrow">
+                    Kelola Kategori →
+                </div>
 
-
-        {{-- RT/RW --}}
-
-        <a
-            href="{{ route('admin.rt_rw.index') }}"
-            class="management-link"
-        >
-
-            <strong>
-                Data RT/RW
-            </strong>
-
-            <span>
-                Kelola data RT dan RW kelurahan.
-            </span>
-
-        </a>
+            </a>
 
 
-        {{-- SEKSI --}}
+            {{-- RT RW --}}
+            <a
+                href="{{ route('admin.rt_rw.index') }}"
+                class="management-card"
+            >
 
-        <a
-            href="{{ route('admin.seksi.index') }}"
-            class="management-link"
-        >
+                <div class="management-icon">
+                    ⌂
+                </div>
 
-            <strong>
-                Seksi Penanggung Jawab
-            </strong>
+                <h3>
+                    Data RT/RW
+                </h3>
 
-            <span>
-                Kelola seksi penanggung jawab pengaduan.
-            </span>
+                <p>
+                    Kelola data RT dan RW kelurahan.
+                </p>
 
-        </a>
+                <div class="management-arrow">
+                    Kelola RT/RW →
+                </div>
+
+            </a>
 
 
-        {{-- BACKUP --}}
+            {{-- SEKSI --}}
+            <a
+                href="{{ route('admin.seksi.index') }}"
+                class="management-card"
+            >
 
-        <a
-            href="{{ route('admin.backup.index') }}"
-            class="management-link"
-        >
+                <div class="management-icon">
+                    ♙
+                </div>
 
-            <strong>
-                Backup & Restore
-            </strong>
+                <h3>
+                    Seksi Penanggung Jawab
+                </h3>
 
-            <span>
-                Kelola pencadangan dan pemulihan data.
-            </span>
+                <p>
+                    Kelola seksi yang bertanggung jawab terhadap pengaduan.
+                </p>
 
-        </a>
+                <div class="management-arrow">
+                    Kelola Seksi →
+                </div>
 
+            </a>
+
+
+            {{-- BACKUP --}}
+            <a
+                href="{{ route('admin.backup.index') }}"
+                class="management-card"
+            >
+
+                <div class="management-icon">
+                    ▣
+                </div>
+
+                <h3>
+                    Backup & Restore
+                </h3>
+
+                <p>
+                    Kelola pencadangan dan pemulihan data SIPMAS.
+                </p>
+
+                <div class="management-arrow">
+                    Kelola Backup →
+                </div>
+
+            </a>
+
+        </div>
 
     </div>
 

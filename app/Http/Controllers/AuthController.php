@@ -133,9 +133,7 @@ class AuthController extends Controller
 
         // LURAH
         if ($pengguna->role === 'lurah') {
-
-            return redirect()->route('lurah.dashboard');
-
+            return redirect()->route('pimpinan.dashboard');
         }
 
 

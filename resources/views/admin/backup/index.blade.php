@@ -1,238 +1,583 @@
 @extends('layouts.admin')
 
-@section('title', 'Backup & Restore Data - SIPMAS')
+@section('title', 'Backup & Restore Data - Admin SIPMAS')
 
 @section('breadcrumb', 'Backup & Restore')
 
 @section('content')
 
-<div class="page-heading">
-    <h1>Backup & Restore Data</h1>
-    <p>
-        Kelola pencadangan dan pemulihan data SIPMAS.
-    </p>
-</div>
+<style>
+    .backup-page {
+        width: 100%;
+    }
+
+    .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        color: #183b5d;
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .page-header p {
+        margin: 4px 0 0;
+        color: #71879b;
+        font-size: 13px;
+    }
+
+    .backup-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .backup-card {
+        background: #ffffff;
+        border: 1px solid #d8e2ec;
+        border-radius: 13px;
+        padding: 16px;
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 8px;
+    }
+
+    .card-title h2 {
+        margin: 0;
+        color: #26384a;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .card-description {
+        margin: 0 0 10px;
+        color: #60778d;
+        font-size: 13px;
+    }
+
+    .backup-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 15px;
+        border: none;
+        border-radius: 8px;
+        background: #2d6da5;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .backup-button:hover {
+        background: #245b8c;
+    }
+
+    .restore-button {
+        margin-top: 8px;
+        background: #d83a2e;
+    }
+
+    .restore-button:hover {
+        background: #bb3026;
+    }
+
+    /* SWITCH */
+
+    .backup-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 10px;
+        color: #33485c;
+        font-size: 13px;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 31px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: #cbd9e7;
+        border-radius: 20px;
+        transition: .2s;
+    }
+
+    .slider:before {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        left: 2px;
+        top: 2px;
+        background: white;
+        border-radius: 50%;
+        transition: .2s;
+    }
+
+    .switch input:checked + .slider {
+        background: #20a060;
+    }
+
+    .switch input:checked + .slider:before {
+        transform: translateX(13px);
+    }
+
+    /* RESTORE */
+
+    .restore-upload {
+        border: 1px dashed #9db9d4;
+        border-radius: 11px;
+        min-height: 57px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        cursor: pointer;
+        background: #fbfdff;
+        color: #2e628f;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .restore-upload:hover {
+        background: #f4f9fd;
+    }
+
+    .restore-upload input {
+        display: none;
+    }
+
+    .restore-upload small {
+        color: #8194a8;
+        font-weight: 400;
+    }
+
+    .warning-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 7px 10px;
+        background: #fff5dc;
+        border: 1px solid #f1c86a;
+        border-radius: 8px;
+        color: #97610a;
+        font-size: 12px;
+        line-height: 1.35;
+        margin-bottom: 8px;
+    }
+
+    /* HISTORY */
+
+    .history-card {
+        background: #ffffff;
+        border: 1px solid #d8e2ec;
+        border-radius: 13px;
+        padding: 12px 13px 10px;
+    }
+
+    .history-title {
+        margin: 0 0 8px;
+        color: #26384a;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #dbe4ed;
+        border-radius: 10px;
+    }
+
+    .backup-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    .backup-table thead {
+        background: #f1f5f9;
+    }
+
+    .backup-table th {
+        padding: 8px 9px;
+        text-align: left;
+        color: #657b90;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .4px;
+        border-bottom: 1px solid #dbe4ed;
+    }
+
+    .backup-table td {
+        padding: 9px;
+        color: #34495e;
+        font-size: 12px;
+        border-bottom: 1px solid #e4ebf1;
+        white-space: nowrap;
+    }
+
+    .backup-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .status-success {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 12px;
+        background: #d9f3e3;
+        color: #198754;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .download-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        background: #edf3f8;
+        color: #2d628e;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .download-button:hover {
+        background: #dfeaf3;
+    }
+
+    .empty-history {
+        padding: 25px;
+        text-align: center;
+        color: #8295a7;
+        font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+        .backup-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 
 
-{{-- =====================================================
-     BACKUP & RESTORE
-===================================================== --}}
+<div class="backup-page">
 
-<div class="backup-grid">
+    {{-- HEADER --}}
+    <div class="page-header">
 
-    {{-- BACKUP DATA --}}
-    <div class="backup-card">
+        <div>
+            <h1>
+                Backup & Restore Data
+            </h1>
 
-        <div class="backup-card-header">
-
-            <div class="backup-icon">
-                💾
-            </div>
-
-            <div>
-                <h3>Backup Data</h3>
-                <p>
-                    Simpan salinan data SIPMAS untuk menjaga keamanan
-                    dan mengantisipasi kehilangan data.
-                </p>
-            </div>
-
+            <p>
+                Cadangkan dan pulihkan seluruh data SIPMAS.
+            </p>
         </div>
-
-        <form action="{{ route('admin.backup.create') }}" method="POST">
-            @csrf
-
-            <button type="submit" class="admin-btn admin-btn-success">
-                Buat Backup Sekarang
-            </button>
-        </form>
 
     </div>
 
 
-    {{-- RESTORE DATA --}}
-    <div class="backup-card">
+    {{-- BACKUP & RESTORE --}}
+    <div class="backup-grid">
 
-        <div class="backup-card-header">
+        {{-- BACKUP --}}
+        <div class="backup-card">
 
-            <div class="backup-icon">
-                ♻
+            <div class="card-title">
+                <span>▣</span>
+
+                <h2>
+                    Backup data
+                </h2>
             </div>
 
-            <div>
-                <h3>Restore Data</h3>
-                <p>
-                    Pilih berkas backup untuk mengembalikan data SIPMAS.
-                </p>
+            <p class="card-description">
+                Buat cadangan seluruh basis data dan lampiran.
+            </p>
+
+            <form
+                action="{{ route('admin.backup.create') }}"
+                method="POST"
+            >
+                @csrf
+
+                <button
+                    type="submit"
+                    class="backup-button"
+                >
+                    ↓
+                    Backup Sekarang
+                </button>
+            </form>
+
+
+            <div class="backup-option">
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        checked
+                        disabled
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+                <span>
+                    Backup otomatis setiap hari pukul 02.00 WIB
+                </span>
+
             </div>
 
         </div>
 
-        <form
-            action="{{ route('admin.backup.restore') }}"
-            method="POST"
-            enctype="multipart/form-data"
-        >
-            @csrf
 
-            <input
-                type="file"
-                name="backup_file"
-                accept=".sql,.txt"
-                class="backup-file-input"
-                required
+        {{-- RESTORE --}}
+        <div class="backup-card">
+
+            <div class="card-title">
+                <span>⟳</span>
+
+                <h2>
+                    Restore data
+                </h2>
+            </div>
+
+
+            <form
+                action="{{ route('admin.backup.restore') }}"
+                method="POST"
+                enctype="multipart/form-data"
             >
 
-            <button
-                type="submit"
-                class="admin-btn admin-btn-warning"
-                onclick="return confirm('Yakin ingin melakukan restore database? Data yang tersedia dapat berubah atau tertimpa oleh data dari file backup.')"
-            >
-                Restore Data
-            </button>
+                @csrf
 
-        </form>
 
-        <div class="backup-warning">
-            ⚠ Pastikan file backup yang dipilih benar.
-            Proses restore dapat mengubah data yang saat ini tersedia.
+                <label class="restore-upload">
+
+                    <input
+                        type="file"
+                        name="backup_file"
+                        accept=".sql,.zip"
+                        required
+                        onchange="showBackupFile(this)"
+                    >
+
+                    <span id="backup-file-name">
+                        ↑<br>
+                        Pilih berkas backup
+                        <small>
+                            (.sql / .zip)
+                        </small>
+                    </span>
+
+                </label>
+
+
+                <div class="warning-box">
+
+                    <span>
+                        ⚠
+                    </span>
+
+                    <span>
+                        Data saat ini dapat tertimpa oleh isi berkas backup.
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="backup-button restore-button"
+                    onclick="return confirm('Apakah Anda yakin ingin melakukan restore data? Data saat ini dapat tertimpa.')"
+                >
+                    ⟳
+                    Restore Data
+                </button>
+
+            </form>
+
         </div>
 
     </div>
 
-</div>
+
+    {{-- RIWAYAT --}}
+    <div class="history-card">
+
+        <h2 class="history-title">
+            Riwayat backup & restore
+        </h2>
 
 
-{{-- =====================================================
-     RIWAYAT BACKUP
-===================================================== --}}
+        <div class="table-wrapper">
 
-<div class="admin-card backup-history">
+            <table class="backup-table">
 
-    <div class="backup-history-header">
-        <h3>Riwayat Backup</h3>
-        <p>
-            Daftar file backup yang tersimpan pada sistem.
-        </p>
-    </div>
-
-
-    <div class="table-wrapper">
-
-        <table class="admin-table">
-
-            <thead>
-
-                <tr>
-                    <th>No</th>
-                    <th>Jenis</th>
-                    <th>Nama Berkas</th>
-                    <th>Ukuran</th>
-                    <th>Waktu</th>
-                    <th>Aksi</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                @forelse($files as $file)
+                <thead>
 
                     <tr>
 
-                        <td>
-                            {{ $loop->iteration }}
-                        </td>
+                        <th>
+                            WAKTU
+                        </th>
 
-                        <td>
-                            <span class="badge badge-backup">
-                                Backup
-                            </span>
-                        </td>
+                        <th>
+                            JENIS
+                        </th>
 
-                        <td>
-                            <span class="badge badge-file">
-                                {{ $file->getFilename() }}
-                            </span>
-                        </td>
+                        <th>
+                            NAMA BERKAS
+                        </th>
 
-                        <td>
-                            {{ number_format($file->getSize() / 1024, 2) }}
-                            KB
-                        </td>
+                        <th>
+                            DIJALANKAN OLEH
+                        </th>
 
-                        <td>
-                            {{ date('d-m-Y H:i:s', $file->getMTime()) }}
-                        </td>
+                        <th>
+                            STATUS
+                        </th>
 
-                        <td>
+                        <th>
+                            AKSI
+                        </th>
 
-                            <div class="action-group">
+                    </tr>
 
-                                <a
-                                    href="{{ route('admin.backup.download', $file->getFilename()) }}"
-                                    class="admin-btn admin-btn-primary"
-                                >
-                                    Unduh
-                                </a>
+                </thead>
 
 
-                                <form
-                                    action="{{ route('admin.backup.destroy', $file->getFilename()) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus file backup ini?')"
-                                >
+                <tbody>
 
-                                    @csrf
-                                    @method('DELETE')
+                    @forelse($riwayat ?? [] as $item)
 
-                                    <button
-                                        type="submit"
-                                        class="admin-btn admin-btn-danger"
+                        <tr>
+
+                            <td>
+                                {{ $item->created_at?->format('d M Y, H.i') ?? '-' }}
+                            </td>
+
+                            <td>
+                                {{ ucfirst($item->jenis ?? '-') }}
+                            </td>
+
+                            <td>
+                                {{ $item->nama_berkas ?? '-' }}
+                            </td>
+
+                            <td>
+                                {{ $item->dijalankan_oleh ?? 'Sistem' }}
+                            </td>
+
+                            <td>
+
+                                <span class="status-success">
+                                    {{ $item->status ?? 'Selesai' }}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                @if(!empty($item->nama_berkas))
+
+                                    <a
+                                        href="{{ route('admin.backup.download', $item->id ?? 0) }}"
+                                        class="download-button"
                                     >
-                                        Hapus
-                                    </button>
+                                        ↓ Unduh
+                                    </a>
 
-                                </form>
+                                @else
 
-                            </div>
+                                    —
 
-                        </td>
+                                @endif
 
-                    </tr>
+                            </td>
 
-                @empty
+                        </tr>
 
-                    <tr>
+                    @empty
 
-                        <td colspan="6" class="empty-state">
-                            Belum ada data backup.
-                        </td>
+                        <tr>
 
-                    </tr>
+                            <td
+                                colspan="6"
+                                class="empty-history"
+                            >
+                                Belum ada riwayat backup dan restore.
+                            </td>
 
-                @endforelse
+                        </tr>
 
-            </tbody>
+                    @endforelse
 
-        </table>
+                </tbody>
+
+            </table>
+
+        </div>
 
     </div>
 
 </div>
 
 
-{{-- KEMBALI --}}
+<script>
+    function showBackupFile(input) {
 
-<div class="backup-back">
+        const fileName = document.getElementById('backup-file-name');
 
-    <a
-        href="{{ route('admin.dashboard') }}"
-        class="admin-btn admin-btn-secondary"
-    >
-        ← Kembali ke Dashboard
-    </a>
+        if (input.files && input.files.length > 0) {
 
-</div>
+            fileName.innerHTML =
+                '✓<br>' +
+                input.files[0].name;
+
+        } else {
+
+            fileName.innerHTML =
+                '↑<br>' +
+                'Pilih berkas backup ' +
+                '<small>(.sql / .zip)</small>';
+
+        }
+    }
+</script>
 
 @endsection

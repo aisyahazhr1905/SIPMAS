@@ -14,11 +14,12 @@ use App\Http\Controllers\AuthController;
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN
+| ADMIN CONTROLLERS
 |--------------------------------------------------------------------------
 */
 
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\DataMasterController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\RtRwController;
 use App\Http\Controllers\Admin\BackupController;
@@ -27,7 +28,7 @@ use App\Http\Controllers\Admin\SeksiController;
 
 /*
 |--------------------------------------------------------------------------
-| PETUGAS
+| PETUGAS CONTROLLERS
 |--------------------------------------------------------------------------
 */
 
@@ -37,7 +38,7 @@ use App\Http\Controllers\Petugas\PengaduanController;
 
 /*
 |--------------------------------------------------------------------------
-| WARGA
+| WARGA CONTROLLERS
 |--------------------------------------------------------------------------
 */
 
@@ -111,7 +112,6 @@ Route::prefix('petugas')
     ->middleware(['auth', 'role:petugas'])
     ->group(function () {
 
-
         /*
         |--------------------------------------------------------------------------
         | DASHBOARD PETUGAS
@@ -169,9 +169,6 @@ Route::prefix('petugas')
         |--------------------------------------------------------------------------
         | EDIT PENGADUAN
         |--------------------------------------------------------------------------
-        |
-        | Data pengaduan yang sudah masuk dapat diedit.
-        |
         */
 
         Route::get(
@@ -322,26 +319,37 @@ Route::prefix('petugas')
     });
 
 
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('admin')
-    ->middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
     ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/dashboard', function () {
+            return redirect()->route('admin.pengguna.index');
+        })->name('dashboard');
 
 
         /*
         |--------------------------------------------------------------------------
-        | DASHBOARD ADMIN
+        | DATA MASTER
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/admin/dashboard', function () {
-            return redirect()->route('admin.pengguna.index');
-        })->name('admin.dashboard');
+        Route::get('/data-master', [DataMasterController::class, 'index'])
+            ->name('data-master.index');
 
 
         /*
@@ -350,25 +358,29 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/pengguna',
-            [PenggunaController::class, 'index']
-        )->name('admin.pengguna.index');
+        Route::get('/pengguna', [\App\Http\Controllers\Admin\PenggunaController::class, 'index'])
+            ->name('pengguna.index');
 
-        Route::get(
-            '/pengguna/create',
-            [PenggunaController::class, 'create']
-        )->name('admin.pengguna.create');
+        Route::get('/pengguna/create', [\App\Http\Controllers\Admin\PenggunaController::class, 'create'])
+            ->name('pengguna.create');
 
-        Route::post(
-            '/pengguna',
-            [PenggunaController::class, 'store']
-        )->name('admin.pengguna.store');
+        Route::post('/pengguna', [\App\Http\Controllers\Admin\PenggunaController::class, 'store'])
+            ->name('pengguna.store');
 
-        Route::delete(
-            '/pengguna/{id}',
-            [PenggunaController::class, 'destroy']
-        )->name('admin.pengguna.destroy');
+        Route::get('/pengguna/{id}/edit', [\App\Http\Controllers\Admin\PenggunaController::class, 'edit'])
+            ->name('pengguna.edit');
+
+        Route::put('/pengguna/{id}', [\App\Http\Controllers\Admin\PenggunaController::class, 'update'])
+            ->name('pengguna.update');
+
+        Route::post('/pengguna/{id}/reset-password', [\App\Http\Controllers\Admin\PenggunaController::class, 'resetPassword'])
+            ->name('pengguna.reset-password');
+
+        Route::post('/pengguna/{id}/toggle-status', [\App\Http\Controllers\Admin\PenggunaController::class, 'toggleStatus'])
+            ->name('pengguna.toggle-status');
+
+        Route::delete('/pengguna/{id}', [\App\Http\Controllers\Admin\PenggunaController::class, 'destroy'])
+            ->name('pengguna.destroy');
 
 
         /*
@@ -377,89 +389,27 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/kategori',
-            [KategoriController::class, 'index']
-        )->name('admin.kategori.index');
-
-        Route::get(
-            '/kategori/create',
-            [KategoriController::class, 'create']
-        )->name('admin.kategori.create');
-
-        Route::post(
-            '/kategori',
-            [KategoriController::class, 'store']
-        )->name('admin.kategori.store');
+        Route::resource('kategori', KategoriController::class)
+            ->names([
+                'index'   => 'kategori.index',
+                'create'  => 'kategori.create',
+                'store'   => 'kategori.store',
+                'show'    => 'kategori.show',
+                'edit'    => 'kategori.edit',
+                'update'  => 'kategori.update',
+                'destroy' => 'kategori.destroy',
+            ]);
 
 
         /*
         |--------------------------------------------------------------------------
-        | RT RW
+        | RT / RW
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/rt-rw',
-            [RtRwController::class, 'index']
-        )->name('admin.rt_rw.index');
-
-        Route::get(
-            '/rt-rw/create',
-            [RtRwController::class, 'create']
-        )->name('admin.rt_rw.create');
-
-        Route::post(
-            '/rt-rw',
-            [RtRwController::class, 'store']
-        )->name('admin.rt_rw.store');
-
-        Route::get(
-            '/rt-rw/{id}/edit',
-            [RtRwController::class, 'edit']
-        )->name('admin.rt_rw.edit');
-
-        Route::put(
-            '/rt-rw/{id}',
-            [RtRwController::class, 'update']
-        )->name('admin.rt_rw.update');
-
-        Route::delete(
-            '/rt-rw/{id}',
-            [RtRwController::class, 'destroy']
-        )->name('admin.rt_rw.destroy');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | BACKUP
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get(
-            '/backup',
-            [BackupController::class, 'index']
-        )->name('admin.backup.index');
-
-        Route::post(
-            '/backup',
-            [BackupController::class, 'backup']
-        )->name('admin.backup.create');
-
-        Route::get(
-            '/backup/download/{filename}',
-            [BackupController::class, 'download']
-        )->name('admin.backup.download');
-
-        Route::delete(
-            '/backup/{filename}',
-            [BackupController::class, 'destroy']
-        )->name('admin.backup.destroy');
-
-        Route::post(
-            '/backup/restore',
-            [BackupController::class, 'restore']
-        )->name('admin.backup.restore');
+        Route::get('/rt-rw', function () {
+            return view('admin.data-master.rt-rw');
+        })->name('rt_rw.index');
 
 
         /*
@@ -468,34 +418,59 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/seksi',
-            [SeksiController::class, 'index']
-        )->name('admin.seksi.index');
+        Route::get('/seksi', function () {
+            return view('admin.data-master.seksi');
+        })->name('seksi.index');
 
-        Route::get(
-            '/seksi/create',
-            [SeksiController::class, 'create']
-        )->name('admin.seksi.create');
+        /*
+        |--------------------------------------------------------------------------
+        | PROFIL ADMIN
+        |--------------------------------------------------------------------------
+        */
 
-        Route::post(
-            '/seksi',
-            [SeksiController::class, 'store']
-        )->name('admin.seksi.store');
+        Route::get('/profil', function () {
+            return view('admin.profil.index');
+        })->name('profil.index');
 
-        Route::get(
-            '/seksi/{id}/edit',
-            [SeksiController::class, 'edit']
-        )->name('admin.seksi.edit');
 
-        Route::put(
-            '/seksi/{id}',
-            [SeksiController::class, 'update']
-        )->name('admin.seksi.update');
+        /*
+        |--------------------------------------------------------------------------
+        | BACKUP & RESTORE
+        |--------------------------------------------------------------------------
+        */
 
-        Route::delete(
-            '/seksi/{id}',
-            [SeksiController::class, 'destroy']
-        )->name('admin.seksi.destroy');
+        Route::get('/backup', [\App\Http\Controllers\Admin\BackupController::class, 'index'])
+            ->name('backup.index');
+
+        Route::post('/backup/create', [\App\Http\Controllers\Admin\BackupController::class, 'create'])
+            ->name('backup.create');
+
+        Route::post('/backup/restore', [\App\Http\Controllers\Admin\BackupController::class, 'restore'])
+            ->name('backup.restore');
+
+        Route::get('/backup/download/{id}', [\App\Http\Controllers\Admin\BackupController::class, 'download'])
+            ->name('backup.download');
+
+
 
     });
+
+// ===============================
+// PIMPINAN
+// ===============================
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/pimpinan/dashboard', function () {
+        return view('pimpinan.dashboard');
+    })->name('pimpinan.dashboard');
+
+    Route::get('/pimpinan/laporan', function () {
+        return view('pimpinan.laporan');
+    })->name('pimpinan.laporan');
+
+    Route::get('/pimpinan/notifikasi', function () {
+        return view('pimpinan.notifikasi');
+    })->middleware('auth')->name('pimpinan.notifikasi');
+
+});
