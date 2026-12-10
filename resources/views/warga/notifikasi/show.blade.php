@@ -33,7 +33,13 @@
         <a href="{{ route('dashboard') }}"><span class="icon">⌂</span>Beranda</a>
         <a href="{{ route('warga.pengaduan.create') }}"><span class="icon">✎</span>Ajukan Pengaduan</a>
         <a href="{{ route('warga.pengaduan.index') }}" class="active"><span class="icon">◫</span>Pengaduan Saya</a>
-        <a href="#"><span class="icon">♧</span>Notifikasi @if($notifikasiBelumDibaca > 0)<span class="badge">{{ $notifikasiBelumDibaca }}</span>@endif</a>
+        <a href="{{ route('warga.notifikasi.index') }}">
+            <span class="icon">♧</span>
+            Notifikasi
+            @if($notifikasiBelumDibaca > 0)
+                <span class="badge">{{ $notifikasiBelumDibaca }}</span>
+            @endif
+        </a>
     </nav>
     <div class="profile-bottom">
         <div class="profile-row"><div class="avatar">{{ $initials ?: 'WR' }}</div><div><div class="profile-name">{{ $warga->nama_lengkap }}</div><div class="profile-role">Warga</div></div></div>
