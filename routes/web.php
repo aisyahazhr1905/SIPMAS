@@ -23,7 +23,10 @@ use App\Http\Controllers\Petugas\PengaduanController;
 
 // WARGA CONTROLLERS
 use App\Http\Controllers\Warga\DashboardController as WargaDashboardController;
-
+use App\Http\Controllers\Warga\PengaduanController as WargaPengaduanController;
+use App\Http\Controllers\Warga\NotifikasiController as WargaNotifikasiController;
+use App\Http\Controllers\Warga\PenilaianController as WargaPenilaianController;
+use App\Http\Controllers\Warga\ProfilController as WargaProfilController;
 
 /*
 |--------------------------------------------------------------------------
@@ -116,14 +119,76 @@ Route::prefix('warga')
     ->middleware(['auth', 'role:warga'])
     ->group(function () {
 
-        // DASHBOARD WARGA
+        // DASHBOARD
         Route::get(
             '/dashboard',
             [WargaDashboardController::class, 'index']
         )->name('warga.dashboard');
 
-    });
 
+        // AJUKAN PENGADUAN
+        Route::get(
+            '/pengaduan/create',
+            [WargaPengaduanController::class, 'create']
+        )->name('warga.pengaduan.create');
+
+        Route::post(
+            '/pengaduan',
+            [WargaPengaduanController::class, 'store']
+        )->name('warga.pengaduan.store');
+
+        // PENGADUAN SAYA
+        Route::get(
+            '/pengaduan',
+            [WargaPengaduanController::class, 'index']
+        )->name('warga.pengaduan.index');
+
+       // PENILAIAN PENGADUAN
+        Route::get('/pengaduan/{id}/penilaian', 
+            [WargaPenilaianController::class, 'create'])
+        ->name('warga.penilaian.create');
+
+        Route::post('/pengaduan/{id}/penilaian', 
+            [WargaPenilaianController::class, 'store'])
+        ->name('warga.penilaian.store');
+        
+        // DETAIL PENGADUAN
+        Route::get(
+            '/pengaduan/{id}',
+            [WargaPengaduanController::class, 'show']
+        )->name('warga.pengaduan.show');
+
+
+        // NOTIFIKASI
+        Route::get(
+            '/notifikasi',
+            [WargaNotifikasiController::class, 'index']
+        )->name('warga.notifikasi.index');
+
+        Route::post(
+            '/notifikasi/baca-semua',
+            [WargaNotifikasiController::class, 'bacaSemua']
+        )->name('warga.notifikasi.baca.semua');
+
+        Route::post(
+            '/notifikasi/{id}/baca',
+            [WargaNotifikasiController::class, 'baca']
+        )->name('warga.notifikasi.baca');
+
+        //PROFIL WARGA
+        Route::get('/profil', 
+            [WargaProfilController::class, 'index'])
+        ->name('warga.profil.index');
+
+        Route::put('/profil', 
+            [WargaProfilController::class, 'update'])
+        ->name('warga.profil.update');
+
+        Route::put('/profil/password', 
+            [WargaProfilController::class, 'updatePassword'])
+        ->name('warga.profil.password');
+
+    });
 
 /*
 |--------------------------------------------------------------------------
