@@ -1,398 +1,689 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi - SIPMAS</title>
+@extends('layouts.warga')
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+@section('title', 'Notifikasi')
+
+@section('breadcrumb', 'Notifikasi')
+
+@section('content')
+
+<style>
+    .notifikasi-page {
+        width: 100%;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .notifikasi-header {
+        margin-bottom: 22px;
+    }
+
+    .notifikasi-header h1 {
+        margin: 0 0 5px;
+        color: #27364a;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .notifikasi-header p {
+        margin: 0;
+        color: #8796a6;
+        font-size: 13px;
+    }
+
+
+    /* =========================
+       SUCCESS MESSAGE
+    ========================= */
+
+    .notifikasi-alert {
+        padding: 12px 15px;
+        margin-bottom: 18px;
+
+        border-radius: 8px;
+
+        background: #ecf8f1;
+        border: 1px solid #ccebd9;
+
+        color: #267348;
+
+        font-size: 13px;
+    }
+
+
+    /* =========================
+       CARD
+    ========================= */
+
+    .notifikasi-card {
+        width: 100%;
+
+        background: #ffffff;
+
+        border: 1px solid #dfe6ed;
+        border-radius: 10px;
+
+        overflow: hidden;
+
+        box-shadow: 0 2px 8px rgba(30, 55, 80, 0.03);
+    }
+
+
+    /* =========================
+       TOOLBAR
+    ========================= */
+
+    .notifikasi-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 15px;
+
+        padding: 16px 18px;
+
+        border-bottom: 1px solid #edf1f4;
+    }
+
+
+    /* =========================
+       TABS
+    ========================= */
+
+    .notifikasi-tabs {
+        display: flex;
+        align-items: center;
+
+        gap: 25px;
+    }
+
+    .notifikasi-tab {
+        position: relative;
+
+        display: inline-block;
+
+        padding: 9px 2px;
+
+        color: #8796a6;
+
+        font-size: 13px;
+        font-weight: 500;
+
+        text-decoration: none;
+
+        cursor: pointer;
+
+        transition: color 0.2s ease;
+    }
+
+    .notifikasi-tab:hover {
+        color: #3179b5;
+    }
+
+    .notifikasi-tab.active {
+        color: #3179b5;
+        font-weight: 700;
+    }
+
+    .notifikasi-tab.active::after {
+        content: "";
+
+        position: absolute;
+
+        left: 0;
+        right: 0;
+
+        bottom: -17px;
+
+        height: 2px;
+
+        background: #3179b5;
+
+        border-radius: 2px;
+    }
+
+
+    /* =========================
+       COUNT
+    ========================= */
+
+    .notifikasi-count {
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        min-width: 20px;
+        height: 20px;
+
+        margin-left: 4px;
+        padding: 0 5px;
+
+        border-radius: 10px;
+
+        background: #edf3f8;
+
+        color: #637487;
+
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+
+    /* =========================
+       BUTTON TANDAI SEMUA
+    ========================= */
+
+    .notifikasi-mark-form {
+        margin: 0;
+    }
+
+    .notifikasi-mark-button {
+        border: 1px solid #d6e0e8;
+
+        background: #ffffff;
+
+        color: #4e6377;
+
+        padding: 8px 13px;
+
+        border-radius: 6px;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: 0.2s ease;
+    }
+
+    .notifikasi-mark-button:hover {
+        background: #f5f8fa;
+
+        border-color: #c5d2dd;
+    }
+
+
+    /* =========================
+       LIST
+    ========================= */
+
+    .notifikasi-list {
+        width: 100%;
+    }
+
+
+    /* =========================
+       ITEM
+    ========================= */
+
+    .notifikasi-item {
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 14px;
+
+        padding: 17px 20px;
+
+        border-bottom: 1px solid #edf1f4;
+
+        transition: background 0.15s ease;
+    }
+
+    .notifikasi-item:last-child {
+        border-bottom: none;
+    }
+
+    .notifikasi-item:hover {
+        background: #fafcfd;
+    }
+
+    .notifikasi-item.belum-dibaca {
+        background: #f7fbff;
+    }
+
+
+    /* =========================
+       ICON
+    ========================= */
+
+    .notifikasi-icon {
+        flex: 0 0 38px;
+
+        width: 38px;
+        height: 38px;
+
+        border-radius: 50%;
+
+        background: #eaf3fb;
+
+        color: #3179b5;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        font-size: 16px;
+    }
+
+
+    /* =========================
+       CONTENT
+    ========================= */
+
+    .notifikasi-content {
+        flex: 1;
+
+        min-width: 0;
+    }
+
+    .notifikasi-title {
+        margin-bottom: 5px;
+
+        color: #34485c;
+
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .notifikasi-message {
+        margin-bottom: 6px;
+
+        color: #68798a;
+
+        font-size: 12px;
+
+        line-height: 1.55;
+    }
+
+    .notifikasi-time {
+        color: #9aa7b4;
+
+        font-size: 11px;
+    }
+
+
+    /* =========================
+       ACTION
+    ========================= */
+
+    .notifikasi-action {
+        flex-shrink: 0;
+    }
+
+    .notifikasi-read-form {
+        margin: 0;
+    }
+
+    .notifikasi-read-button {
+        display: inline-block;
+
+        padding: 7px 11px;
+
+        border: none;
+
+        border-radius: 6px;
+
+        background: #edf5fb;
+
+        color: #3179b5;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        text-decoration: none;
+
+        cursor: pointer;
+
+        transition: 0.2s ease;
+    }
+
+    .notifikasi-read-button:hover {
+        background: #e0eef8;
+    }
+
+
+    /* =========================
+       EMPTY
+    ========================= */
+
+    .notifikasi-empty {
+        padding: 65px 20px;
+
+        text-align: center;
+    }
+
+    .notifikasi-empty-icon {
+        width: 58px;
+        height: 58px;
+
+        margin: 0 auto 14px;
+
+        border-radius: 50%;
+
+        background: #f1f5f8;
+
+        color: #8d9aa7;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        font-size: 24px;
+    }
+
+    .notifikasi-empty h3 {
+        margin: 0 0 5px;
+
+        color: #536577;
+
+        font-size: 14px;
+
+        font-weight: 700;
+    }
+
+    .notifikasi-empty p {
+        margin: 0;
+
+        color: #9aa7b4;
+
+        font-size: 12px;
+    }
+
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 700px) {
+
+        .notifikasi-toolbar {
+            align-items: flex-start;
+
+            flex-direction: column;
         }
 
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f3f6fa;
-            color: #263b50;
+        .notifikasi-tab.active::after {
+            bottom: -9px;
         }
 
-        .sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 138px;
-            height: 100vh;
-            background: #10324d;
-            color: white;
-            padding: 18px 10px;
+        .notifikasi-item {
+            padding: 15px;
         }
 
-        .logo {
-            font-size: 14px;
-            font-weight: 700;
-            padding: 0 7px;
+        .notifikasi-action {
+            display: none;
         }
 
-        .subtitle {
-            font-size: 6px;
-            color: #b7c7d5;
-            margin-top: 3px;
-            padding: 0 7px;
-        }
+    }
+</style>
 
-        .menu {
-            margin-top: 35px;
-        }
 
-        .menu a {
-            display: block;
-            padding: 10px 9px;
-            margin-bottom: 5px;
-            border-radius: 6px;
-            text-decoration: none;
-            color: #c8d7e3;
-            font-size: 9px;
-        }
+<div class="notifikasi-page">
 
-        .menu a:hover,
-        .menu a.active {
-            background: #27699c;
-            color: white;
-        }
+    {{-- =========================
+         HEADER
+    ========================= --}}
 
-        .badge {
-            float: right;
-            background: #e94d52;
-            color: white;
-            min-width: 14px;
-            text-align: center;
-            padding: 2px 4px;
-            border-radius: 8px;
-            font-size: 7px;
-        }
+    <div class="notifikasi-header">
 
-        .logout {
-            position: absolute;
-            bottom: 12px;
-            left: 10px;
-            color: #9eb1c0;
-            font-size: 8px;
-        }
+        <h1>
+            Notifikasi
+        </h1>
 
-        .main {
-            margin-left: 138px;
-            min-height: 100vh;
-        }
+        <p>
+            Informasi terbaru mengenai pengaduan Anda.
+        </p>
 
-        .topbar {
-            height: 64px;
-            background: white;
-            border-bottom: 1px solid #e2e9ef;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-
-        .breadcrumb {
-            color: #8b9aaa;
-            font-size: 9px;
-            margin-bottom: 5px;
-        }
-
-        .page-title {
-            font-size: 18px;
-            color: #253b51;
-        }
-
-        .search {
-            width: 180px;
-            height: 30px;
-            border: 1px solid #d9e2eb;
-            border-radius: 6px;
-            padding: 0 10px;
-            font-size: 9px;
-            outline: none;
-        }
-
-        .content {
-            padding: 20px;
-        }
-
-        .card {
-            background: white;
-            border: 1px solid #dce5ec;
-            border-radius: 9px;
-            overflow: hidden;
-        }
-
-        .toolbar {
-            height: 48px;
-            border-bottom: 1px solid #e2e9ef;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 14px;
-        }
-
-        .tabs {
-            display: flex;
-            gap: 28px;
-            height: 100%;
-            align-items: end;
-        }
-
-        .tab {
-            height: 100%;
-            display: flex;
-            align-items: center;
-            position: relative;
-            font-size: 10px;
-            color: #8a9aaa;
-            text-decoration: none;
-        }
-
-        .tab.active {
-            color: #23669b;
-            font-weight: 700;
-        }
-
-        .tab.active::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 2px;
-            background: #23669b;
-        }
-
-        .mark-all {
-            border: 1px solid #d7e1ea;
-            background: white;
-            color: #356b96;
-            border-radius: 5px;
-            padding: 7px 12px;
-            font-size: 9px;
-            cursor: pointer;
-        }
-
-        .notification {
-            display: flex;
-            align-items: center;
-            min-height: 62px;
-            padding: 10px;
-            border-bottom: 1px solid #e7edf2;
-            text-decoration: none;
-            color: inherit;
-            margin: 0 12px;
-        }
-
-        .notification.unread {
-            background: #f4f8fc;
-        }
-
-        .icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            flex: 0 0 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 12px;
-            font-size: 12px;
-        }
-
-        .icon-warning {
-            background: #fff0cf;
-            color: #d59a1d;
-        }
-
-        .icon-success {
-            background: #d9f5ea;
-            color: #15905b;
-        }
-
-        .icon-info {
-            background: #e0ecfb;
-            color: #3d74a6;
-        }
-
-        .icon-danger {
-            background: #ffe0e0;
-            color: #dd4949;
-        }
-
-        .title {
-            font-size: 11px;
-            color: #344a5f;
-            margin-bottom: 4px;
-        }
-
-        .message {
-            font-size: 9px;
-            color: #8a9aaa;
-            line-height: 1.4;
-        }
-
-        .time {
-            margin-left: auto;
-            padding-left: 10px;
-            font-size: 8px;
-            color: #8b9aaa;
-            white-space: nowrap;
-        }
-
-        .empty {
-            padding: 35px;
-            text-align: center;
-            color: #8b9aaa;
-            font-size: 10px;
-        }
-
-        .alert {
-            margin-bottom: 12px;
-            padding: 9px 12px;
-            background: #e0f5e9;
-            color: #19744c;
-            border-radius: 6px;
-            font-size: 9px;
-        }
-    </style>
-</head>
-
-<body>
-
-<aside class="sidebar">
-    <div class="logo">SIPMAS</div>
-    <div class="subtitle">Kelurahan Sungai Bangek</div>
-
-    <nav class="menu">
-        <a href="{{ route('warga.dashboard') }}">⌂ &nbsp; Beranda</a>
-        <a href="{{ route('warga.pengaduan.create') }}">✎ &nbsp; Ajukan Pengaduan</a>
-        <a href="{{ route('warga.pengaduan.index') }}">▣ &nbsp; Pengaduan Saya</a>
-        <a href="{{ route('warga.notifikasi.index') }}" class="active">
-            ♧ &nbsp; Notifikasi
-            @if($belumDibaca > 0)
-                <span class="badge">{{ $belumDibaca }}</span>
-            @endif
-        </a>
-    </nav>
-
-    <div class="logout">
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit"
-                style="background:none;border:0;color:#9eb1c0;font-size:8px;cursor:pointer;">
-                ↪ Keluar
-            </button>
-        </form>
     </div>
-</aside>
 
-<main class="main">
 
-    <header class="topbar">
-        <div>
-            <div class="breadcrumb">Notifikasi</div>
-            <h1 class="page-title">Notifikasi</h1>
+    {{-- =========================
+         SUCCESS MESSAGE
+    ========================= --}}
+
+    @if(session('success'))
+
+        <div class="notifikasi-alert">
+            {{ session('success') }}
         </div>
 
-        <input class="search" type="text" placeholder="⌕  Cari nomor tiket / judul...">
-    </header>
+    @endif
 
-    <section class="content">
 
-        @if(session('success'))
-            <div class="alert">{{ session('success') }}</div>
-        @endif
+    {{-- =========================
+         CARD
+    ========================= --}}
 
-        <div class="card">
+    <div class="notifikasi-card">
 
-            <div class="toolbar">
-                <div class="tabs">
-                    <a class="tab active" href="{{ route('warga.notifikasi.index') }}">
-                        Semua
-                    </a>
 
-                    <span class="tab">
-                        Belum dibaca ({{ $belumDibaca }})
-                    </span>
-                </div>
+        {{-- =========================
+             TOOLBAR
+        ========================= --}}
 
-                <form action="{{ route('warga.notifikasi.bacaSemua') }}" method="POST">
-                    @csrf
-                    <button class="mark-all" type="submit">
-                        ✓ Tandai semua dibaca
-                    </button>
-                </form>
-            </div>
+        <div class="notifikasi-toolbar">
 
-            @forelse($notifikasi as $item)
 
-                @php
-                    $jenis = strtolower($item->jenis ?? '');
+            {{-- TABS --}}
 
-                    if (str_contains($jenis, 'selesai')) {
-                        $iconClass = 'icon-success';
-                        $icon = '✓';
-                    } elseif (str_contains($jenis, 'tolak')) {
-                        $iconClass = 'icon-danger';
-                        $icon = '×';
-                    } elseif (str_contains($jenis, 'proses')) {
-                        $iconClass = 'icon-warning';
-                        $icon = '⟳';
-                    } else {
-                        $iconClass = 'icon-info';
-                        $icon = '○';
-                    }
-                @endphp
+            <div class="notifikasi-tabs">
+
+                {{-- SEMUA --}}
 
                 <a
-                    class="notification {{ $item->status_baca === 'belum_dibaca' ? 'unread' : '' }}"
-                    href="{{ route('warga.notifikasi.baca', $item->id_notifikasi) }}"
+                    href="{{ route('warga.notifikasi.index', ['filter' => 'semua']) }}"
+                    class="notifikasi-tab {{ $filter === 'semua' ? 'active' : '' }}"
                 >
+                    Semua
+                </a>
 
-                    <div class="icon {{ $iconClass }}">
-                        {{ $icon }}
-                    </div>
 
-                    <div>
-                        <div class="title">
-                            {{ $item->judul ?? ucwords(str_replace('_', ' ', $item->jenis ?? 'Notifikasi')) }}
-                        </div>
+                {{-- BELUM DIBACA --}}
 
-                        <div class="message">
-                            @if($item->id_pengaduan && $item->pengaduan)
-                                {{ $item->pengaduan->no_tiket }} ·
-                            @endif
-                            {{ $item->pesan }}
-                        </div>
-                    </div>
+                <a
+                    href="{{ route('warga.notifikasi.index', ['filter' => 'belum_dibaca']) }}"
+                    class="notifikasi-tab {{ $filter === 'belum_dibaca' ? 'active' : '' }}"
+                >
+                    Belum dibaca
 
-                    <div class="time">
-                        @if($item->tgl_kirim)
-                            {{ \Carbon\Carbon::parse($item->tgl_kirim)->diffForHumans() }}
-                        @endif
-                    </div>
+                    <span class="notifikasi-count">
+                        {{ $belumDibaca }}
+                    </span>
 
                 </a>
 
+            </div>
+
+
+            {{-- =========================
+                 TANDAI SEMUA
+            ========================= --}}
+
+            @if($belumDibaca > 0)
+
+                <form
+                    action="{{ route('warga.notifikasi.baca.semua') }}"
+                    method="POST"
+                    class="notifikasi-mark-form"
+                >
+
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="notifikasi-mark-button"
+                    >
+                        ✓ Tandai semua dibaca
+                    </button>
+
+                </form>
+
+            @endif
+
+        </div>
+
+
+        {{-- =========================
+             LIST NOTIFIKASI
+        ========================= --}}
+
+        <div class="notifikasi-list">
+
+            @forelse($notifikasi as $item)
+
+
+                <div
+                    class="notifikasi-item {{ $item->status_baca === 'belum_dibaca' ? 'belum-dibaca' : '' }}"
+                >
+
+
+                    {{-- ICON --}}
+
+                    <div class="notifikasi-icon">
+                        🔔
+                    </div>
+
+
+                    {{-- CONTENT --}}
+
+                    <div class="notifikasi-content">
+
+
+                        {{-- JENIS --}}
+
+                        <div class="notifikasi-title">
+
+                            @if($item->jenis)
+
+                                {{ ucfirst(str_replace('_', ' ', $item->jenis)) }}
+
+                            @else
+
+                                Notifikasi Pengaduan
+
+                            @endif
+
+                        </div>
+
+
+                        {{-- PESAN --}}
+
+                        <div class="notifikasi-message">
+
+                            {{ $item->pesan ?? 'Ada informasi terbaru mengenai pengaduan Anda.' }}
+
+                        </div>
+
+
+                        {{-- WAKTU --}}
+
+                        <div class="notifikasi-time">
+
+                            @if($item->tgl_kirim)
+
+                                {{ $item->tgl_kirim->format('d M Y, H:i') }}
+
+                            @else
+
+                                -
+
+                            @endif
+
+                        </div>
+
+
+                    </div>
+
+
+                    {{-- =========================
+                         TOMBOL LIHAT
+                    ========================= --}}
+
+                    @if($item->id_pengaduan)
+
+                        <div class="notifikasi-action">
+
+                            @if($item->status_baca === 'belum_dibaca')
+
+
+                                {{-- BELUM DIBACA
+                                     POST UNTUK MENANDAI DIBACA --}}
+
+                                <form
+                                    action="{{ route('warga.notifikasi.baca', $item->id_notifikasi) }}"
+                                    method="POST"
+                                    class="notifikasi-read-form"
+                                >
+
+                                    @csrf
+
+                                    <button
+                                        type="submit"
+                                        class="notifikasi-read-button"
+                                    >
+                                        Lihat
+                                    </button>
+
+                                </form>
+
+
+                            @else
+
+
+                                {{-- SUDAH DIBACA --}}
+
+                                <a
+                                    href="{{ route('warga.pengaduan.show', $item->id_pengaduan) }}"
+                                    class="notifikasi-read-button"
+                                >
+                                    Lihat
+                                </a>
+
+
+                            @endif
+
+                        </div>
+
+                    @endif
+
+
+                </div>
+
             @empty
 
-                <div class="empty">
-                    Belum ada notifikasi.
+
+                {{-- =========================
+                     BELUM ADA NOTIFIKASI
+                ========================= --}}
+
+                <div class="notifikasi-empty">
+
+                    <div class="notifikasi-empty-icon">
+                        🔔
+                    </div>
+
+                    <h3>
+                        Belum ada notifikasi
+                    </h3>
+
+                    <p>
+                        Notifikasi mengenai pengaduan Anda akan muncul di sini.
+                    </p>
+
                 </div>
+
 
             @endforelse
 
         </div>
 
-    </section>
-</main>
+    </div>
 
-</body>
-</html>
+</div>
+
+@endsection

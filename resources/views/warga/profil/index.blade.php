@@ -2,395 +2,683 @@
 
 @section('title', 'Profil Warga')
 
+@section('breadcrumb', 'Profil')
+
 @section('content')
 
 <style>
-    .profile-wrapper {
-        max-width: 1000px;
-        margin: 0 auto;
+
+    /* =====================================================
+       PROFIL
+    ====================================================== */
+
+    .profil-page {
+        width: 100%;
     }
 
-    .profile-header {
-        margin-bottom: 20px;
+    .profil-header {
+        margin-bottom: 24px;
     }
 
-    .profile-header h1 {
-        font-size: 22px;
-        color: #253b51;
-        margin-bottom: 6px;
-    }
-
-    .profile-header p {
-        font-size: 13px;
-        color: #8a9aaa;
-    }
-
-    .alert-success {
-        background: #e6f7ef;
-        color: #19744c;
-        border: 1px solid #bde8d2;
-        padding: 12px 15px;
-        border-radius: 8px;
-        margin-bottom: 18px;
-        font-size: 13px;
-    }
-
-    .alert-error {
-        background: #fff0f0;
-        color: #b42318;
-        border: 1px solid #f2c5c5;
-        padding: 12px 15px;
-        border-radius: 8px;
-        margin-bottom: 18px;
-        font-size: 13px;
-    }
-
-    .profile-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-    }
-
-    .profile-card {
-        background: white;
-        border: 1px solid #dce5ec;
-        border-radius: 10px;
-        padding: 22px;
-    }
-
-    .profile-card.full {
-        grid-column: 1 / -1;
-    }
-
-    .card-title {
-        font-size: 16px;
+    .profil-header h1 {
+        margin: 0 0 6px;
+        color: #27364a;
+        font-size: 26px;
         font-weight: 700;
-        color: #253b51;
-        margin-bottom: 5px;
     }
 
-    .card-description {
-        font-size: 12px;
-        color: #8a9aaa;
-        margin-bottom: 20px;
+    .profil-header p {
+        margin: 0;
+        color: #8796a6;
+        font-size: 13px;
     }
 
-    .profile-avatar {
-        width: 75px;
-        height: 75px;
+
+    /* =====================================================
+       ALERT
+    ====================================================== */
+
+    .profil-alert {
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .profil-alert-success {
+        background: #ecf8f1;
+        border: 1px solid #ccebd9;
+        color: #267348;
+    }
+
+    .profil-alert-error {
+        background: #fff0ef;
+        border: 1px solid #f1cfcc;
+        color: #b43831;
+    }
+
+    .profil-alert-error ul {
+        margin: 7px 0 0 18px;
+        padding: 0;
+    }
+
+
+    /* =====================================================
+       GRID
+    ====================================================== */
+
+    .profil-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(420px, 1.35fr);
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+
+
+    /* =====================================================
+       CARD
+    ====================================================== */
+
+    .profil-card {
+        background: #ffffff;
+        border: 1px solid #dfe6ed;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(30, 55, 80, 0.03);
+        overflow: hidden;
+    }
+
+
+    /* =====================================================
+       PROFILE SUMMARY
+    ====================================================== */
+
+    .profil-summary {
+        padding: 25px;
+    }
+
+    .profil-avatar {
+        width: 82px;
+        height: 82px;
+        margin-bottom: 15px;
+
         border-radius: 50%;
-        background: #e5eef7;
-        color: #23669b;
+
+        background: #eaf2fa;
+        color: #3175a9;
+
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 28px;
+
+        font-size: 25px;
         font-weight: 700;
-        margin-bottom: 12px;
     }
 
-    .profile-name {
+    .profil-name {
+        color: #27364a;
         font-size: 18px;
         font-weight: 700;
-        color: #253b51;
+        margin-bottom: 5px;
     }
 
-    .profile-role {
+    .profil-role {
+        color: #8998a8;
         font-size: 12px;
-        color: #8a9aaa;
-        margin-top: 4px;
+        margin-bottom: 20px;
     }
 
-    .info-list {
-        margin-top: 20px;
-    }
 
-    .info-item {
+    /* =====================================================
+       INFO
+    ====================================================== */
+
+    .profil-info-row {
         display: flex;
         justify-content: space-between;
+        align-items: center;
+
         gap: 15px;
-        padding: 11px 0;
-        border-bottom: 1px solid #edf1f5;
+
+        padding: 12px 0;
+
+        border-top: 1px solid #edf1f4;
     }
 
-    .info-item:last-child {
-        border-bottom: none;
-    }
-
-    .info-label {
+    .profil-info-label {
+        color: #8a98a7;
         font-size: 12px;
-        color: #8a9aaa;
     }
 
-    .info-value {
+    .profil-info-value {
+        color: #35485b;
         font-size: 12px;
-        color: #344a5f;
         font-weight: 600;
         text-align: right;
+        word-break: break-word;
     }
 
-    .form-group {
-        margin-bottom: 16px;
+
+    /* =====================================================
+       CARD HEADER
+    ====================================================== */
+
+    .profil-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #edf1f4;
     }
 
-    .form-label {
+    .profil-card-header h2 {
+        margin: 0 0 5px;
+        color: #27364a;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .profil-card-header p {
+        margin: 0;
+        color: #8a98a7;
+        font-size: 12px;
+    }
+
+
+    /* =====================================================
+       FORM
+    ====================================================== */
+
+    .profil-form {
+        padding: 22px 24px;
+    }
+
+    .profil-group {
+        margin-bottom: 17px;
+    }
+
+    .profil-group label {
         display: block;
         margin-bottom: 7px;
+
+        color: #34475a;
+
         font-size: 12px;
-        font-weight: 600;
-        color: #344a5f;
+        font-weight: 700;
     }
 
-    .form-control {
+    .profil-input {
         width: 100%;
-        border: 1px solid #d7e1ea;
-        border-radius: 7px;
+        min-height: 42px;
+
+        box-sizing: border-box;
+
         padding: 10px 12px;
+
+        border: 1px solid #d2dce5;
+        border-radius: 7px;
+
+        background: #ffffff;
+
+        color: #35485b;
+
         font-size: 12px;
-        color: #344a5f;
+
         outline: none;
-        background: white;
     }
 
-    .form-control:focus {
-        border-color: #23669b;
-        box-shadow: 0 0 0 2px rgba(35, 102, 155, .08);
+    .profil-input:focus {
+        border-color: #397db3;
+
+        box-shadow:
+            0 0 0 3px rgba(57, 125, 179, 0.08);
     }
 
-    textarea.form-control {
-        min-height: 90px;
+    textarea.profil-input {
+        min-height: 105px;
         resize: vertical;
-    }
-
-    .error-text {
-        display: block;
-        margin-top: 5px;
-        font-size: 11px;
-        color: #d33f3f;
-    }
-
-    .button {
-        border: none;
-        border-radius: 7px;
-        padding: 10px 17px;
-        background: #23669b;
-        color: white;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .button:hover {
-        background: #1d5784;
-    }
-
-    .password-note {
-        background: #f4f8fc;
-        border: 1px solid #dce8f2;
-        border-radius: 7px;
-        padding: 10px 12px;
-        margin-bottom: 17px;
-        color: #6f8191;
-        font-size: 11px;
         line-height: 1.5;
     }
 
-    @media (max-width: 800px) {
-        .profile-grid {
+    .profil-error {
+        margin-top: 5px;
+        color: #c13d36;
+        font-size: 11px;
+    }
+
+
+    /* =====================================================
+       BUTTON
+    ====================================================== */
+
+    .profil-button {
+        min-height: 38px;
+
+        padding: 9px 18px;
+
+        border: none;
+        border-radius: 7px;
+
+        background: #3179b5;
+        color: #ffffff;
+
+        font-size: 12px;
+        font-weight: 700;
+
+        cursor: pointer;
+    }
+
+    .profil-button:hover {
+        background: #286a9f;
+    }
+
+
+    /* =====================================================
+       PASSWORD
+    ====================================================== */
+
+    .password-card {
+        margin-bottom: 30px;
+    }
+
+    .password-form {
+        padding: 22px 24px;
+    }
+
+    .password-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .password-full {
+        grid-column: 1 / -1;
+    }
+
+    .password-note {
+        margin-top: 5px;
+        color: #8b99a7;
+        font-size: 11px;
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ====================================================== */
+
+    @media (max-width: 900px) {
+
+        .profil-grid {
             grid-template-columns: 1fr;
         }
 
-        .profile-card.full {
+        .password-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .password-full {
             grid-column: auto;
         }
+
     }
+
+    @media (max-width: 600px) {
+
+        .profil-form,
+        .password-form,
+        .profil-summary {
+            padding: 18px;
+        }
+
+        .profil-card-header {
+            padding: 17px 18px;
+        }
+
+        .profil-info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .profil-info-value {
+            text-align: left;
+        }
+
+    }
+
 </style>
 
-<div class="profile-wrapper">
 
-    <div class="profile-header">
-        <h1>Profil Saya</h1>
-        <p>Kelola informasi pribadi dan keamanan akun Anda.</p>
+@php
+
+    $namaLengkap = $warga->nama_lengkap ?? 'Warga';
+
+    $namaParts = preg_split(
+        '/\s+/',
+        trim($namaLengkap)
+    );
+
+    $initials = '';
+
+    foreach (array_slice($namaParts, 0, 2) as $part) {
+
+        if ($part !== '') {
+
+            $initials .= strtoupper(
+                substr($part, 0, 1)
+            );
+
+        }
+
+    }
+
+    $initials = $initials ?: 'WR';
+
+@endphp
+
+
+<div class="profil-page">
+
+
+    {{-- =================================================
+         HEADER
+    ================================================== --}}
+
+    <div class="profil-header">
+
+        <h1>
+            Profil Saya
+        </h1>
+
+        <p>
+            Kelola informasi pribadi dan keamanan akun Anda.
+        </p>
+
     </div>
 
-    {{-- SUCCESS --}}
+
+    {{-- =================================================
+         SUCCESS
+    ================================================== --}}
+
     @if(session('success'))
-        <div class="alert-success">
-            ✓ {{ session('success') }}
+
+        <div class="profil-alert profil-alert-success">
+
+            {{ session('success') }}
+
         </div>
+
     @endif
 
-    {{-- ERROR --}}
+
+    {{-- =================================================
+         ERROR
+    ================================================== --}}
+
     @if($errors->any())
-        <div class="alert-error">
-            <strong>Terjadi kesalahan:</strong>
 
-            <ul style="margin: 7px 0 0 18px;">
+        <div class="profil-alert profil-alert-error">
+
+            <strong>
+                Terjadi kesalahan:
+            </strong>
+
+            <ul>
+
                 @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
+
+                    <li>
+                        {{ $error }}
+                    </li>
+
                 @endforeach
+
             </ul>
+
         </div>
+
     @endif
 
-    <div class="profile-grid">
 
-        {{-- INFORMASI AKUN --}}
-        <div class="profile-card">
+    {{-- =================================================
+         PROFILE + INFORMASI PRIBADI
+    ================================================== --}}
 
-            <div class="profile-avatar">
-                {{ strtoupper(substr($warga->nama ?? 'W', 0, 1)) }}
-            </div>
+    <div class="profil-grid">
 
-            <div class="profile-name">
-                {{ $warga->nama ?? '-' }}
-            </div>
 
-            <div class="profile-role">
-                Warga Kelurahan Sungai Bangek
-            </div>
+        {{-- =================================================
+             PROFILE
+        ================================================== --}}
 
-            <div class="info-list">
+        <div class="profil-card">
 
-                <div class="info-item">
-                    <span class="info-label">
+            <div class="profil-summary">
+
+                <div class="profil-avatar">
+
+                    {{ $initials }}
+
+                </div>
+
+
+                <div class="profil-name">
+
+                    {{ $namaLengkap }}
+
+                </div>
+
+
+                <div class="profil-role">
+
+                    Warga Kelurahan Sungai Bangek
+
+                </div>
+
+
+                {{-- EMAIL --}}
+
+                <div class="profil-info-row">
+
+                    <span class="profil-info-label">
                         Email
                     </span>
 
-                    <span class="info-value">
+                    <span class="profil-info-value">
                         {{ $warga->email ?? '-' }}
                     </span>
+
                 </div>
 
-                <div class="info-item">
-                    <span class="info-label">
+
+                {{-- NO HP --}}
+
+                <div class="profil-info-row">
+
+                    <span class="profil-info-label">
                         No. HP
                     </span>
 
-                    <span class="info-value">
+                    <span class="profil-info-value">
                         {{ $warga->no_hp ?? '-' }}
                     </span>
+
                 </div>
 
-                <div class="info-item">
-                    <span class="info-label">
+
+                {{-- NIK --}}
+
+                <div class="profil-info-row">
+
+                    <span class="profil-info-label">
                         NIK
                     </span>
 
-                    <span class="info-value">
+                    <span class="profil-info-value">
                         {{ $warga->nik ?? '-' }}
                     </span>
+
                 </div>
 
-                <div class="info-item">
-                    <span class="info-label">
+
+                {{-- USERNAME --}}
+
+                <div class="profil-info-row">
+
+                    <span class="profil-info-label">
                         Username
                     </span>
 
-                    <span class="info-value">
+                    <span class="profil-info-value">
                         {{ $warga->username ?? '-' }}
                     </span>
+
                 </div>
 
             </div>
 
         </div>
 
-        {{-- EDIT PROFIL --}}
-        <div class="profile-card">
 
-            <div class="card-title">
-                Informasi Pribadi
+        {{-- =================================================
+             INFORMASI PRIBADI
+        ================================================== --}}
+
+        <div class="profil-card">
+
+            <div class="profil-card-header">
+
+                <h2>
+                    Informasi Pribadi
+                </h2>
+
+                <p>
+                    Perbarui informasi pribadi Anda.
+                </p>
+
             </div>
 
-            <div class="card-description">
-                Perbarui informasi pribadi Anda.
-            </div>
 
             <form
                 action="{{ route('warga.profil.update') }}"
                 method="POST"
+                class="profil-form"
             >
+
                 @csrf
+
                 @method('PUT')
 
-                <div class="form-group">
 
-                    <label class="form-label">
+                {{-- NAMA --}}
+
+                <div class="profil-group">
+
+                    <label for="nama_lengkap">
                         Nama Lengkap
                     </label>
 
                     <input
                         type="text"
-                        name="nama"
-                        class="form-control"
-                        value="{{ old('nama', $warga->nama ?? '') }}"
+                        id="nama_lengkap"
+                        name="nama_lengkap"
+                        class="profil-input"
+                        value="{{ old('nama_lengkap', $warga->nama_lengkap) }}"
                         required
                     >
 
-                    @error('nama')
-                        <span class="error-text">{{ $message }}</span>
+                    @error('nama_lengkap')
+
+                        <div class="profil-error">
+                            {{ $message }}
+                        </div>
+
                     @enderror
 
                 </div>
 
-                <div class="form-group">
 
-                    <label class="form-label">
+                {{-- EMAIL --}}
+
+                <div class="profil-group">
+
+                    <label for="email">
                         Email
                     </label>
 
                     <input
                         type="email"
+                        id="email"
                         name="email"
-                        class="form-control"
-                        value="{{ old('email', $warga->email ?? '') }}"
+                        class="profil-input"
+                        value="{{ old('email', $warga->email) }}"
                         required
                     >
 
                     @error('email')
-                        <span class="error-text">{{ $message }}</span>
+
+                        <div class="profil-error">
+                            {{ $message }}
+                        </div>
+
                     @enderror
 
                 </div>
 
-                <div class="form-group">
 
-                    <label class="form-label">
+                {{-- NO HP --}}
+
+                <div class="profil-group">
+
+                    <label for="no_hp">
                         No. HP
                     </label>
 
                     <input
                         type="text"
+                        id="no_hp"
                         name="no_hp"
-                        class="form-control"
-                        value="{{ old('no_hp', $warga->no_hp ?? '') }}"
+                        class="profil-input"
+                        value="{{ old('no_hp', $warga->no_hp) }}"
                     >
 
                     @error('no_hp')
-                        <span class="error-text">{{ $message }}</span>
+
+                        <div class="profil-error">
+                            {{ $message }}
+                        </div>
+
                     @enderror
 
                 </div>
 
-                <div class="form-group">
 
-                    <label class="form-label">
+                {{-- ALAMAT --}}
+
+                <div class="profil-group">
+
+                    <label for="alamat">
                         Alamat
                     </label>
 
                     <textarea
+                        id="alamat"
                         name="alamat"
-                        class="form-control"
-                    >{{ old('alamat', $warga->alamat ?? '') }}</textarea>
+                        class="profil-input"
+                    >{{ old('alamat', $warga->alamat) }}</textarea>
 
                     @error('alamat')
-                        <span class="error-text">{{ $message }}</span>
+
+                        <div class="profil-error">
+                            {{ $message }}
+                        </div>
+
                     @enderror
 
                 </div>
 
-                <button type="submit" class="button">
+
+                <button
+                    type="submit"
+                    class="profil-button"
+                >
                     Simpan Perubahan
                 </button>
 
@@ -398,92 +686,137 @@
 
         </div>
 
-        {{-- PASSWORD --}}
-        <div class="profile-card full">
+    </div>
 
-            <div class="card-title">
+
+    {{-- =================================================
+         KEAMANAN AKUN
+    ================================================== --}}
+
+    <div class="profil-card password-card">
+
+        <div class="profil-card-header">
+
+            <h2>
                 Keamanan Akun
-            </div>
+            </h2>
 
-            <div class="card-description">
-                Ubah password akun Anda secara berkala untuk menjaga keamanan akun.
-            </div>
+            <p>
+                Ubah password akun Anda secara berkala
+                untuk menjaga keamanan akun.
+            </p>
 
-            <div class="password-note">
-                Password baru harus memiliki minimal 8 karakter.
-            </div>
+        </div>
 
-            <form
-                action="{{ route('warga.profil.password') }}"
-                method="POST"
-            >
-                @csrf
-                @method('PUT')
 
-                <div class="profile-grid">
+        <form
+            action="{{ route('warga.profil.password') }}"
+            method="POST"
+            class="password-form"
+        >
 
-                    <div class="form-group">
+            @csrf
 
-                        <label class="form-label">
-                            Password Lama
-                        </label>
+            @method('PUT')
 
-                        <input
-                            type="password"
-                            name="password_lama"
-                            class="form-control"
-                            required
-                        >
 
-                        @error('password_lama')
-                            <span class="error-text">{{ $message }}</span>
-                        @enderror
+            <div class="password-grid">
 
-                    </div>
 
-                    <div class="form-group">
+                {{-- PASSWORD LAMA --}}
 
-                        <label class="form-label">
-                            Password Baru
-                        </label>
+                <div class="profil-group">
 
-                        <input
-                            type="password"
-                            name="password_baru"
-                            class="form-control"
-                            required
-                        >
+                    <label for="password_lama">
+                        Password Lama
+                    </label>
 
-                        @error('password_baru')
-                            <span class="error-text">{{ $message }}</span>
-                        @enderror
+                    <input
+                        type="password"
+                        id="password_lama"
+                        name="password_lama"
+                        class="profil-input"
+                        autocomplete="current-password"
+                        required
+                    >
 
-                    </div>
+                    @error('password_lama')
 
-                    <div class="form-group">
+                        <div class="profil-error">
+                            {{ $message }}
+                        </div>
 
-                        <label class="form-label">
-                            Konfirmasi Password Baru
-                        </label>
-
-                        <input
-                            type="password"
-                            name="password_baru_confirmation"
-                            class="form-control"
-                            required
-                        >
-
-                    </div>
+                    @enderror
 
                 </div>
 
-                <button type="submit" class="button">
-                    Ubah Password
-                </button>
 
-            </form>
+                {{-- PASSWORD BARU --}}
 
-        </div>
+                <div class="profil-group">
+
+                    <label for="password_baru">
+                        Password Baru
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password_baru"
+                        name="password_baru"
+                        class="profil-input"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <div class="password-note">
+                        Minimal 8 karakter.
+                    </div>
+
+                    @error('password_baru')
+
+                        <div class="profil-error">
+                            {{ $message }}
+                        </div>
+
+                    @enderror
+
+                </div>
+
+
+                {{-- KONFIRMASI --}}
+
+                <div class="profil-group password-full">
+
+                    <label for="password_baru_confirmation">
+                        Konfirmasi Password Baru
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password_baru_confirmation"
+                        name="password_baru_confirmation"
+                        class="profil-input"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="password-full">
+
+                    <button
+                        type="submit"
+                        class="profil-button"
+                    >
+                        Ubah Password
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
 
     </div>
 

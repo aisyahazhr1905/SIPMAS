@@ -4,54 +4,78 @@ namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NotifikasiController extends Controller
 {
     /**
-     * Halaman Notifikasi Warga
+     * Menampilkan daftar notifikasi warga.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $notifikasi = Notifikasi::where(
-                'id_penerima',
-                Auth::user()->id_pengguna
-            )
-            ->with('pengaduan')
-            ->orderByDesc('tgl_kirim')
-            ->get();
+        $idWarga = Auth::user()->id_pengguna;
 
-        $belumDibaca = $notifikasi
-            ->where(
+        // Hitung jumlah notifikasi yang belum dibaca
+        $belumDibaca = Notifikasi::where(
+            'id_penerima',
+            $idWarga
+        )
+        ->where(
+            'status_baca',
+            'belum_dibaca'
+        )
+        ->count();
+
+        // Query utama notifikasi
+        $query = Notifikasi::where(
+            'id_penerima',
+            $idWarga
+        )
+        ->with('pengaduan')
+        ->orderByDesc('tgl_kirim');
+
+        // Filter "Belum dibaca"
+        if ($request->get('filter') === 'belum_dibaca') {
+            $query->where(
                 'status_baca',
                 'belum_dibaca'
-            )
-            ->count();
+            );
+        }
+
+        $notifikasi = $query->get();
+
+        // Filter yang sedang aktif
+        $filter = $request->get('filter', 'semua');
 
         return view(
             'warga.notifikasi.index',
             compact(
                 'notifikasi',
-                'belumDibaca'
+                'belumDibaca',
+                'filter'
             )
         );
     }
 
+
     /**
-     * Tandai satu notifikasi sebagai sudah dibaca
+     * Menandai satu notifikasi sebagai sudah dibaca.
      */
     public function baca($id)
     {
         $notifikasi = Notifikasi::where(
-                'id_penerima',
-                Auth::user()->id_pengguna
-            )
-            ->findOrFail($id);
+            'id_penerima',
+            Auth::user()->id_pengguna
+        )
+        ->findOrFail($id);
 
         $notifikasi->update([
             'status_baca' => 'sudah_dibaca',
         ]);
 
+        // Jika notifikasi berkaitan dengan pengaduan,
+        // arahkan ke detail pengaduan.
         if ($notifikasi->id_pengaduan) {
             return redirect()->route(
                 'warga.pengaduan.show',
@@ -64,22 +88,23 @@ class NotifikasiController extends Controller
         );
     }
 
+
     /**
-     * Tandai semua notifikasi sebagai sudah dibaca
+     * Menandai semua notifikasi sebagai sudah dibaca.
      */
     public function bacaSemua()
     {
         Notifikasi::where(
-                'id_penerima',
-                Auth::user()->id_pengguna
-            )
-            ->where(
-                'status_baca',
-                'belum_dibaca'
-            )
-            ->update([
-                'status_baca' => 'sudah_dibaca',
-            ]);
+            'id_penerima',
+            Auth::user()->id_pengguna
+        )
+        ->where(
+            'status_baca',
+            'belum_dibaca'
+        )
+        ->update([
+            'status_baca' => 'sudah_dibaca',
+        ]);
 
         return redirect()
             ->route('warga.notifikasi.index')

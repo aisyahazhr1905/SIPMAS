@@ -1,3 +1,4 @@
+```blade
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -35,7 +36,7 @@
 
         /* =========================================
            LAYOUT UTAMA
-        ========================================= */
+        ========================================== */
 
         .warga-wrapper {
             min-height: 100vh;
@@ -45,7 +46,7 @@
 
         /* =========================================
            SIDEBAR WARGA
-        ========================================= */
+        ========================================== */
 
         .warga-sidebar {
             width: 224px;
@@ -65,7 +66,9 @@
             z-index: 1000;
         }
 
-        /* BRAND */
+        /* =========================================
+           BRAND
+        ========================================== */
 
         .warga-brand {
             height: 72px;
@@ -79,19 +82,23 @@
         }
 
         .warga-logo {
-            width: 32px;
-            height: 32px;
-            border-radius: 7px;
-
-            background: #3f86d6;
-            color: #ffffff;
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
 
             display: flex;
             align-items: center;
             justify-content: center;
 
-            font-size: 16px;
-            font-weight: 800;
+            overflow: hidden;
+        }
+
+        .warga-logo img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: contain;
+            display: block;
         }
 
         .warga-brand-text {
@@ -112,7 +119,9 @@
             line-height: 13px;
         }
 
-        /* USER CARD */
+        /* =========================================
+           USER CARD
+        ========================================== */
 
         .warga-user-card {
             margin: 10px 10px 8px;
@@ -176,7 +185,9 @@
             font-weight: 800;
         }
 
-        /* MENU */
+        /* =========================================
+           MENU
+        ========================================== */
 
         .warga-menu {
             padding: 0 10px;
@@ -255,7 +266,9 @@
             font-weight: 800;
         }
 
-        /* SIDEBAR BOTTOM */
+        /* =========================================
+           SIDEBAR BOTTOM
+        ========================================== */
 
         .warga-sidebar-bottom {
             padding: 12px 10px;
@@ -293,7 +306,7 @@
 
         /* =========================================
            AREA KONTEN
-        ========================================= */
+        ========================================== */
 
         .warga-main {
             width: calc(100% - 224px);
@@ -303,7 +316,7 @@
 
         /* =========================================
            NAVBAR
-        ========================================= */
+        ========================================== */
 
         .warga-navbar {
             height: 58px;
@@ -346,7 +359,9 @@
             gap: 13px;
         }
 
-        /* SEARCH */
+        /* =========================================
+           SEARCH
+        ========================================== */
 
         .warga-search {
             width: 130px;
@@ -373,7 +388,9 @@
             background: #ffffff;
         }
 
-        /* NOTIFICATION NAVBAR */
+        /* =========================================
+           NOTIFICATION NAVBAR
+        ========================================== */
 
         .warga-navbar-notification {
             width: 30px;
@@ -413,7 +430,9 @@
             font-weight: 800;
         }
 
-        /* NAVBAR PROFILE */
+        /* =========================================
+           NAVBAR PROFILE
+        ========================================== */
 
         .warga-navbar-profile {
             display: flex;
@@ -457,7 +476,7 @@
 
         /* =========================================
            CONTENT
-        ========================================= */
+        ========================================== */
 
         .warga-content {
             padding: 17px 18px 25px;
@@ -465,7 +484,7 @@
 
         /* =========================================
            ALERT
-        ========================================= */
+        ========================================== */
 
         .warga-alert {
             margin-bottom: 14px;
@@ -490,7 +509,7 @@
 
         /* =========================================
            RESPONSIVE
-        ========================================= */
+        ========================================== */
 
         @media (max-width: 900px) {
 
@@ -528,6 +547,12 @@
             .warga-brand {
                 justify-content: center;
                 padding: 12px;
+            }
+
+            .warga-logo {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
             }
 
             .warga-brand-text,
@@ -617,6 +642,7 @@
     $jumlahNotifikasiLayout = $jumlahNotifikasi ?? 0;
 @endphp
 
+
 <div class="warga-wrapper">
 
     <!-- =========================================
@@ -629,10 +655,14 @@
         <div class="warga-brand">
 
             <div class="warga-logo">
-                S
+                <img
+                    src="{{ asset('images/logo-sipmas.png') }}"
+                    alt="Logo SIPMAS"
+                >
             </div>
 
             <div class="warga-brand-text">
+
                 <div class="warga-brand-title">
                     SIPMAS
                 </div>
@@ -640,6 +670,7 @@
                 <div class="warga-brand-subtitle">
                     Kel. Sungai Bangek
                 </div>
+
             </div>
 
         </div>
@@ -681,7 +712,9 @@
                 class="warga-menu-link {{ request()->routeIs('warga.dashboard') ? 'active' : '' }}"
             >
                 <span class="warga-menu-icon">⌂</span>
-                <span class="warga-menu-text">Beranda</span>
+                <span class="warga-menu-text">
+                    Beranda
+                </span>
             </a>
 
 
@@ -691,7 +724,9 @@
                 class="warga-menu-link {{ request()->routeIs('warga.pengaduan.create') ? 'active' : '' }}"
             >
                 <span class="warga-menu-icon">⊕</span>
-                <span class="warga-menu-text">Ajukan Pengaduan</span>
+                <span class="warga-menu-text">
+                    Ajukan Pengaduan
+                </span>
             </a>
 
 
@@ -701,7 +736,9 @@
                 class="warga-menu-link {{ request()->routeIs('warga.pengaduan.index', 'warga.pengaduan.show') ? 'active' : '' }}"
             >
                 <span class="warga-menu-icon">▣</span>
-                <span class="warga-menu-text">Pengaduan Saya</span>
+                <span class="warga-menu-text">
+                    Pengaduan Saya
+                </span>
             </a>
 
 
@@ -710,16 +747,21 @@
                 href="{{ Route::has('warga.notifikasi.index') ? route('warga.notifikasi.index') : '#' }}"
                 class="warga-menu-link {{ request()->routeIs('warga.notifikasi.*') ? 'active' : '' }}"
             >
-                <span class="warga-menu-icon">♧</span>
+
+                <span class="warga-menu-icon">
+                    ♧
+                </span>
 
                 <span class="warga-menu-text">
                     Notifikasi
                 </span>
 
                 @if($jumlahNotifikasiLayout > 0)
+
                     <span class="warga-notification-badge">
                         {{ $jumlahNotifikasiLayout > 99 ? '99+' : $jumlahNotifikasiLayout }}
                     </span>
+
                 @endif
 
             </a>
@@ -727,11 +769,18 @@
 
             <!-- PROFIL -->
             <a
-                href="{{ Route::has('warga.profil') ? route('warga.profil') : '#' }}"
-                class="warga-menu-link {{ request()->routeIs('warga.profil') ? 'active' : '' }}"
+                href="{{ Route::has('warga.profil.index') ? route('warga.profil.index') : '#' }}"
+                class="warga-menu-link {{ request()->routeIs('warga.profil.*') ? 'active' : '' }}"
             >
-                <span class="warga-menu-icon">♙</span>
-                <span class="warga-menu-text">Profil</span>
+
+                <span class="warga-menu-icon">
+                    ♙
+                </span>
+
+                <span class="warga-menu-text">
+                    Profil
+                </span>
+
             </a>
 
         </nav>
@@ -744,14 +793,22 @@
                 action="{{ Route::has('logout') ? route('logout') : '#' }}"
                 method="POST"
             >
+
                 @csrf
 
                 <button
                     type="submit"
                     class="warga-logout-button"
                 >
-                    <span class="warga-menu-icon">↪</span>
-                    <span class="warga-menu-text">Keluar</span>
+
+                    <span class="warga-menu-icon">
+                        ↪
+                    </span>
+
+                    <span class="warga-menu-text">
+                        Keluar
+                    </span>
+
                 </button>
 
             </form>
@@ -808,9 +865,11 @@
                     ♧
 
                     @if($jumlahNotifikasiLayout > 0)
+
                         <span class="warga-navbar-notification-badge">
                             {{ $jumlahNotifikasiLayout > 9 ? '9+' : $jumlahNotifikasiLayout }}
                         </span>
+
                     @endif
 
                 </a>
@@ -849,18 +908,25 @@
         <main class="warga-content">
 
             @if(session('success'))
+
                 <div class="warga-alert warga-alert-success">
                     {{ session('success') }}
                 </div>
+
             @endif
 
+
             @if(session('error'))
+
                 <div class="warga-alert warga-alert-error">
                     {{ session('error') }}
                 </div>
+
             @endif
 
+
             @if($errors->any())
+
                 <div class="warga-alert warga-alert-error">
 
                     <strong>
@@ -870,15 +936,19 @@
                     <ul style="margin: 6px 0 0 18px;">
 
                         @foreach($errors->all() as $error)
+
                             <li>
                                 {{ $error }}
                             </li>
+
                         @endforeach
 
                     </ul>
 
                 </div>
+
             @endif
+
 
             @yield('content')
 
@@ -890,3 +960,4 @@
 
 </body>
 </html>
+```
