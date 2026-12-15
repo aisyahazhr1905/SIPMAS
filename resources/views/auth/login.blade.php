@@ -193,6 +193,19 @@
         }
 
         /* =========================
+           SUCCESS
+        ========================== */
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 9px;
+            border-radius: 4px;
+            margin-bottom: 13px;
+            font-size: 9px;
+        }
+
+        /* =========================
            FORM
         ========================== */
 
@@ -356,7 +369,7 @@
     <div class="login-wrapper">
 
         <!-- =========================
-             KIRI
+             PANEL KIRI
         ========================== -->
 
         <div class="left-panel">
@@ -413,7 +426,7 @@
 
 
         <!-- =========================
-             KANAN
+             PANEL KANAN
         ========================== -->
 
         <div class="right-panel">
@@ -481,6 +494,15 @@
                 @endif
 
 
+                @if (session('success'))
+
+                    <div class="success">
+                        {{ session('success') }}
+                    </div>
+
+                @endif
+
+
                 <form
                     action="{{ route('login.process') }}"
                     method="POST"
@@ -488,7 +510,6 @@
 
                     @csrf
 
-                    <!-- ROLE YANG DIPILIH DIKIRIM KE BACKEND -->
                     <input
                         type="hidden"
                         name="role"
@@ -549,9 +570,8 @@
 
 
                         <a
-                            href="#"
+                            href="{{ route('password.request') }}"
                             class="forgot"
-                            onclick="alert('Fitur lupa kata sandi akan segera tersedia.')"
                         >
                             Lupa kata sandi?
                         </a>
@@ -574,8 +594,7 @@
                     Belum punya akun?
 
                     <a
-                        href="#"
-                        onclick="alert('Halaman pendaftaran akan segera tersedia.')"
+                        href="{{ route('register') }}"
                     >
                         Daftar sekarang
                     </a>
@@ -594,22 +613,27 @@
 <script>
 
     const roleButtons = document.querySelectorAll('.role-item');
-    const selectedRole = document.getElementById('selectedRole');
+
+    const selectedRole =
+        document.getElementById('selectedRole');
+
 
     roleButtons.forEach(function(button) {
 
         button.addEventListener('click', function() {
 
-            // Hapus active dari semua role
             roleButtons.forEach(function(item) {
+
                 item.classList.remove('active');
+
             });
 
-            // Aktifkan role yang diklik
+
             this.classList.add('active');
 
-            // Simpan role ke hidden input
-            selectedRole.value = this.dataset.role;
+
+            selectedRole.value =
+                this.dataset.role;
 
         });
 

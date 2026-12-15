@@ -89,7 +89,8 @@ Route::get('/kontak', function () {
 
 /*
 |--------------------------------------------------------------------------
-| AUTHENTICATION (LOGIN & LOGOUT)
+| AUTHENTICATION
+| LOGIN, REGISTER, LUPA PASSWORD & LOGOUT
 |--------------------------------------------------------------------------
 */
 
@@ -98,16 +99,59 @@ Route::get(
     [AuthController::class, 'showLogin']
 )->name('login');
 
+
 Route::post(
     '/login',
     [AuthController::class, 'login']
 )->name('login.process');
 
+
+/*
+|--------------------------------------------------------------------------
+| LUPA KATA SANDI
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/lupa-kata-sandi',
+    [AuthController::class, 'showForgotPassword']
+)->name('password.request');
+
+
+Route::post(
+    '/lupa-kata-sandi',
+    [AuthController::class, 'resetPassword']
+)->name('password.update');
+
+
+/*
+|--------------------------------------------------------------------------
+| PENDAFTARAN WARGA
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/daftar',
+    [AuthController::class, 'showRegister']
+)->name('register');
+
+
+Route::post(
+    '/daftar',
+    [AuthController::class, 'register']
+)->name('register.store');
+
+
+/*
+|--------------------------------------------------------------------------
+| LOGOUT
+|--------------------------------------------------------------------------
+*/
+
 Route::post(
     '/logout',
     [AuthController::class, 'logout']
 )->name('logout');
-
 
 /*
 |--------------------------------------------------------------------------

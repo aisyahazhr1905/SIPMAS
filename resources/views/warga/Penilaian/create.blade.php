@@ -8,420 +8,811 @@
 
     <style>
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-        }
-
-        :root {
-            --navy: #0d2f4a;
-            --blue: #397dbd;
-            --blue-dark: #2f70ad;
-            --bg: #f4f7fb;
-            --text: #20384d;
-            --muted: #8295a7;
-            --line: #e3eaf0;
-            --green: #15966a;
+            box-sizing: border-box;
         }
 
         body {
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-                BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fa;
+            color: #243447;
             min-height: 100vh;
         }
 
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+        /* =====================================================
+           LAYOUT
+        ===================================================== */
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
         .sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: 123px;
-            background: var(--navy);
+            width: 240px;
+            min-width: 240px;
+            background: #103b5c;
             color: #fff;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 50;
             display: flex;
             flex-direction: column;
-            padding: 14px 9px 12px;
-            z-index: 10;
         }
+
+        /* LOGO */
 
         .brand {
+            height: 78px;
+            padding: 18px 20px;
             display: flex;
             align-items: center;
-            gap: 7px;
-            padding: 2px 5px 14px;
-            border-bottom: 1px solid rgba(255,255,255,.08);
+            gap: 10px;
         }
 
-        .brand-logo {
-            width: 25px;
-            height: 25px;
-            border-radius: 7px;
-            background: #fff;
-            display: grid;
-            place-items: center;
-            color: var(--navy);
-            font-size: 13px;
-            font-weight: 800;
+        .warga-logo {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            max-width: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .warga-logo img {
+            width: 36px;
+            height: 36px;
+            max-width: 36px;
+            max-height: 36px;
+
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-text {
+            line-height: 1.15;
         }
 
         .brand-name {
-            font-size: 10px;
-            font-weight: 800;
-            line-height: 1;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: .2px;
         }
 
-        .brand-sub {
-            font-size: 5px;
-            color: #aac0d1;
-            margin-top: 3px;
+        .brand-subtitle {
+            font-size: 9px;
+            color: #b9cddd;
+            margin-top: 4px;
+        }
+
+        /* USER CARD */
+
+        .user-card {
+            margin: 8px 14px 18px;
+            padding: 12px 10px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            border-radius: 10px;
+            background: rgba(255,255,255,.06);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+
+            border-radius: 50%;
+            background: #2f80c9;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .user-info {
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 700;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            margin-top: 3px;
+            font-size: 9px;
+            color: #b9cddd;
+            text-transform: uppercase;
+        }
+
+        /* MENU */
+
+        .menu-title {
+            padding: 0 20px 8px;
+
+            font-size: 9px;
+            font-weight: 700;
+            color: #87a6bd;
+            letter-spacing: .5px;
+            text-transform: uppercase;
         }
 
         .menu {
-            padding-top: 13px;
+            padding: 0 10px;
         }
 
-        .menu a {
+        .menu-item {
             display: flex;
             align-items: center;
-            gap: 7px;
-            color: #b9cad7;
-            text-decoration: none;
-            padding: 9px 7px;
-            border-radius: 6px;
-            font-size: 7.5px;
-            margin-bottom: 3px;
-        }
+            gap: 11px;
 
-        .menu a:hover,
-        .menu a.active {
-            background: var(--blue-dark);
-            color: #fff;
-        }
+            padding: 11px 12px;
+            margin-bottom: 4px;
 
-        .icon {
-            width: 12px;
-            text-align: center;
-            font-size: 10px;
-        }
-
-        .badge {
-            margin-left: auto;
-            min-width: 12px;
-            height: 12px;
-            padding: 0 3px;
             border-radius: 8px;
-            background: #ee6a73;
+
+            font-size: 11px;
+            color: #d5e3ed;
+
+            transition: .2s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,.08);
+        }
+
+        .menu-item.active {
+            background: #2375b9;
             color: #fff;
-            font-size: 6px;
-            display: inline-flex;
+        }
+
+        .menu-icon {
+            width: 18px;
+            min-width: 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 13px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 14px 14px 18px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: #d5e3ed;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 10px 8px;
+
+            cursor: pointer;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        .logout-btn:hover {
+            color: #fff;
+        }
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            height: 70px;
+            background: #fff;
+
+            border-bottom: 1px solid #e6ebef;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 24px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            font-size: 10px;
+            color: #8998a5;
+        }
+
+        .breadcrumb .current {
+            color: #29445b;
+            font-weight: 600;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .search {
+            width: 155px;
+            height: 32px;
+
+            border: 1px solid #dfe5e9;
+            border-radius: 6px;
+
+            padding: 0 12px;
+
+            outline: none;
+            font-size: 10px;
+            color: #405363;
+        }
+
+        .search::placeholder {
+            color: #a1adb7;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 15px;
+            color: #60798b;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -7px;
+
+            width: 13px;
+            height: 13px;
+
+            border-radius: 50%;
+            background: #df5261;
+            color: #fff;
+
+            font-size: 7px;
+
+            display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .profile-bottom {
-            margin-top: auto;
-            padding: 9px 5px 0;
-            border-top: 1px solid rgba(255,255,255,.08);
-        }
-
-        .profile-row {
+        .navbar-user {
             display: flex;
-            gap: 6px;
             align-items: center;
+            gap: 8px;
         }
 
-        .avatar {
-            width: 22px;
-            height: 22px;
+        .navbar-avatar {
+            width: 32px;
+            height: 32px;
+
             border-radius: 50%;
-            background: #3f78a6;
-            display: grid;
-            place-items: center;
-            font-size: 6.5px;
-            font-weight: 700;
-        }
+            background: #2f80c9;
 
-        .profile-name {
-            font-size: 7px;
-            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
             color: #fff;
+            font-size: 10px;
+            font-weight: 700;
         }
 
-        .profile-role {
-            font-size: 5.5px;
-            color: #8fa8bb;
+        .navbar-user-info {
+            line-height: 1.15;
+        }
+
+        .navbar-user-name {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .navbar-user-role {
+            font-size: 8px;
+            color: #82909a;
             margin-top: 2px;
         }
 
-        .logout {
-            display: block;
-            margin-top: 8px;
-            color: #8fa8bb;
-            text-decoration: none;
-            font-size: 6.5px;
-        }
-
-        .main {
-            margin-left: 123px;
-            min-height: 100vh;
-        }
-
-        .topbar {
-            height: 58px;
-            background: #fff;
-            border-bottom: 1px solid var(--line);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 17px;
-        }
-
-        .crumb {
-            font-size: 7px;
-            color: #91a0ad;
-            margin-bottom: 3px;
-        }
-
-        .page-title {
-            font-size: 17px;
-            line-height: 1;
-            font-weight: 750;
-            color: #1c344a;
-        }
-
-        .top-search {
-            width: 155px;
-            height: 27px;
-            border: 1px solid #dce5ed;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 0 9px;
-            color: #a2b0bc;
-            background: #fbfcfe;
-        }
-
-        .top-search span {
-            font-size: 8px;
-        }
-
-        .top-search input {
-            border: 0;
-            outline: 0;
-            width: 100%;
-            background: transparent;
-            font-size: 7px;
-            color: #526b80;
-        }
+        /* =====================================================
+           CONTENT / DETAIL PENGADUAN
+        ===================================================== */
 
         .content {
-            padding: 17px 18px 28px;
+            padding: 24px;
         }
 
-        .back {
-            display: inline-block;
-            margin-bottom: 12px;
-            color: #397dbd;
-            text-decoration: none;
-            font-size: 7.5px;
-            font-weight: 650;
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .page-heading h1 {
+            font-size: 24px;
+            color: #193b56;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            font-size: 11px;
+            color: #84919b;
+        }
+
+        .back-link {
+            font-size: 10px;
+            color: #357eb8;
+            font-weight: 600;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+            gap: 18px;
         }
 
         .card {
-            max-width: 650px;
             background: #fff;
-            border: 1px solid #dfe7ee;
-            border-radius: 8px;
-            padding: 18px;
+            border: 1px solid #e4e9ed;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .ticket-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
         }
 
         .ticket {
+            font-size: 11px;
+            font-weight: 700;
+            color: #2d70a4;
+        }
+
+        .status {
+            padding: 4px 9px;
+            border-radius: 20px;
             font-size: 8px;
-            font-weight: 800;
-            color: #3675a9;
+            font-weight: 700;
+            color: #14735a;
+            background: #e4f6ef;
         }
 
-        .complaint-title {
-            font-size: 15px;
-            color: #243b51;
-            margin-top: 7px;
+        .detail-title {
+            font-size: 19px;
+            color: #243d50;
+            margin-bottom: 8px;
         }
 
-        .category {
-            font-size: 7px;
-            color: #8a9aa8;
-            margin-top: 5px;
+        .detail-category {
+            font-size: 9px;
+            color: #8997a0;
+            margin-bottom: 18px;
         }
 
-        .divider {
-            height: 1px;
-            background: var(--line);
-            margin: 16px 0;
+        .detail-line {
+            border-top: 1px solid #edf0f2;
+            padding-top: 15px;
+            margin-top: 15px;
         }
 
-        .question {
-            font-size: 10px;
-            font-weight: 750;
-            color: #344a5e;
+        .detail-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: #6c7d89;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 11px;
+            color: #364c5d;
+            line-height: 1.6;
+        }
+
+        /* RIWAYAT */
+
+        .history-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #29445b;
+            margin-bottom: 18px;
+        }
+
+        .history {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .history::before {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            bottom: 4px;
+
+            width: 1px;
+            background: #d7e0e6;
+        }
+
+        .history-item {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-dot {
+            position: absolute;
+            left: -20px;
+            top: 2px;
+
+            width: 9px;
+            height: 9px;
+
+            border-radius: 50%;
+            background: #287cb8;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #287cb8;
+        }
+
+        .history-status {
+            font-size: 9px;
+            font-weight: 700;
+            color: #29445b;
+        }
+
+        .history-date {
+            margin-top: 3px;
+            font-size: 8px;
+            color: #8997a0;
+        }
+
+        /* =====================================================
+           MODAL OVERLAY
+        ===================================================== */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+
+            background: rgba(26, 53, 73, .58);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            z-index: 100;
+            padding: 20px;
+        }
+
+        /* =====================================================
+           MODAL
+        ===================================================== */
+
+        .rating-modal {
+            width: 100%;
+            max-width: 465px;
+
+            background: #fff;
+            border-radius: 15px;
+
+            padding: 26px 28px 22px;
+
+            box-shadow: 0 18px 55px rgba(0,0,0,.20);
+
+            animation: modalShow .2s ease-out;
+        }
+
+        @keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #263d4f;
             margin-bottom: 6px;
         }
 
-        .sub-question {
-            font-size: 7px;
-            color: #8b9ba9;
-            margin-bottom: 12px;
+        .modal-ticket {
+            font-size: 9px;
+            color: #7c8993;
+            margin-bottom: 20px;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .question {
+            font-size: 11px;
+            font-weight: 700;
+            color: #263d4f;
+            margin-bottom: 10px;
+        }
+
+        .required {
+            color: #df5362;
+        }
+
+        /* RATING */
+
+        .rating-wrapper {
+            margin-bottom: 22px;
         }
 
         .stars {
             display: flex;
-            justify-content: center;
-            gap: 7px;
-            margin: 10px 0 18px;
-            direction: rtl;
+            align-items: center;
+            gap: 5px;
         }
 
-        .stars input {
-            display: none;
-        }
+        .star {
+            width: 29px;
+            height: 29px;
 
-        .stars label {
-            font-size: 28px;
-            color: #d8e0e7;
+            border: none;
+            background: transparent;
+
+            padding: 0;
+            margin: 0;
+
             cursor: pointer;
-            transition: .15s;
+
+            color: #d8e0e4;
+
+            font-size: 30px;
+            line-height: 29px;
+
+            transition: transform .15s, color .15s;
         }
 
-        .stars label:hover,
-        .stars label:hover ~ label,
-        .stars input:checked ~ label {
-            color: #f4b740;
+        .star:hover {
+            transform: scale(1.08);
         }
 
-        .rating-info {
-            text-align: center;
-            font-size: 7px;
-            color: #7f919f;
-            min-height: 14px;
-            margin-top: -8px;
-            margin-bottom: 14px;
+        .star.active {
+            color: #f2bd45;
         }
 
-        .field-label {
+        .rating-label {
+            margin-top: 7px;
+
+            font-size: 8px;
+            color: #8997a0;
+        }
+
+        /* COMMENT */
+
+        .comment-label {
             display: block;
-            font-size: 7px;
+
+            font-size: 10px;
             font-weight: 700;
-            color: #52687a;
-            margin-bottom: 6px;
+            color: #334b5e;
+
+            margin-bottom: 7px;
         }
 
-        textarea {
+        .comment-input {
             width: 100%;
-            min-height: 95px;
+            min-height: 88px;
+
             resize: vertical;
-            border: 1px solid #dce5ed;
-            border-radius: 6px;
-            padding: 9px;
+
+            border: 1px solid #d8e0e5;
+            border-radius: 8px;
+
+            padding: 10px 11px;
+
             outline: none;
-            font-family: inherit;
-            font-size: 7.5px;
-            color: #526b80;
+
+            font-size: 10px;
+            line-height: 1.5;
+
+            color: #334b5e;
+
+            transition: border-color .2s, box-shadow .2s;
         }
 
-        textarea:focus {
-            border-color: #397dbd;
+        .comment-input:focus {
+            border-color: #4a94ca;
+            box-shadow: 0 0 0 3px rgba(74,148,202,.10);
+        }
+
+        .comment-input::placeholder {
+            color: #a0abb3;
         }
 
         .counter {
             text-align: right;
-            font-size: 6px;
-            color: #9aa8b4;
+            font-size: 8px;
+            color: #8d99a1;
             margin-top: 4px;
         }
 
-        .actions {
+        /* BUTTON */
+
+        .modal-actions {
             display: flex;
             justify-content: flex-end;
-            gap: 7px;
-            margin-top: 15px;
+            gap: 9px;
+
+            margin-top: 16px;
         }
 
         .btn {
-            border: 0;
-            border-radius: 5px;
-            padding: 8px 14px;
-            font-size: 7px;
-            font-weight: 750;
-            text-decoration: none;
+            height: 34px;
+
+            border: none;
+            border-radius: 7px;
+
+            padding: 0 16px;
+
+            font-size: 9px;
+            font-weight: 700;
+
             cursor: pointer;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            transition: .2s;
         }
 
         .btn-cancel {
-            background: #edf2f6;
-            color: #657b8d;
+            background: #f0f3f5;
+            color: #71808b;
+        }
+
+        .btn-cancel:hover {
+            background: #e5eaed;
         }
 
         .btn-submit {
-            background: var(--green);
+            background: #3286c8;
             color: #fff;
         }
 
-        .error {
-            background: #ffe7e7;
-            color: #c84f57;
-            border: 1px solid #f4caca;
-            border-radius: 6px;
-            padding: 9px 10px;
-            font-size: 7px;
-            margin-bottom: 12px;
+        .btn-submit:hover {
+            background: #2778b7;
         }
 
-        .error ul {
-            padding-left: 15px;
+        .btn-submit:disabled {
+            opacity: .55;
+            cursor: not-allowed;
         }
 
-        @media(max-width:760px) {
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
             .sidebar {
-                width: 108px;
+                width: 205px;
+                min-width: 205px;
             }
 
             .main {
-                margin-left: 108px;
+                margin-left: 205px;
+                width: calc(100% - 205px);
             }
 
-            .top-search {
-                width: 130px;
+            .detail-grid {
+                grid-template-columns: 1fr;
             }
         }
 
-        @media(max-width:520px) {
+        @media (max-width: 700px) {
+
             .sidebar {
-                position: static;
+                position: relative;
                 width: 100%;
-                height: auto;
+                min-width: 100%;
+                min-height: auto;
             }
 
             .main {
                 margin-left: 0;
+                width: 100%;
             }
 
-            .profile-bottom {
+            .app {
+                display: block;
+            }
+
+            .sidebar-bottom {
                 margin-top: 10px;
             }
 
-            .topbar {
-                height: auto;
-                padding: 11px;
+            .navbar {
+                padding: 0 14px;
+            }
+
+            .navbar-right {
                 gap: 8px;
             }
 
-            .content {
-                padding: 10px;
+            .navbar-user-info {
+                display: none;
             }
 
-            .top-search {
-                width: 125px;
+            .search {
+                width: 100px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .rating-modal {
+                max-width: 100%;
+                padding: 22px 20px 18px;
             }
         }
     </style>
@@ -429,290 +820,643 @@
 
 <body>
 
-@php
-    $initials = collect(
-        preg_split('/\s+/', trim($warga->nama_lengkap ?? 'Warga'))
-    )
-    ->filter()
-    ->take(2)
-    ->map(fn($word) => strtoupper(substr($word, 0, 1)))
-    ->implode('');
-@endphp
+<div class="app">
 
-<aside class="sidebar">
+    {{-- =====================================================
+         SIDEBAR WARGA
+    ====================================================== --}}
+    <aside class="sidebar">
 
-    <div class="brand">
-        <div class="brand-logo">◉</div>
+        {{-- LOGO SIPMAS --}}
+        <div class="brand">
 
-        <div>
-            <div class="brand-name">SIPMAS</div>
-            <div class="brand-sub">Kelurahan Sungai Bangek</div>
-        </div>
-    </div>
-
-    <nav class="menu">
-
-        <a href="{{ route('dashboard') }}">
-            <span class="icon">⌂</span>
-            Beranda
-        </a>
-
-        <a href="{{ route('warga.pengaduan.create') }}">
-            <span class="icon">✎</span>
-            Ajukan Pengaduan
-        </a>
-
-        <a href="{{ route('warga.pengaduan.index') }}" class="active">
-            <span class="icon">◫</span>
-            Pengaduan Saya
-        </a>
-
-        <a href="{{ route('warga.notifikasi.index') }}">
-            <span class="icon">♧</span>
-            Notifikasi
-        </a>
-
-    </nav>
-
-    <div class="profile-bottom">
-
-        <div class="profile-row">
-            <div class="avatar">
-                {{ $initials ?: 'WR' }}
+            <div class="warga-logo">
+                <img
+                    src="{{ asset('images/logo-sipmas.png') }}"
+                    alt="Logo SIPMAS"
+                >
             </div>
 
-            <div>
-                <div class="profile-name">
-                    {{ $warga->nama_lengkap }}
+            <div class="brand-text">
+                <div class="brand-name">
+                    SIPMAS
                 </div>
 
-                <div class="profile-role">
+                <div class="brand-subtitle">
+                    Kel. Sungai Bangek
+                </div>
+            </div>
+
+        </div>
+
+
+        {{-- USER --}}
+        @php
+            $user = auth()->user();
+
+            $namaUser = $user->nama_lengkap
+                ?? $user->name
+                ?? 'Warga';
+
+            $inisial = collect(
+                preg_split('/\s+/', trim($namaUser))
+            )
+            ->filter()
+            ->map(fn($word) => strtoupper(substr($word, 0, 1)))
+            ->take(2)
+            ->implode('');
+        @endphp
+
+        <div class="user-card">
+
+            <div class="user-avatar">
+                {{ $inisial ?: 'WR' }}
+            </div>
+
+            <div class="user-info">
+
+                <div class="user-name">
+                    {{ $namaUser }}
+                </div>
+
+                <div class="user-role">
                     Warga
                 </div>
+
             </div>
+
         </div>
 
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
 
-            <button
-                type="submit"
-                class="logout"
-                style="background:none;border:0;padding:0;cursor:pointer;"
-            >
-                ↪ Keluar
-            </button>
-        </form>
-
-    </div>
-
-</aside>
-
-<main class="main">
-
-    <header class="topbar">
-
-        <div>
-            <div class="crumb">
-                Warga / Pengaduan Saya / Penilaian
-            </div>
-
-            <div class="page-title">
-                Beri Penilaian
-            </div>
+        {{-- MENU --}}
+        <div class="menu-title">
+            Menu
         </div>
 
-        <label class="top-search">
-            <span>⌕</span>
+        <nav class="menu">
 
-            <input
-                type="search"
-                placeholder="Cari nomor tiket / judul..."
-                aria-label="Cari nomor tiket atau judul"
+            {{-- Beranda --}}
+            <a
+                href="{{ route('warga.dashboard') }}"
+                class="menu-item"
             >
-        </label>
+                <span class="menu-icon">⌂</span>
+                <span>Beranda</span>
+            </a>
 
-    </header>
 
-    <section class="content">
+            {{-- Ajukan Pengaduan --}}
+            <a
+                href="{{ route('warga.pengaduan.create') }}"
+                class="menu-item"
+            >
+                <span class="menu-icon">✎</span>
+                <span>Ajukan Pengaduan</span>
+            </a>
 
-        <a
-            href="{{ route('warga.pengaduan.show', $pengaduan->id_pengaduan) }}"
-            class="back"
-        >
-            ← Kembali ke Detail Pengaduan
-        </a>
 
-        @if($errors->any())
-            <div class="error">
-                <ul>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+            {{-- Pengaduan Saya --}}
+            <a
+                href="{{ route('warga.pengaduan.index') }}"
+                class="menu-item active"
+            >
+                <span class="menu-icon">▣</span>
+                <span>Pengaduan Saya</span>
+            </a>
 
-        <div class="card">
 
-            <div class="ticket">
-                {{ $pengaduan->no_tiket }}
-            </div>
+            {{-- Notifikasi --}}
+            <a
+                href="{{ route('warga.notifikasi.index') }}"
+                class="menu-item"
+            >
+                <span class="menu-icon">♧</span>
+                <span>Notifikasi</span>
+            </a>
 
-            <div class="complaint-title">
-                {{ $pengaduan->judul }}
-            </div>
 
-            <div class="category">
-                Kategori:
-                {{ $pengaduan->kategori?->nama_kategori ?? '-' }}
-            </div>
+            {{-- Profil --}}
+            <a
+                href="{{ route('warga.profil.index') }}"
+                class="menu-item"
+            >
+                <span class="menu-icon">♙</span>
+                <span>Profil</span>
+            </a>
 
-            <div class="divider"></div>
+        </nav>
 
-            <div class="question">
-                Bagaimana hasil penanganan pengaduan Anda?
-            </div>
 
-            <div class="sub-question">
-                Berikan penilaian dari 1 sampai 5 bintang.
-            </div>
+        {{-- LOGOUT --}}
+        <div class="sidebar-bottom">
 
             <form
-                action="{{ route('warga.penilaian.store', $pengaduan->id_pengaduan) }}"
+                action="{{ route('logout') }}"
                 method="POST"
             >
-
                 @csrf
 
-                <div class="stars">
-
-                    <input
-                        type="radio"
-                        name="rating"
-                        id="star5"
-                        value="5"
-                        {{ old('rating') == 5 ? 'checked' : '' }}
-                    >
-                    <label for="star5" title="Sangat puas">★</label>
-
-                    <input
-                        type="radio"
-                        name="rating"
-                        id="star4"
-                        value="4"
-                        {{ old('rating') == 4 ? 'checked' : '' }}
-                    >
-                    <label for="star4" title="Puas">★</label>
-
-                    <input
-                        type="radio"
-                        name="rating"
-                        id="star3"
-                        value="3"
-                        {{ old('rating') == 3 ? 'checked' : '' }}
-                    >
-                    <label for="star3" title="Cukup">★</label>
-
-                    <input
-                        type="radio"
-                        name="rating"
-                        id="star2"
-                        value="2"
-                        {{ old('rating') == 2 ? 'checked' : '' }}
-                    >
-                    <label for="star2" title="Kurang puas">★</label>
-
-                    <input
-                        type="radio"
-                        name="rating"
-                        id="star1"
-                        value="1"
-                        {{ old('rating') == 1 ? 'checked' : '' }}
-                    >
-                    <label for="star1" title="Tidak puas">★</label>
-
-                </div>
-
-                <div class="rating-info" id="ratingInfo">
-                    Pilih jumlah bintang
-                </div>
-
-                <label class="field-label" for="komentar">
-                    Komentar
-                </label>
-
-                <textarea
-                    name="komentar"
-                    id="komentar"
-                    maxlength="1000"
-                    placeholder="Tuliskan pengalaman atau saran Anda..."
-                >{{ old('komentar') }}</textarea>
-
-                <div class="counter">
-                    <span id="counter">0</span>/1000
-                </div>
-
-                <div class="actions">
-
-                    <a
-                        href="{{ route('warga.pengaduan.show', $pengaduan->id_pengaduan) }}"
-                        class="btn btn-cancel"
-                    >
-                        Batal
-                    </a>
-
-                    <button
-                        type="submit"
-                        class="btn btn-submit"
-                    >
-                        Kirim Penilaian
-                    </button>
-
-                </div>
+                <button
+                    type="submit"
+                    class="logout-btn"
+                >
+                    <span>↪</span>
+                    <span>Keluar</span>
+                </button>
 
             </form>
 
         </div>
 
-    </section>
+    </aside>
 
-</main>
+
+    {{-- =====================================================
+         MAIN
+    ====================================================== --}}
+    <main class="main">
+
+        {{-- NAVBAR --}}
+        <header class="navbar">
+
+            <div class="breadcrumb">
+
+                <span>⌂</span>
+
+                <span>/</span>
+
+                <span>Pengaduan Saya</span>
+
+                <span>/</span>
+
+                <span class="current">
+                    Detail Pengaduan
+                </span>
+
+            </div>
+
+
+            <div class="navbar-right">
+
+                <input
+                    type="text"
+                    class="search"
+                    placeholder="Cari..."
+                >
+
+
+                <div class="notification-icon">
+
+                    ♧
+
+                    @php
+                        $unreadCount = \Illuminate\Support\Facades\DB::table('notifikasi')
+                            ->where('id_penerima', auth()->user()->id_pengguna)
+                            ->where('status_baca', 'belum_dibaca')
+                            ->count();
+                    @endphp
+
+                    @if($unreadCount > 0)
+                        <span class="notification-badge">
+                            {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                        </span>
+                    @endif
+
+                </div>
+
+
+                <div class="navbar-user">
+
+                    <div class="navbar-avatar">
+                        {{ $inisial ?: 'WR' }}
+                    </div>
+
+                    <div class="navbar-user-info">
+
+                        <div class="navbar-user-name">
+                            {{ $namaUser }}
+                        </div>
+
+                        <div class="navbar-user-role">
+                            Warga
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        {{-- =================================================
+             DETAIL PENGADUAN DI BACKGROUND
+        ================================================== --}}
+        <section class="content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>
+                        Detail Pengaduan
+                    </h1>
+
+                    <p>
+                        Informasi lengkap dan linimasa tindak lanjut.
+                    </p>
+
+                </div>
+
+                <a
+                    href="{{ route('warga.pengaduan.show', $pengaduan->id_pengaduan) }}"
+                    class="back-link"
+                >
+                    ← Kembali
+                </a>
+
+            </div>
+
+
+            <div class="detail-grid">
+
+                {{-- DETAIL --}}
+                <div class="card">
+
+                    <div class="ticket-row">
+
+                        <span class="ticket">
+                            {{ $pengaduan->no_tiket }}
+                        </span>
+
+                        <span class="status">
+                            {{ ucfirst($pengaduan->status) }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail-title">
+                        {{ $pengaduan->judul }}
+                    </div>
+
+
+                    <div class="detail-category">
+
+                        Kategori:
+                        {{ optional($pengaduan->kategori)->nama_kategori ?? '-' }}
+
+                    </div>
+
+
+                    <div class="detail-line">
+
+                        <div class="detail-label">
+                            Uraian Pengaduan
+                        </div>
+
+                        <div class="detail-value">
+                            {{ $pengaduan->uraian }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-line">
+
+                        <div class="detail-label">
+                            Lokasi Kejadian
+                        </div>
+
+                        <div class="detail-value">
+                            {{ $pengaduan->lokasi_kejadian }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-line">
+
+                        <div class="detail-label">
+                            Tanggal Pengaduan
+                        </div>
+
+                        <div class="detail-value">
+
+                            @if($pengaduan->tgl_pengaduan)
+                                {{ \Carbon\Carbon::parse($pengaduan->tgl_pengaduan)->format('d M Y, H:i') }}
+                            @else
+                                -
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                {{-- RIWAYAT --}}
+                <div class="card">
+
+                    <div class="history-title">
+                        Riwayat penanganan
+                    </div>
+
+                    <div class="history">
+
+                        @forelse($pengaduan->riwayatStatus as $riwayat)
+
+                            <div class="history-item">
+
+                                <span class="history-dot"></span>
+
+                                <div class="history-status">
+                                    {{ ucfirst($riwayat->status) }}
+                                </div>
+
+                                <div class="history-date">
+
+                                    @if($riwayat->tgl_perubahan)
+                                        {{ \Carbon\Carbon::parse($riwayat->tgl_perubahan)->format('d M Y, H:i') }}
+                                    @endif
+
+                                    @if($riwayat->petugas)
+                                        · {{ $riwayat->petugas->nama_lengkap }}
+                                    @endif
+
+                                </div>
+
+                            </div>
+
+                        @empty
+
+                            <div class="history-date">
+                                Belum ada riwayat penanganan.
+                            </div>
+
+                        @endforelse
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+{{-- =========================================================
+     MODAL BERI PENILAIAN
+========================================================= --}}
+<div class="modal-overlay">
+
+    <div class="rating-modal">
+
+        <div class="modal-title">
+            Beri Penilaian
+        </div>
+
+
+        <div class="modal-ticket">
+
+            {{ $pengaduan->no_tiket }}
+            -
+
+            {{ $pengaduan->judul }}
+
+        </div>
+
+
+        <form
+            action="{{ route('warga.penilaian.store', $pengaduan->id_pengaduan) }}"
+            method="POST"
+            id="ratingForm"
+        >
+
+            @csrf
+
+
+            {{-- PERTANYAAN --}}
+            <div class="question">
+
+                Seberapa puas Anda dengan penanganan ini?
+
+                <span class="required">
+                    *
+                </span>
+
+            </div>
+
+
+            {{-- RATING --}}
+            <div class="rating-wrapper">
+
+                <div
+                    class="stars"
+                    id="stars"
+                >
+
+                    @for($i = 1; $i <= 5; $i++)
+
+                        <button
+                            type="button"
+                            class="star"
+                            data-rating="{{ $i }}"
+                            aria-label="Rating {{ $i }}"
+                        >
+                            ★
+                        </button>
+
+                    @endfor
+
+                </div>
+
+
+                <div
+                    class="rating-label"
+                    id="ratingLabel"
+                >
+                    Silakan pilih rating
+                </div>
+
+            </div>
+
+
+            {{-- KOMENTAR --}}
+            <label
+                for="komentar"
+                class="comment-label"
+            >
+                Komentar (opsional)
+            </label>
+
+
+            <textarea
+                name="komentar"
+                id="komentar"
+                class="comment-input"
+                maxlength="1000"
+                placeholder="Tuliskan komentar Anda..."
+            >{{ old('komentar') }}</textarea>
+
+
+            <div class="counter">
+                <span id="counter">0</span>/1000
+            </div>
+
+
+            {{-- HIDDEN RATING --}}
+            <input
+                type="hidden"
+                name="rating"
+                id="rating"
+                value="{{ old('rating') }}"
+            >
+
+
+            {{-- BUTTON --}}
+            <div class="modal-actions">
+
+                <a
+                    href="{{ route('warga.pengaduan.show', $pengaduan->id_pengaduan) }}"
+                    class="btn btn-cancel"
+                >
+                    Batal
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-submit"
+                    id="submitButton"
+                    disabled
+                >
+                    ▶
+                    Kirim Penilaian
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
 
 <script>
-    const komentar = document.getElementById('komentar');
-    const counter = document.getElementById('counter');
 
-    komentar.addEventListener('input', function () {
-        counter.textContent = this.value.length;
-    });
+    document.addEventListener('DOMContentLoaded', function () {
 
-    counter.textContent = komentar.value.length;
+        const stars = document.querySelectorAll('.star');
 
-    const ratingInputs = document.querySelectorAll('input[name="rating"]');
-    const ratingInfo = document.getElementById('ratingInfo');
+        const ratingInput = document.getElementById('rating');
 
-    const ratingText = {
-        1: 'Tidak puas',
-        2: 'Kurang puas',
-        3: 'Cukup puas',
-        4: 'Puas',
-        5: 'Sangat puas'
-    };
+        const ratingLabel = document.getElementById('ratingLabel');
 
-    ratingInputs.forEach(function (input) {
-        input.addEventListener('change', function () {
-            ratingInfo.textContent = ratingText[this.value];
+        const submitButton = document.getElementById('submitButton');
+
+        const komentar = document.getElementById('komentar');
+
+        const counter = document.getElementById('counter');
+
+
+        const ratingTexts = {
+            1: 'Tidak puas',
+            2: 'Kurang puas',
+            3: 'Cukup puas',
+            4: 'Puas',
+            5: 'Sangat puas'
+        };
+
+
+        let currentRating = Number(ratingInput.value) || 0;
+
+
+        function updateStars(rating) {
+
+            stars.forEach(function (star) {
+
+                const value = Number(
+                    star.dataset.rating
+                );
+
+                if (value <= rating) {
+
+                    star.classList.add('active');
+
+                } else {
+
+                    star.classList.remove('active');
+
+                }
+
+            });
+
+
+            if (rating > 0) {
+
+                ratingLabel.textContent =
+                    ratingTexts[rating];
+
+                submitButton.disabled = false;
+
+            } else {
+
+                ratingLabel.textContent =
+                    'Silakan pilih rating';
+
+                submitButton.disabled = true;
+
+            }
+
+        }
+
+
+        stars.forEach(function (star) {
+
+            star.addEventListener('click', function () {
+
+                currentRating =
+                    Number(this.dataset.rating);
+
+                ratingInput.value =
+                    currentRating;
+
+                updateStars(currentRating);
+
+            });
+
         });
+
+
+        komentar.addEventListener('input', function () {
+
+            counter.textContent =
+                this.value.length;
+
+        });
+
+
+        // Jika ada old input setelah validasi
+        if (currentRating > 0) {
+
+            updateStars(currentRating);
+
+        }
+
+
+        counter.textContent =
+            komentar.value.length;
+
     });
 
-    const selectedRating = document.querySelector(
-        'input[name="rating"]:checked'
-    );
-
-    if (selectedRating) {
-        ratingInfo.textContent = ratingText[selectedRating.value];
-    }
 </script>
 
 </body>
