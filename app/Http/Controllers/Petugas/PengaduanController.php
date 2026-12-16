@@ -5,22 +5,11 @@ namespace App\Http\Controllers\Petugas;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class PengaduanController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | HELPER ID PETUGAS
-    |--------------------------------------------------------------------------
-    */
-
-    private function petugasId(): int
-    {
-        return (int) Auth::id();
-    }
-
-
     /*
     |--------------------------------------------------------------------------
     | PENGADUAN MASUK
@@ -33,55 +22,68 @@ class PengaduanController extends Controller
 
         // Pencarian
         if ($request->filled('keyword')) {
+
             $keyword = $request->keyword;
 
             $query->where(function ($q) use ($keyword) {
+
                 $q->where(
                     'pengaduan.no_tiket',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
 
                 $q->orWhere(
                     'pengaduan.judul',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
 
                 $q->orWhere(
                     'pengguna.nama_lengkap',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
+
             });
         }
 
+
         // Filter kategori
         if ($request->filled('kategori')) {
+
             $query->where(
                 'pengaduan.id_kategori',
                 $request->kategori
             );
         }
 
+
         // Filter prioritas
         if ($request->filled('prioritas')) {
+
             $query->where(
                 'pengaduan.prioritas',
                 $request->prioritas
             );
         }
 
+
         // Filter status
         if ($request->filled('status')) {
+
             $status = $request->status;
 
+            // Tampilan "Diterima" menggunakan status "diajukan"
             if ($status === 'diterima') {
+
                 $query->where(
                     'pengaduan.status',
                     'diajukan'
                 );
+
             } else {
+
                 $query->where(
                     'pengaduan.status',
                     $status
@@ -89,27 +91,42 @@ class PengaduanController extends Controller
             }
         }
 
+
         $pengaduan = $query
             ->orderByDesc('pengaduan.created_at')
             ->get();
 
-        // Kategori
+
+        // Data kategori
         $kategori = DB::table('kategori')
             ->orderBy('nama_kategori')
             ->get();
 
-        // Jumlah data untuk tab
+
+        // Jumlah semua
         $jumlahSemua = DB::table('pengaduan')
             ->count();
 
+
+        // Jumlah diterima
         $jumlahDiterima = DB::table('pengaduan')
-            ->where('status', 'diajukan')
+            ->where(
+                'status',
+                'diajukan'
+            )
             ->count();
 
+
+        // Jumlah diverifikasi
         $jumlahDiverifikasi = DB::table('pengaduan')
-            ->where('status', 'diverifikasi')
+            ->where(
+                'status',
+                'diverifikasi'
+            )
             ->count();
 
+
+        // Jumlah diproses
         $jumlahDiproses = DB::table('pengaduan')
             ->whereIn(
                 'status',
@@ -120,7 +137,9 @@ class PengaduanController extends Controller
             )
             ->count();
 
+
         $jumlahMenunggu = $jumlahDiterima;
+
 
         return view(
             'petugas.pengaduan.index',
@@ -147,6 +166,8 @@ class PengaduanController extends Controller
     {
         $query = $this->queryPengaduan();
 
+
+        // Pencarian
         if ($request->filled('keyword')) {
 
             $keyword = $request->keyword;
@@ -156,23 +177,26 @@ class PengaduanController extends Controller
                 $q->where(
                     'pengaduan.no_tiket',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
 
                 $q->orWhere(
                     'pengaduan.judul',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
 
                 $q->orWhere(
                     'pengguna.nama_lengkap',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
+
             });
         }
 
+
+        // Filter status
         if ($request->filled('status')) {
 
             $status = $request->status;
@@ -193,6 +217,8 @@ class PengaduanController extends Controller
             }
         }
 
+
+        // Filter kategori
         if ($request->filled('kategori')) {
 
             $query->where(
@@ -201,6 +227,8 @@ class PengaduanController extends Controller
             );
         }
 
+
+        // Filter prioritas
         if ($request->filled('prioritas')) {
 
             $query->where(
@@ -209,14 +237,17 @@ class PengaduanController extends Controller
             );
         }
 
+
         $pengaduan = $query
             ->orderByDesc('pengaduan.created_at')
             ->paginate(10)
             ->withQueryString();
 
+
         $kategori = DB::table('kategori')
             ->orderBy('nama_kategori')
             ->get();
+
 
         return view(
             'petugas.pengaduan.data',
@@ -243,16 +274,21 @@ class PengaduanController extends Controller
             )
             ->first();
 
+
         if (!$pengaduan) {
 
             return redirect()
-                ->route('petugas.pengaduan.index')
+                ->route(
+                    'petugas.pengaduan.index'
+                )
                 ->with(
                     'error',
                     'Data pengaduan tidak ditemukan.'
                 );
         }
 
+
+        // Riwayat status
         $riwayat = DB::table('riwayat_status')
             ->leftJoin(
                 'pengguna',
@@ -273,6 +309,8 @@ class PengaduanController extends Controller
             )
             ->get();
 
+
+        // Tanggapan
         $tanggapan = DB::table('tanggapan')
             ->leftJoin(
                 'pengguna',
@@ -293,6 +331,8 @@ class PengaduanController extends Controller
             )
             ->get();
 
+
+        // Penerusan
         $penerusan = DB::table('penerusan')
             ->leftJoin(
                 'seksi',
@@ -321,6 +361,7 @@ class PengaduanController extends Controller
             )
             ->first();
 
+
         return view(
             'petugas.pengaduan.show',
             compact(
@@ -343,15 +384,19 @@ class PengaduanController extends Controller
     {
         $pengaduan = $this->findPengaduan($id);
 
+
         if (!$pengaduan) {
 
             return redirect()
-                ->route('petugas.pengaduan.index')
+                ->route(
+                    'petugas.pengaduan.index'
+                )
                 ->with(
                     'error',
                     'Pengaduan tidak ditemukan.'
                 );
         }
+
 
         return view(
             'petugas.pengaduan.verifikasi',
@@ -370,7 +415,9 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
+
         $request->validate([
+
             'hasil_verifikasi' => [
                 'required',
                 'in:valid,tidak_valid'
@@ -380,9 +427,12 @@ class PengaduanController extends Controller
                 'nullable',
                 'string'
             ],
+
         ]);
 
+
         $pengaduan = $this->findPengaduan($id);
+
 
         if (!$pengaduan) {
 
@@ -392,6 +442,7 @@ class PengaduanController extends Controller
                     'Pengaduan tidak ditemukan.'
                 );
         }
+
 
         if (
             $request->hasil_verifikasi ===
@@ -411,6 +462,7 @@ class PengaduanController extends Controller
                 'Pengaduan ditolak.';
         }
 
+
         DB::transaction(function () use (
             $id,
             $status,
@@ -423,18 +475,22 @@ class PengaduanController extends Controller
                     $id
                 )
                 ->update([
+
                     'status' =>
                         $status,
 
                     'updated_at' =>
                         now(),
+
                 ]);
+
 
             $this->simpanRiwayat(
                 $id,
                 $status,
                 $request->catatan_verifikasi
             );
+
 
             if (
                 $status ===
@@ -455,7 +511,9 @@ class PengaduanController extends Controller
                     'Pengaduan Anda telah berhasil diverifikasi.'
                 );
             }
+
         });
+
 
         return redirect()
             ->route(
@@ -479,14 +537,19 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
+
         $request->validate([
+
             'alasan' => [
                 'required',
                 'string'
             ],
+
         ]);
 
+
         $pengaduan = $this->findPengaduan($id);
+
 
         if (!$pengaduan) {
 
@@ -496,6 +559,7 @@ class PengaduanController extends Controller
                     'Pengaduan tidak ditemukan.'
                 );
         }
+
 
         DB::transaction(function () use (
             $id,
@@ -508,12 +572,15 @@ class PengaduanController extends Controller
                     $id
                 )
                 ->update([
+
                     'status' =>
                         'ditolak',
 
                     'updated_at' =>
                         now(),
+
                 ]);
+
 
             $this->simpanRiwayat(
                 $id,
@@ -521,12 +588,15 @@ class PengaduanController extends Controller
                 $request->alasan
             );
 
+
             $this->buatNotifikasiWarga(
                 $id,
                 'Pengaduan Ditolak',
                 $request->alasan
             );
+
         });
+
 
         return redirect()
             ->route(
@@ -550,24 +620,30 @@ class PengaduanController extends Controller
     {
         $pengaduan = $this->findPengaduan($id);
 
+
         if (!$pengaduan) {
 
             return redirect()
-                ->route('petugas.pengaduan.index')
+                ->route(
+                    'petugas.pengaduan.index'
+                )
                 ->with(
                     'error',
                     'Pengaduan tidak ditemukan.'
                 );
         }
 
+
         $rtRw = DB::table('rt_rw')
-            ->orderBy('no_rt')
             ->orderBy('no_rw')
+            ->orderBy('no_rt')
             ->get();
+
 
         $seksi = DB::table('seksi')
             ->orderBy('nama_seksi')
             ->get();
+
 
         return view(
             'petugas.pengaduan.teruskan',
@@ -590,7 +666,9 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
+
         $request->validate([
+
             'prioritas' => [
                 'required',
                 'in:rendah,sedang,tinggi'
@@ -610,9 +688,12 @@ class PengaduanController extends Controller
                 'nullable',
                 'string'
             ],
+
         ]);
 
+
         $pengaduan = $this->findPengaduan($id);
+
 
         if (!$pengaduan) {
 
@@ -622,6 +703,7 @@ class PengaduanController extends Controller
                     'Pengaduan tidak ditemukan.'
                 );
         }
+
 
         DB::transaction(function () use (
             $request,
@@ -634,6 +716,7 @@ class PengaduanController extends Controller
                     $id
                 )
                 ->update([
+
                     'prioritas' =>
                         $request->prioritas,
 
@@ -642,15 +725,18 @@ class PengaduanController extends Controller
 
                     'updated_at' =>
                         now(),
+
                 ]);
+
 
             DB::table('penerusan')
                 ->insert([
+
                     'id_pengaduan' =>
                         $id,
 
                     'id_petugas' =>
-                        $this->petugasId(),
+                        auth()->user()->id_pengguna,
 
                     'id_rt_rw' =>
                         $request->id_rt_rw,
@@ -669,7 +755,9 @@ class PengaduanController extends Controller
 
                     'updated_at' =>
                         now(),
+
                 ]);
+
 
             $this->simpanRiwayat(
                 $id,
@@ -677,12 +765,15 @@ class PengaduanController extends Controller
                 $request->catatan
             );
 
+
             $this->buatNotifikasiWarga(
                 $id,
                 'Pengaduan Diteruskan',
                 'Pengaduan Anda telah diteruskan kepada bagian terkait.'
             );
+
         });
+
 
         return redirect()
             ->route(
@@ -706,15 +797,19 @@ class PengaduanController extends Controller
     {
         $pengaduan = $this->findPengaduan($id);
 
+
         if (!$pengaduan) {
 
             return redirect()
-                ->route('petugas.pengaduan.index')
+                ->route(
+                    'petugas.pengaduan.index'
+                )
                 ->with(
                     'error',
                     'Pengaduan tidak ditemukan.'
                 );
         }
+
 
         return view(
             'petugas.pengaduan.perbarui',
@@ -733,7 +828,9 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
+
         $request->validate([
+
             'status' => [
                 'required',
                 'in:diproses,selesai'
@@ -743,9 +840,12 @@ class PengaduanController extends Controller
                 'required',
                 'string'
             ],
+
         ]);
 
+
         $pengaduan = $this->findPengaduan($id);
+
 
         if (!$pengaduan) {
 
@@ -756,18 +856,22 @@ class PengaduanController extends Controller
                 );
         }
 
+
         DB::transaction(function () use (
             $request,
             $id
         ) {
 
             $data = [
+
                 'status' =>
                     $request->status,
 
                 'updated_at' =>
                     now(),
+
             ];
+
 
             if (
                 $request->status ===
@@ -778,6 +882,7 @@ class PengaduanController extends Controller
                     now();
             }
 
+
             DB::table('pengaduan')
                 ->where(
                     'id_pengaduan',
@@ -785,13 +890,15 @@ class PengaduanController extends Controller
                 )
                 ->update($data);
 
+
             DB::table('tanggapan')
                 ->insert([
+
                     'id_pengaduan' =>
                         $id,
 
                     'id_petugas' =>
-                        $this->petugasId(),
+                        auth()->user()->id_pengguna,
 
                     'isi_tanggapan' =>
                         $request->isi_tanggapan,
@@ -804,7 +911,9 @@ class PengaduanController extends Controller
 
                     'updated_at' =>
                         now(),
+
                 ]);
+
 
             $this->simpanRiwayat(
                 $id,
@@ -812,12 +921,15 @@ class PengaduanController extends Controller
                 $request->isi_tanggapan
             );
 
+
             $this->buatNotifikasiWarga(
                 $id,
                 'Status Pengaduan Diperbarui',
                 $request->isi_tanggapan
             );
+
         });
+
 
         return redirect()
             ->route(
@@ -835,35 +947,38 @@ class PengaduanController extends Controller
     |--------------------------------------------------------------------------
     | INPUT PENGADUAN
     |--------------------------------------------------------------------------
+    |
+    | DI SINI SUDAH DISESUAIKAN DENGAN DESAIN BARU:
+    |
+    | Nama pelapor  -> ketik manual
+    | NIK           -> ketik manual
+    | No. HP        -> ketik manual
+    | RT/RW         -> pilih dari database
+    | Kategori      -> pilih dari database
+    |
+    |--------------------------------------------------------------------------
     */
 
     public function create()
     {
-        $warga = DB::table('pengguna')
-            ->where(
-                'role',
-                'warga'
-            )
-            ->where(
-                'status_akun',
-                'aktif'
-            )
-            ->orderBy(
-                'nama_lengkap'
-            )
+        // Ambil kategori dari database
+        $kategori = DB::table('kategori')
+            ->orderBy('nama_kategori')
             ->get();
 
-        $kategori = DB::table('kategori')
-            ->orderBy(
-                'nama_kategori'
-            )
+
+        // Ambil RT/RW dari database
+        $rtRw = DB::table('rt_rw')
+            ->orderBy('no_rw')
+            ->orderBy('no_rt')
             ->get();
+
 
         return view(
             'petugas.pengaduan.create',
             compact(
-                'warga',
-                'kategori'
+                'kategori',
+                'rtRw'
             )
         );
     }
@@ -873,19 +988,65 @@ class PengaduanController extends Controller
     |--------------------------------------------------------------------------
     | SIMPAN INPUT PENGADUAN
     |--------------------------------------------------------------------------
+    |
+    | Data pelapor diketik manual.
+    |
+    | Jika NIK sudah ada di tabel pengguna:
+    |   -> gunakan data pengguna tersebut.
+    |
+    | Jika NIK belum ada:
+    |   -> buat data warga baru.
+    |
+    |--------------------------------------------------------------------------
     */
 
     public function store(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI
+        |--------------------------------------------------------------------------
+        */
+
         $validated = $request->validate([
-            'id_pelapor' => [
+
+            'nama_pelapor' => [
                 'required',
-                'exists:pengguna,id_pengguna'
+                'string',
+                'max:150'
+            ],
+
+            'nik_pelapor' => [
+                'required',
+                'string',
+                'max:30'
+            ],
+
+            'no_hp_pelapor' => [
+                'required',
+                'string',
+                'max:30'
             ],
 
             'id_kategori' => [
                 'required',
                 'exists:kategori,id_kategori'
+            ],
+
+            'id_rt_rw' => [
+                'required',
+                'exists:rt_rw,id_rt_rw'
+            ],
+
+            'lokasi_kejadian' => [
+                'required',
+                'string',
+                'max:500'
+            ],
+
+            'tgl_pengaduan' => [
+                'required',
+                'date'
             ],
 
             'judul' => [
@@ -899,78 +1060,285 @@ class PengaduanController extends Controller
                 'string'
             ],
 
-            'lokasi_kejadian' => [
-                'required',
-                'string'
-            ],
-
             'sumber_pengaduan' => [
                 'required',
-                'in:online,offline'
+                'in:langsung,telepon,whatsapp'
             ],
+
+            'lampiran' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120'
+            ],
+
         ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NOMOR TIKET
+        |--------------------------------------------------------------------------
+        */
 
         $noTiket =
             'SIPMAS-' .
             now()->format('YmdHis') .
             rand(10, 99);
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | TRANSAKSI DATABASE
+        |--------------------------------------------------------------------------
+        */
+
         DB::transaction(function () use (
+            $request,
             $validated,
             $noTiket
         ) {
 
-            $id = DB::table('pengaduan')
-                ->insertGetId([
-                    'no_tiket' =>
-                        $noTiket,
+            /*
+            |--------------------------------------------------------------------------
+            | CARI WARGA BERDASARKAN NIK
+            |--------------------------------------------------------------------------
+            */
 
-                    'id_pelapor' =>
-                        $validated['id_pelapor'],
+            $warga = DB::table('pengguna')
+                ->where(
+                    'nik',
+                    $validated['nik_pelapor']
+                )
+                ->first();
 
-                    'id_petugas_input' =>
-                        $this->petugasId(),
 
-                    'id_kategori' =>
-                        $validated['id_kategori'],
+            /*
+            |--------------------------------------------------------------------------
+            | JIKA WARGA BELUM ADA
+            |--------------------------------------------------------------------------
+            */
 
-                    'judul' =>
-                        $validated['judul'],
+            if (!$warga) {
 
-                    'uraian' =>
-                        $validated['uraian'],
+                $idPelapor = DB::table('pengguna')
+                    ->insertGetId([
 
-                    'lokasi_kejadian' =>
-                        $validated['lokasi_kejadian'],
+                        'nama_lengkap' =>
+                            $validated['nama_pelapor'],
 
-                    'sumber_pengaduan' =>
-                        $validated['sumber_pengaduan'],
+                        'nik' =>
+                            $validated['nik_pelapor'],
 
-                    'status' =>
-                        'diajukan',
+                        'email' =>
+                            'warga.' . $validated['nik_pelapor'] . '@sipmas.local',
 
-                    'prioritas' =>
-                        'sedang',
+                        'no_hp' =>
+                            $validated['no_hp_pelapor'],
 
-                    'tgl_pengaduan' =>
-                        now(),
+                        'alamat' =>
+                            $validated['lokasi_kejadian'],
 
-                    'batas_waktu' =>
-                        now()->addDays(7),
+                        'id_rt_rw' =>
+                            $validated['id_rt_rw'],
 
-                    'created_at' =>
-                        now(),
+                        'kata_sandi' =>
+                            Hash::make($validated['nik_pelapor']),
 
-                    'updated_at' =>
-                        now(),
-                ]);
+                        'role' =>
+                            'warga',
+
+                        'status_akun' =>
+                            'aktif',
+
+                        'tgl_dibuat' =>
+                            now(),
+
+                        'created_at' =>
+                            now(),
+
+                        'updated_at' =>
+                            now(),
+
+                    ]);
+
+            } else {
+
+                /*
+                |--------------------------------------------------------------------------
+                | JIKA WARGA SUDAH ADA
+                |--------------------------------------------------------------------------
+                */
+
+                $idPelapor =
+                    $warga->id_pengguna;
+
+
+                DB::table('pengguna')
+                    ->where(
+                        'id_pengguna',
+                        $idPelapor
+                    )
+                    ->update([
+
+                        'nama_lengkap' =>
+                            $validated['nama_pelapor'],
+
+                        'no_hp' =>
+                            $validated['no_hp_pelapor'],
+
+                        'id_rt_rw' =>
+                            $validated['id_rt_rw'],
+
+                        'updated_at' =>
+                            now(),
+
+                    ]);
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SIMPAN PENGADUAN
+            |--------------------------------------------------------------------------
+            */
+
+            $idPengaduan =
+                DB::table('pengaduan')
+                    ->insertGetId([
+
+                        'no_tiket' =>
+                            $noTiket,
+
+                        'id_pelapor' =>
+                            $idPelapor,
+
+                        'id_petugas_input' =>
+                            auth()->user()->id_pengguna,
+
+                        'id_kategori' =>
+                            $validated['id_kategori'],
+
+                        'judul' =>
+                            $validated['judul'],
+
+                        'uraian' =>
+                            $validated['uraian'],
+
+                        'lokasi_kejadian' =>
+                            $validated['lokasi_kejadian'],
+
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | langsung  = offline
+                        | telepon   = online
+                        | whatsapp  = online
+                        |--------------------------------------------------------------------------
+                        */
+
+                        'sumber_pengaduan' =>
+                            in_array(
+                                $validated['sumber_pengaduan'],
+                                [
+                                    'telepon',
+                                    'whatsapp'
+                                ],
+                                true
+                            )
+                            ? 'online'
+                            : 'offline',
+
+
+                        'status' =>
+                            'diajukan',
+
+                        'prioritas' =>
+                            'sedang',
+
+                        'tgl_pengaduan' =>
+                            $validated['tgl_pengaduan'],
+
+                        'batas_waktu' =>
+                            now()->addDays(7),
+
+                        'created_at' =>
+                            now(),
+
+                        'updated_at' =>
+                            now(),
+
+                    ]);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SIMPAN FOTO
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $request->hasFile(
+                    'lampiran'
+                )
+            ) {
+
+                $file =
+                    $request->file(
+                        'lampiran'
+                    );
+
+
+                $path =
+                    $file->store(
+                        'lampiran',
+                        'public'
+                    );
+
+
+                DB::table('lampiran')
+                    ->insert([
+
+                        'id_pengaduan' =>
+                            $idPengaduan,
+
+                        'nama_file' =>
+                            $file->getClientOriginalName(),
+
+                        'path_file' =>
+                            $path,
+
+                        'tipe_file' =>
+                            $file->getClientMimeType(),
+
+                    ]);
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SIMPAN RIWAYAT
+            |--------------------------------------------------------------------------
+            */
 
             $this->simpanRiwayat(
-                $id,
+
+                $idPengaduan,
+
                 'diajukan',
+
                 'Pengaduan dibuat oleh petugas.'
+
             );
+
         });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | KEMBALI
+        |--------------------------------------------------------------------------
+        */
 
         return redirect()
             ->route(
@@ -978,7 +1346,8 @@ class PengaduanController extends Controller
             )
             ->with(
                 'success',
-                'Pengaduan berhasil ditambahkan.'
+                'Pengaduan berhasil ditambahkan dengan nomor tiket ' .
+                $noTiket
             );
     }
 
@@ -998,6 +1367,7 @@ class PengaduanController extends Controller
             )
             ->first();
 
+
         if (!$pengaduan) {
 
             abort(
@@ -1005,6 +1375,7 @@ class PengaduanController extends Controller
                 'Pengaduan tidak ditemukan.'
             );
         }
+
 
         $warga = DB::table('pengguna')
             ->where(
@@ -1020,11 +1391,13 @@ class PengaduanController extends Controller
             )
             ->get();
 
+
         $kategori = DB::table('kategori')
             ->orderBy(
                 'nama_kategori'
             )
             ->get();
+
 
         return view(
             'petugas.pengaduan.edit',
@@ -1047,7 +1420,9 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
+
         $validated = $request->validate([
+
             'id_pelapor' => [
                 'required',
                 'exists:pengguna,id_pengguna'
@@ -1078,7 +1453,9 @@ class PengaduanController extends Controller
                 'required',
                 'in:online,offline'
             ],
+
         ]);
+
 
         $pengaduan = DB::table('pengaduan')
             ->where(
@@ -1086,6 +1463,7 @@ class PengaduanController extends Controller
                 $id
             )
             ->first();
+
 
         if (!$pengaduan) {
 
@@ -1099,12 +1477,14 @@ class PengaduanController extends Controller
                 );
         }
 
+
         DB::table('pengaduan')
             ->where(
                 'id_pengaduan',
                 $id
             )
             ->update([
+
                 'id_pelapor' =>
                     $validated['id_pelapor'],
 
@@ -1125,7 +1505,9 @@ class PengaduanController extends Controller
 
                 'updated_at' =>
                     now(),
+
             ]);
+
 
         return redirect()
             ->route(
@@ -1155,6 +1537,7 @@ class PengaduanController extends Controller
                 ]
             );
 
+
         if ($request->filled('keyword')) {
 
             $keyword = $request->keyword;
@@ -1164,22 +1547,24 @@ class PengaduanController extends Controller
                 $q->where(
                     'pengaduan.no_tiket',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
 
                 $q->orWhere(
                     'pengaduan.judul',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
 
                 $q->orWhere(
                     'pengguna.nama_lengkap',
                     'like',
-                    "%{$keyword}%"
+                    '%' . $keyword . '%'
                 );
+
             });
         }
+
 
         if ($request->filled('status')) {
 
@@ -1189,12 +1574,14 @@ class PengaduanController extends Controller
             );
         }
 
+
         $arsip = $query
             ->orderByDesc(
                 'pengaduan.updated_at'
             )
             ->paginate(10)
             ->withQueryString();
+
 
         return view(
             'petugas.pengaduan.arsip',
@@ -1213,6 +1600,7 @@ class PengaduanController extends Controller
     {
         $query = $this->queryPengaduan();
 
+
         if ($request->filled('tanggal_mulai')) {
 
             $query->whereDate(
@@ -1221,6 +1609,7 @@ class PengaduanController extends Controller
                 $request->tanggal_mulai
             );
         }
+
 
         if ($request->filled('tanggal_selesai')) {
 
@@ -1231,20 +1620,24 @@ class PengaduanController extends Controller
             );
         }
 
+
         $data = $query
             ->orderByDesc(
                 'pengaduan.tgl_pengaduan'
             )
             ->get();
 
+
         $totalPengaduan =
             $data->count();
+
 
         $totalSelesai =
             $data->where(
                 'status',
                 'selesai'
             )->count();
+
 
         $totalDiproses =
             $data->whereIn(
@@ -1256,11 +1649,13 @@ class PengaduanController extends Controller
                 ]
             )->count();
 
+
         $totalDitolak =
             $data->where(
                 'status',
                 'ditolak'
             )->count();
+
 
         return view(
             'petugas.pengaduan.laporan',
@@ -1292,7 +1687,7 @@ class PengaduanController extends Controller
             )
             ->where(
                 'notifikasi.id_penerima',
-                $this->petugasId()
+                auth()->user()->id_pengguna
             )
             ->select(
                 'notifikasi.*',
@@ -1303,6 +1698,7 @@ class PengaduanController extends Controller
                 'notifikasi.tgl_kirim'
             )
             ->get();
+
 
         return view(
             'petugas.pengaduan.notifikasi',
@@ -1322,15 +1718,18 @@ class PengaduanController extends Controller
         DB::table('notifikasi')
             ->where(
                 'id_penerima',
-                $this->petugasId()
+                auth()->user()->id_pengguna
             )
             ->update([
+
                 'status_baca' =>
                     'sudah_dibaca',
 
                 'updated_at' =>
                     now(),
+
             ]);
+
 
         return back()
             ->with(
@@ -1355,15 +1754,18 @@ class PengaduanController extends Controller
             )
             ->where(
                 'id_penerima',
-                $this->petugasId()
+                auth()->user()->id_pengguna
             )
             ->update([
+
                 'status_baca' =>
                     'sudah_dibaca',
 
                 'updated_at' =>
                     now(),
+
             ]);
+
 
         return back();
     }
@@ -1378,25 +1780,35 @@ class PengaduanController extends Controller
     private function queryPengaduan()
     {
         return DB::table('pengaduan')
+
             ->leftJoin(
                 'pengguna',
                 'pengaduan.id_pelapor',
                 '=',
                 'pengguna.id_pengguna'
             )
+
             ->leftJoin(
                 'kategori',
                 'pengaduan.id_kategori',
                 '=',
                 'kategori.id_kategori'
             )
+
             ->select(
+
                 'pengaduan.*',
+
                 'pengguna.nama_lengkap as nama_pelapor',
+
                 'pengguna.nik',
+
                 'pengguna.no_hp',
+
                 'pengguna.alamat',
+
                 'kategori.nama_kategori'
+
             );
     }
 
@@ -1429,13 +1841,15 @@ class PengaduanController extends Controller
         $status,
         $keterangan = null
     ) {
+
         DB::table('riwayat_status')
             ->insert([
+
                 'id_pengaduan' =>
                     $idPengaduan,
 
                 'id_petugas' =>
-                    $this->petugasId(),
+                    auth()->user()->id_pengguna,
 
                 'status' =>
                     $status,
@@ -1451,6 +1865,7 @@ class PengaduanController extends Controller
 
                 'updated_at' =>
                     now(),
+
             ]);
     }
 
@@ -1466,6 +1881,7 @@ class PengaduanController extends Controller
         $jenis,
         $pesan
     ) {
+
         $pengaduan =
             DB::table('pengaduan')
                 ->where(
@@ -1474,12 +1890,15 @@ class PengaduanController extends Controller
                 )
                 ->first();
 
+
         if (!$pengaduan) {
             return;
         }
 
+
         DB::table('notifikasi')
             ->insert([
+
                 'id_penerima' =>
                     $pengaduan->id_pelapor,
 
@@ -1503,6 +1922,7 @@ class PengaduanController extends Controller
 
                 'updated_at' =>
                     now(),
+
             ]);
     }
 }

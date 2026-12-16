@@ -1,877 +1,762 @@
 @extends('petugas.petugas')
 
-@section('title', 'Input Pengaduan Warga - SIPMAS')
+@section('title', 'Input Pengaduan')
 
-@push('styles')
+@section('content')
+
 <style>
-    .page-content {
-        padding: 30px;
-        background: #f4f7fb;
-        min-height: calc(100vh - 80px);
-    }
-
-    .page-header {
-        margin-bottom: 24px;
-    }
-
-    .breadcrumb {
-        color: #8da1b3;
-        font-size: 13px;
-        margin-bottom: 8px;
+    .input-page {
+        max-width: 100%;
+        padding: 0 4px 35px;
     }
 
     .page-title {
-        color: #173653;
+        margin-bottom: 22px;
+    }
+
+    .page-title h1 {
+        margin: 0 0 5px;
+        color: #173d60;
         font-size: 30px;
+        line-height: 1.2;
         font-weight: 700;
+    }
+
+    .page-title p {
         margin: 0;
+        color: #7892aa;
+        font-size: 15px;
     }
 
-    .page-subtitle {
-        color: #7c91a4;
-        margin-top: 7px;
-        font-size: 14px;
-    }
-
-    .input-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 320px;
-        gap: 22px;
-        align-items: start;
-    }
-
-    .card {
-        background: #ffffff;
-        border: 1px solid #dce5ee;
+    .main-card {
+        background: #fff;
+        border: 1px solid #d9e5ef;
         border-radius: 12px;
-        margin-bottom: 18px;
         overflow: hidden;
     }
 
-    .card-header {
-        padding: 20px 24px;
-        border-bottom: 1px solid #edf1f5;
+    .section {
+        padding: 24px 28px;
     }
 
-    .card-title {
-        color: #25435f;
-        font-size: 18px;
+    .section + .section {
+        border-top: 1px solid #e4ecf3;
+    }
+
+    .section-title {
+        margin: 0 0 22px;
+        color: #234765;
+        font-size: 20px;
         font-weight: 700;
-        margin: 0;
     }
 
-    .card-body {
-        padding: 24px;
-    }
-
-    .form-row {
+    .fields-3 {
         display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
         gap: 16px;
-        margin-bottom: 18px;
     }
 
-    .form-row.three {
-        grid-template-columns: 1fr 1fr 1fr;
+    .fields-4 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.25fr 1fr;
+        gap: 16px;
     }
 
-    .form-row.two {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .form-group {
+    .field {
         min-width: 0;
-        margin-bottom: 18px;
     }
 
-    .form-label {
+    .field label {
         display: block;
-        color: #39556e;
+        margin: 0 0 7px;
+        color: #294b68;
         font-size: 14px;
         font-weight: 600;
-        margin-bottom: 8px;
     }
 
     .required {
-        color: #e05b63;
+        color: #e45454;
     }
 
-    .form-control,
-    .form-select,
-    .form-textarea {
+    .control {
         width: 100%;
-        border: 1px solid #d6e1eb;
-        border-radius: 8px;
-        background: #ffffff;
-        color: #344f67;
-        font-size: 14px;
-        outline: none;
-        transition: .2s;
+        height: 42px;
+        box-sizing: border-box;
+        border: 1px solid #d2dfeb;
+        border-radius: 7px;
+        background: #fff;
+        color: #294b68;
         font-family: inherit;
-    }
-
-    .form-control,
-    .form-select {
-        height: 44px;
+        font-size: 14px;
         padding: 0 13px;
+        outline: none;
+        transition: border .2s, box-shadow .2s;
     }
 
-    .form-textarea {
-        min-height: 140px;
-        padding: 13px;
+    .control:focus {
+        border-color: #4385ba;
+        box-shadow: 0 0 0 3px rgba(67, 133, 186, .10);
+    }
+
+    .control::placeholder {
+        color: #9aabbc;
+    }
+
+    textarea.control {
+        height: 88px;
+        padding: 11px 13px;
         resize: vertical;
-        line-height: 1.5;
     }
 
-    .form-control:focus,
-    .form-select:focus,
-    .form-textarea:focus {
-        border-color: #3977ac;
-        box-shadow: 0 0 0 3px rgba(57, 119, 172, .10);
+    .readonly {
+        background: #f5f8fb;
+        color: #7890a6;
     }
 
-    .form-control[readonly] {
-        background: #f3f7fb;
-        color: #6f8496;
+    .full {
+        grid-column: 1 / -1;
     }
 
-    .search-warga {
-        position: relative;
+    .lower-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
     }
 
-    .search-warga .search-icon {
-        position: absolute;
-        left: 14px;
-        top: 11px;
-        color: #91a5b7;
-        font-size: 20px;
-        z-index: 2;
-    }
-
-    .search-warga input {
-        padding-left: 40px;
-    }
-
-    .source-buttons {
+    .channel-options {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 0;
+        height: 42px;
+        border: 1px solid #d2dfeb;
+        border-radius: 7px;
+        overflow: hidden;
     }
 
-    .source-option {
+    .channel-option {
         position: relative;
     }
 
-    .source-option input {
+    .channel-option input {
         position: absolute;
         opacity: 0;
         pointer-events: none;
     }
 
-    .source-option label {
-        height: 44px;
-        border: 1px solid #d6e1eb;
+    .channel-option label {
+        height: 42px;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #72879a;
-        background: #ffffff;
+        gap: 7px;
         cursor: pointer;
+        color: #71899e;
+        background: #fff;
+        border-right: 1px solid #d2dfeb;
         font-size: 13px;
         font-weight: 600;
-        transition: .2s;
+        box-sizing: border-box;
     }
 
-    .source-option:first-child label {
-        border-radius: 8px 0 0 8px;
+    .channel-option:last-child label {
+        border-right: 0;
     }
 
-    .source-option:last-child label {
-        border-radius: 0 8px 8px 0;
+    .channel-option input:checked + label {
+        color: #fff;
+        background: #3d83ba;
     }
 
-    .source-option:not(:first-child) label {
-        border-left: 0;
+    .radio-dot {
+        width: 9px;
+        height: 9px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        box-sizing: border-box;
     }
 
-    .source-option input:checked + label {
-        background: #3977ac;
-        border-color: #3977ac;
-        color: #ffffff;
-    }
-
-    .summary-card {
-        position: sticky;
-        top: 20px;
-    }
-
-    .summary-item {
+    .upload-box {
+        height: 42px;
+        box-sizing: border-box;
         display: flex;
-        justify-content: space-between;
-        gap: 15px;
-        padding: 15px 0;
-        border-bottom: 1px solid #edf1f5;
+        align-items: center;
+        border: 1px dashed #c5d5e2;
+        border-radius: 7px;
+        padding: 0 10px;
+        background: #fbfcfd;
     }
 
-    .summary-item:last-child {
-        border-bottom: 0;
+    .upload-box input {
+        width: 100%;
+        font-family: inherit;
+        color: #728ba0;
+        font-size: 12px;
     }
 
-    .summary-label {
-        color: #8b9cac;
-        font-size: 13px;
+    .upload-help {
+        margin-top: 5px;
+        color: #98aaba;
+        font-size: 10px;
     }
 
-    .summary-value {
-        color: #304a61;
-        font-size: 13px;
-        font-weight: 700;
-        text-align: right;
-    }
-
-    .info-box {
-        background: #eaf4ff;
-        border: 1px solid #c9e1f7;
-        color: #52728f;
-        border-radius: 9px;
-        padding: 14px;
-        font-size: 13px;
-        line-height: 1.5;
-        margin-bottom: 15px;
+    .footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        padding: 17px 28px;
+        border-top: 1px solid #e4ecf3;
+        background: #fbfcfd;
     }
 
     .btn {
-        width: 100%;
-        min-height: 46px;
-        border-radius: 8px;
-        cursor: pointer;
+        height: 42px;
+        padding: 0 22px;
+        border-radius: 7px;
+        font-family: inherit;
         font-size: 14px;
-        font-weight: 700;
-        transition: .2s;
+        font-weight: 600;
+        cursor: pointer;
         text-decoration: none;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
+        box-sizing: border-box;
     }
 
-    .btn-primary {
-        border: 0;
-        background: #3977ac;
-        color: #ffffff;
+    .btn-cancel {
+        color: #55718a;
+        background: #fff;
+        border: 1px solid #d2dfeb;
     }
 
-    .btn-primary:hover {
-        background: #2f6697;
+    .btn-save {
+        color: #fff;
+        background: #3d83ba;
+        border: 1px solid #3d83ba;
+        min-width: 165px;
     }
 
-    .btn-secondary {
-        border: 1px solid #d6e1eb;
-        background: #ffffff;
-        color: #3f6787;
-        margin-top: 10px;
+    .btn-save:hover {
+        background: #3378ae;
     }
 
-    .btn-secondary:hover {
-        background: #f6f9fc;
+    .error-box {
+        margin-bottom: 18px;
+        padding: 12px 15px;
+        border-radius: 7px;
+        background: #fff3f3;
+        border: 1px solid #f0caca;
+        color: #a53f3f;
+        font-size: 13px;
     }
 
-    .alert-error {
-        background: #fff1f1;
-        border: 1px solid #f0c8c8;
-        color: #a94442;
-        border-radius: 9px;
-        padding: 15px 18px;
-        margin-bottom: 20px;
+    .error-box ul {
+        margin: 6px 0 0 18px;
+        padding: 0;
     }
 
-    .alert-error ul {
-        margin: 8px 0 0 20px;
+    .success-box {
+        margin-bottom: 18px;
+        padding: 12px 15px;
+        border-radius: 7px;
+        background: #eef9f1;
+        border: 1px solid #c9e8d0;
+        color: #327347;
+        font-size: 13px;
     }
 
-    .field-error {
-        color: #d9534f;
-        font-size: 12px;
-        margin-top: 5px;
-    }
-
-    .help-text {
-        color: #8b9cac;
-        font-size: 12px;
-        margin-top: 6px;
-    }
-
-    @media (max-width: 1100px) {
-        .input-grid {
+    @media (max-width: 1000px) {
+        .fields-3,
+        .fields-4,
+        .lower-grid {
             grid-template-columns: 1fr;
         }
 
-        .summary-card {
-            position: static;
+        .full {
+            grid-column: auto;
         }
     }
 
-    @media (max-width: 750px) {
-        .page-content {
-            padding: 20px;
+    @media (max-width: 650px) {
+        .section {
+            padding: 20px 16px;
         }
 
-        .form-row.three,
-        .form-row.two {
+        .footer {
+            padding: 15px 16px;
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .channel-options {
             grid-template-columns: 1fr;
+            height: auto;
         }
 
-        .source-buttons {
-            grid-template-columns: 1fr;
-            gap: 6px;
+        .channel-option label {
+            border-right: 0;
+            border-bottom: 1px solid #d2dfeb;
         }
 
-        .source-option label {
-            border: 1px solid #d6e1eb !important;
-            border-radius: 8px !important;
+        .channel-option:last-child label {
+            border-bottom: 0;
         }
     }
 </style>
-@endpush
 
 
-@section('content')
+<div class="input-page">
 
-<div class="page-content">
-
-    {{-- HEADER --}}
-    <div class="page-header">
-
-        <div class="breadcrumb">
-            Petugas / Input Pengaduan
-        </div>
-
-        <h1 class="page-title">
-            Input Pengaduan Warga
-        </h1>
-
-        <div class="page-subtitle">
-            Catat pengaduan warga yang datang dan masukkan ke proses penanganan SIPMAS.
-        </div>
-
+    <div class="page-title">
+        <h1>Input Pengaduan Warga</h1>
+        <p>Catat pengaduan warga yang datang langsung atau menghubungi kelurahan.</p>
     </div>
 
 
     {{-- PESAN ERROR --}}
     @if ($errors->any())
-
-        <div class="alert-error">
-
-            <strong>
-                Data belum dapat disimpan.
-            </strong>
+        <div class="error-box">
+            <strong>Data belum dapat disimpan.</strong>
 
             <ul>
-
                 @foreach ($errors->all() as $error)
-
-                    <li>
-                        {{ $error }}
-                    </li>
-
+                    <li>{{ $error }}</li>
                 @endforeach
-
             </ul>
-
         </div>
+    @endif
 
+
+    {{-- PESAN BERHASIL --}}
+    @if (session('success'))
+        <div class="success-box">
+            {{ session('success') }}
+        </div>
     @endif
 
 
     <form
         action="{{ route('petugas.pengaduan.store') }}"
         method="POST"
+        enctype="multipart/form-data"
+        id="form-pengaduan"
     >
 
         @csrf
 
 
-        <div class="input-grid">
+        <div class="main-card">
 
 
-            {{-- =====================================================
-                 KOLOM KIRI
-            ====================================================== --}}
+            {{-- ========================================================= --}}
+            {{-- DATA PELAPOR --}}
+            {{-- ========================================================= --}}
 
-            <div>
+            <section class="section">
+
+                <h2 class="section-title">
+                    Data pelapor
+                </h2>
 
 
-                {{-- =================================================
-                     DATA PELAPOR
-                ================================================== --}}
+                <div class="fields-3">
 
-                <div class="card">
 
-                    <div class="card-header">
+                    {{-- NAMA --}}
+                    <div class="field">
 
-                        <h2 class="card-title">
-                            Data pelapor
-                        </h2>
+                        <label for="nama_pelapor">
+                            Nama pelapor
+                            <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="nama_pelapor"
+                            id="nama_pelapor"
+                            class="control"
+                            value="{{ old('nama_pelapor') }}"
+                            placeholder="Nama lengkap"
+                            maxlength="150"
+                            required
+                        >
 
                     </div>
 
 
-                    <div class="card-body">
+                    {{-- NIK --}}
+                    <div class="field">
+
+                        <label for="nik_pelapor">
+                            NIK
+                            <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="nik_pelapor"
+                            id="nik_pelapor"
+                            class="control"
+                            value="{{ old('nik_pelapor') }}"
+                            placeholder="NIK warga"
+                            maxlength="30"
+                            required
+                        >
+
+                    </div>
 
 
-                        {{-- CARI WARGA --}}
-                        <div class="form-group">
+                    {{-- NO HP --}}
+                    <div class="field">
 
-                            <label class="form-label">
-                                Cari warga terdaftar
-                            </label>
+                        <label for="no_hp_pelapor">
+                            No. HP
+                            <span class="required">*</span>
+                        </label>
 
-                            <div class="search-warga">
+                        <input
+                            type="text"
+                            name="no_hp_pelapor"
+                            id="no_hp_pelapor"
+                            class="control"
+                            value="{{ old('no_hp_pelapor') }}"
+                            placeholder="0812-xxx-3345"
+                            maxlength="30"
+                            required
+                        >
 
-                                <span class="search-icon">
-                                    ⌕
-                                </span>
+                    </div>
 
-                                <input
-                                    type="text"
-                                    id="cari-warga"
-                                    class="form-control"
-                                    placeholder="Cari nama atau NIK warga..."
+
+                </div>
+
+            </section>
+
+
+
+            {{-- ========================================================= --}}
+            {{-- ISI PENGADUAN --}}
+            {{-- ========================================================= --}}
+
+            <section class="section">
+
+                <h2 class="section-title">
+                    Isi pengaduan
+                </h2>
+
+
+                <div class="fields-4">
+
+
+                    {{-- KATEGORI --}}
+                    <div class="field">
+
+                        <label for="id_kategori">
+                            Kategori
+                            <span class="required">*</span>
+                        </label>
+
+                        <select
+                            name="id_kategori"
+                            id="id_kategori"
+                            class="control"
+                            required
+                        >
+
+                            <option value="">
+                                Pilih kategori
+                            </option>
+
+                            @foreach ($kategori as $item)
+
+                                <option
+                                    value="{{ $item->id_kategori }}"
+                                    {{ old('id_kategori') == $item->id_kategori ? 'selected' : '' }}
+                                >
+                                    {{ $item->nama_kategori }}
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                    </div>
+
+
+                    {{-- RT RW --}}
+                    <div class="field">
+
+                        <label for="id_rt_rw">
+                            RT / RW
+                            <span class="required">*</span>
+                        </label>
+
+                        <select
+                            name="id_rt_rw"
+                            id="id_rt_rw"
+                            class="control"
+                            required
+                        >
+
+                            <option value="">
+                                Pilih RT / RW
+                            </option>
+
+                            @foreach ($rtRw as $item)
+
+                                <option
+                                    value="{{ $item->id_rt_rw }}"
+                                    {{ old('id_rt_rw') == $item->id_rt_rw ? 'selected' : '' }}
                                 >
 
-                            </div>
+                                    RT {{ $item->no_rt }}
+                                    /
+                                    RW {{ $item->no_rw }}
 
-                            <div class="help-text">
-                                Pilih warga pada daftar nama pelapor di bawah.
-                            </div>
+                                </option>
 
-                        </div>
+                            @endforeach
 
+                        </select>
 
-                        {{-- PELAPOR --}}
-                        <div class="form-row three">
-
-                            <div class="form-group">
-
-                                <label class="form-label">
-                                    Nama pelapor
-                                    <span class="required">*</span>
-                                </label>
-
-                                <select
-                                    name="id_pelapor"
-                                    id="id_pelapor"
-                                    class="form-select"
-                                    required
-                                >
-
-                                    <option value="">
-                                        Pilih warga
-                                    </option>
-
-                                    @foreach($warga as $item)
-
-                                        <option
-                                            value="{{ $item->id_pengguna }}"
-                                            data-nama="{{ $item->nama_lengkap }}"
-                                            data-nik="{{ $item->nik ?? '' }}"
-                                            data-hp="{{ $item->no_hp ?? '' }}"
-                                            {{ old('id_pelapor') == $item->id_pengguna ? 'selected' : '' }}
-                                        >
-                                            {{ $item->nama_lengkap }}
-                                        </option>
-
-                                    @endforeach
-
-                                </select>
-
-                                @error('id_pelapor')
-
-                                    <div class="field-error">
-                                        {{ $message }}
-                                    </div>
-
-                                @enderror
-
-                            </div>
+                    </div>
 
 
-                            {{-- NIK --}}
-                            <div class="form-group">
+                    {{-- LOKASI --}}
+                    <div class="field">
 
-                                <label class="form-label">
-                                    NIK
-                                </label>
+                        <label for="lokasi_kejadian">
+                            Lokasi kejadian
+                            <span class="required">*</span>
+                        </label>
 
-                                <input
-                                    type="text"
-                                    id="nik"
-                                    class="form-control"
-                                    value=""
-                                    placeholder="NIK warga"
-                                    readonly
-                                >
+                        <input
+                            type="text"
+                            name="lokasi_kejadian"
+                            id="lokasi_kejadian"
+                            class="control"
+                            value="{{ old('lokasi_kejadian') }}"
+                            placeholder="Jl. Mawar No. 12"
+                            maxlength="500"
+                            required
+                        >
 
-                            </div>
-
-
-                            {{-- HP --}}
-                            <div class="form-group">
-
-                                <label class="form-label">
-                                    No. HP
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="no_hp"
-                                    class="form-control"
-                                    value=""
-                                    placeholder="Nomor HP"
-                                    readonly
-                                >
-
-                            </div>
-
-                        </div>
+                    </div>
 
 
-                        {{-- SALURAN --}}
-                        <div class="form-group">
+                    {{-- TANGGAL --}}
+                    <div class="field">
 
-                            <label class="form-label">
-                                Saluran pengaduan
-                                <span class="required">*</span>
-                            </label>
+                        <label for="tgl_pengaduan">
+                            Tanggal kejadian
+                            <span class="required">*</span>
+                        </label>
 
-                            <div class="source-buttons">
+                        <input
+                            type="date"
+                            name="tgl_pengaduan"
+                            id="tgl_pengaduan"
+                            class="control"
+                            value="{{ old('tgl_pengaduan', date('Y-m-d')) }}"
+                            required
+                        >
 
-
-                                <div class="source-option">
-
-                                    <input
-                                        type="radio"
-                                        name="sumber_pengaduan"
-                                        id="langsung"
-                                        value="offline"
-                                        {{ old('sumber_pengaduan', 'offline') === 'offline' ? 'checked' : '' }}
-                                    >
-
-                                    <label for="langsung">
-                                        Langsung
-                                    </label>
-
-                                </div>
+                    </div>
 
 
-                                <div class="source-option">
+                    {{-- JUDUL --}}
+                    <div class="field full">
 
-                                    <input
-                                        type="radio"
-                                        name="sumber_pengaduan"
-                                        id="telepon"
-                                        value="online"
-                                        {{ old('sumber_pengaduan') === 'online' ? 'checked' : '' }}
-                                    >
+                        <label for="judul">
+                            Judul pengaduan
+                            <span class="required">*</span>
+                        </label>
 
-                                    <label for="telepon">
-                                        Telepon
-                                    </label>
+                        <input
+                            type="text"
+                            name="judul"
+                            id="judul"
+                            class="control"
+                            value="{{ old('judul') }}"
+                            placeholder="Pohon tumbang menutup jalan"
+                            maxlength="150"
+                            required
+                        >
 
-                                </div>
-
-
-                                <div class="source-option">
-
-                                    <input
-                                        type="radio"
-                                        name="sumber_pengaduan"
-                                        id="whatsapp"
-                                        value="online"
-                                    >
-
-                                    <label for="whatsapp">
-                                        WhatsApp
-                                    </label>
-
-                                </div>
+                    </div>
 
 
-                            </div>
+                    {{-- DESKRIPSI --}}
+                    <div class="field full">
 
-                            @error('sumber_pengaduan')
+                        <label for="uraian">
+                            Deskripsi
+                            <span class="required">*</span>
+                        </label>
 
-                                <div class="field-error">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
-                        </div>
-
+                        <textarea
+                            name="uraian"
+                            id="uraian"
+                            class="control"
+                            placeholder="Jelaskan masalah secara singkat dan jelas..."
+                            required
+                        >{{ old('uraian') }}</textarea>
 
                     </div>
 
                 </div>
 
 
-                {{-- =================================================
-                     ISI PENGADUAN
-                ================================================== --}}
 
-                <div class="card">
+                {{-- ===================================================== --}}
+                {{-- SALURAN + FOTO --}}
+                {{-- ===================================================== --}}
 
-                    <div class="card-header">
-
-                        <h2 class="card-title">
-                            Isi pengaduan
-                        </h2>
-
-                    </div>
+                <div class="lower-grid">
 
 
-                    <div class="card-body">
+                    {{-- SALURAN --}}
+                    <div class="field">
+
+                        <label>
+                            Saluran pengaduan
+                            <span class="required">*</span>
+                        </label>
 
 
-                        {{-- KATEGORI + LOKASI --}}
-                        <div class="form-row two">
+                        <div class="channel-options">
 
 
-                            <div class="form-group">
+                            <div class="channel-option">
 
-                                <label class="form-label">
-                                    Kategori
-                                    <span class="required">*</span>
-                                </label>
-
-                                <select
-                                    name="id_kategori"
-                                    class="form-select"
-                                    required
+                                <input
+                                    type="radio"
+                                    name="sumber_pengaduan"
+                                    id="langsung"
+                                    value="langsung"
+                                    {{ old('sumber_pengaduan', 'langsung') === 'langsung' ? 'checked' : '' }}
                                 >
 
-                                    <option value="">
-                                        Pilih kategori
-                                    </option>
+                                <label for="langsung">
 
-                                    @foreach($kategori as $item)
+                                    <span class="radio-dot"></span>
 
-                                        <option
-                                            value="{{ $item->id_kategori }}"
-                                            {{ old('id_kategori') == $item->id_kategori ? 'selected' : '' }}
-                                        >
-                                            {{ $item->nama_kategori }}
-                                        </option>
+                                    Langsung
 
-                                    @endforeach
-
-                                </select>
-
-                                @error('id_kategori')
-
-                                    <div class="field-error">
-                                        {{ $message }}
-                                    </div>
-
-                                @enderror
+                                </label>
 
                             </div>
 
 
-                            <div class="form-group">
 
-                                <label class="form-label">
-                                    Lokasi kejadian
-                                    <span class="required">*</span>
-                                </label>
+                            <div class="channel-option">
 
                                 <input
-                                    type="text"
-                                    name="lokasi_kejadian"
-                                    class="form-control"
-                                    value="{{ old('lokasi_kejadian') }}"
-                                    placeholder="Contoh: Jalan utama RT 02"
-                                    required
+                                    type="radio"
+                                    name="sumber_pengaduan"
+                                    id="telepon"
+                                    value="telepon"
+                                    {{ old('sumber_pengaduan') === 'telepon' ? 'checked' : '' }}
                                 >
 
-                                @error('lokasi_kejadian')
+                                <label for="telepon">
 
-                                    <div class="field-error">
-                                        {{ $message }}
-                                    </div>
+                                    <span class="radio-dot"></span>
 
-                                @enderror
+                                    Telepon
+
+                                </label>
+
+                            </div>
+
+
+
+                            <div class="channel-option">
+
+                                <input
+                                    type="radio"
+                                    name="sumber_pengaduan"
+                                    id="whatsapp"
+                                    value="whatsapp"
+                                    {{ old('sumber_pengaduan') === 'whatsapp' ? 'checked' : '' }}
+                                >
+
+                                <label for="whatsapp">
+
+                                    <span class="radio-dot"></span>
+
+                                    WhatsApp
+
+                                </label>
 
                             </div>
 
 
                         </div>
 
+                    </div>
 
-                        {{-- JUDUL --}}
-                        <div class="form-group">
 
-                            <label class="form-label">
-                                Judul pengaduan
-                                <span class="required">*</span>
-                            </label>
+
+                    {{-- FOTO --}}
+                    <div class="field">
+
+                        <label for="lampiran">
+                            Lampiran foto
+                        </label>
+
+
+                        <div class="upload-box">
 
                             <input
-                                type="text"
-                                name="judul"
-                                class="form-control"
-                                value="{{ old('judul') }}"
-                                placeholder="Masukkan judul pengaduan"
-                                maxlength="150"
-                                required
+                                type="file"
+                                name="lampiran"
+                                id="lampiran"
+                                accept="image/jpeg,image/png,image/webp"
                             >
 
-                            @error('judul')
-
-                                <div class="field-error">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
                         </div>
 
 
-                        {{-- URAIAN --}}
-                        <div class="form-group">
-
-                            <label class="form-label">
-                                Uraian pengaduan
-                                <span class="required">*</span>
-                            </label>
-
-                            <textarea
-                                name="uraian"
-                                class="form-textarea"
-                                placeholder="Jelaskan pengaduan secara lengkap..."
-                                required
-                            >{{ old('uraian') }}</textarea>
-
-                            @error('uraian')
-
-                                <div class="field-error">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
+                        <div class="upload-help">
+                            JPG, JPEG, PNG atau WEBP. Maksimal 5 MB.
                         </div>
-
 
                     </div>
 
-                </div>
-
-
-            </div>
-
-
-            {{-- =====================================================
-                 KOLOM KANAN
-            ====================================================== --}}
-
-            <div>
-
-
-                {{-- RINGKASAN --}}
-                <div class="card summary-card">
-
-                    <div class="card-body">
-
-                        <h2 class="card-title" style="margin-bottom: 15px;">
-                            Ringkasan
-                        </h2>
-
-
-                        <div class="summary-item">
-
-                            <span class="summary-label">
-                                Sumber
-                            </span>
-
-                            <span
-                                class="summary-value"
-                                id="summary-sumber"
-                            >
-                                Langsung
-                            </span>
-
-                        </div>
-
-
-                        <div class="summary-item">
-
-                            <span class="summary-label">
-                                Status awal
-                            </span>
-
-                            <span class="summary-value">
-                                Diterima
-                            </span>
-
-                        </div>
-
-
-                        <div class="summary-item">
-
-                            <span class="summary-label">
-                                Nomor tiket
-                            </span>
-
-                            <span class="summary-value">
-                                Dibuat otomatis
-                            </span>
-
-                        </div>
-
-
-                        <div class="summary-item">
-
-                            <span class="summary-label">
-                                Diinput oleh
-                            </span>
-
-                            <span class="summary-value">
-                                {{ auth()->user()->nama_lengkap ?? 'Petugas SIPMAS' }}
-                            </span>
-
-                        </div>
-
-
-                    </div>
 
                 </div>
 
-
-                {{-- INFO --}}
-                <div class="info-box">
-
-                    Warga akan menerima notifikasi apabila memiliki akun
-                    yang terdaftar di SIPMAS.
-
-                </div>
+            </section>
 
 
-                {{-- SIMPAN --}}
-                <button
-                    type="submit"
-                    class="btn btn-primary"
-                >
-                    Simpan Pengaduan
-                </button>
 
+            {{-- ========================================================= --}}
+            {{-- TOMBOL --}}
+            {{-- ========================================================= --}}
 
-                {{-- BATAL --}}
+            <div class="footer">
+
                 <a
                     href="{{ route('petugas.pengaduan.index') }}"
-                    class="btn btn-secondary"
+                    class="btn btn-cancel"
                 >
                     Batal
                 </a>
 
+
+                <button
+                    type="submit"
+                    class="btn btn-save"
+                    id="btn-simpan"
+                >
+                    Simpan &amp; Buat Tiket
+                </button>
 
             </div>
 
@@ -882,195 +767,5 @@
 
 </div>
 
+
 @endsection
-
-
-@push('scripts')
-
-<script>
-
-document.addEventListener('DOMContentLoaded', function () {
-
-    const wargaSelect =
-        document.getElementById('id_pelapor');
-
-    const nikInput =
-        document.getElementById('nik');
-
-    const hpInput =
-        document.getElementById('no_hp');
-
-    const cariWarga =
-        document.getElementById('cari-warga');
-
-    const summarySumber =
-        document.getElementById('summary-sumber');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DATA WARGA
-    |--------------------------------------------------------------------------
-    */
-
-    const wargaData =
-        @json($warga);
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | TAMPILKAN DATA WARGA
-    |--------------------------------------------------------------------------
-    */
-
-    function updateWarga() {
-
-        const selected =
-            wargaSelect.options[
-                wargaSelect.selectedIndex
-            ];
-
-        if (!selected || !selected.value) {
-
-            nikInput.value = '';
-            hpInput.value = '';
-
-            return;
-        }
-
-
-        nikInput.value =
-            selected.dataset.nik || '';
-
-        hpInput.value =
-            selected.dataset.hp || '';
-
-    }
-
-
-    wargaSelect.addEventListener(
-        'change',
-        updateWarga
-    );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PENCARIAN WARGA
-    |--------------------------------------------------------------------------
-    */
-
-    cariWarga.addEventListener(
-        'input',
-        function () {
-
-            const keyword =
-                this.value.toLowerCase().trim();
-
-
-            Array.from(
-                wargaSelect.options
-            ).forEach(function (option, index) {
-
-                if (index === 0) {
-                    return;
-                }
-
-
-                const nama =
-                    option.dataset.nama
-                        ? option.dataset.nama.toLowerCase()
-                        : option.textContent.toLowerCase();
-
-
-                const nik =
-                    option.dataset.nik
-                        ? option.dataset.nik.toLowerCase()
-                        : '';
-
-
-                const cocok =
-                    nama.includes(keyword) ||
-                    nik.includes(keyword);
-
-
-                option.hidden =
-                    keyword !== '' && !cocok;
-
-            });
-
-        }
-    );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SUMBER PENGADUAN
-    |--------------------------------------------------------------------------
-    */
-
-    const sourceRadios =
-        document.querySelectorAll(
-            'input[name="sumber_pengaduan"]'
-        );
-
-
-    sourceRadios.forEach(function (radio) {
-
-        radio.addEventListener(
-            'change',
-            function () {
-
-                if (this.value === 'offline') {
-
-                    summarySumber.textContent =
-                        'Langsung';
-
-                } else {
-
-                    summarySumber.textContent =
-                        'Telepon / WhatsApp';
-
-                }
-
-            }
-        );
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | KHUSUS WHATSAPP
-    |--------------------------------------------------------------------------
-    */
-
-    const whatsapp =
-        document.getElementById('whatsapp');
-
-
-    whatsapp.addEventListener(
-        'change',
-        function () {
-
-            summarySumber.textContent =
-                'WhatsApp';
-
-        }
-    );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DATA AWAL
-    |--------------------------------------------------------------------------
-    */
-
-    updateWarga();
-
-
-});
-
-</script>
-
-@endpush
