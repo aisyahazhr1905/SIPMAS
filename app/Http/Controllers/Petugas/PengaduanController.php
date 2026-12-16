@@ -1538,9 +1538,13 @@ class PengaduanController extends Controller
             );
 
 
+        // ==========================================
+        // PENCARIAN
+        // ==========================================
+
         if ($request->filled('keyword')) {
 
-            $keyword = $request->keyword;
+            $keyword = trim($request->keyword);
 
             $query->where(function ($q) use ($keyword) {
 
@@ -1566,6 +1570,10 @@ class PengaduanController extends Controller
         }
 
 
+        // ==========================================
+        // FILTER STATUS
+        // ==========================================
+
         if ($request->filled('status')) {
 
             $query->where(
@@ -1575,17 +1583,84 @@ class PengaduanController extends Controller
         }
 
 
+        // ==========================================
+        // FILTER KATEGORI
+        // ==========================================
+
+        if ($request->filled('kategori')) {
+
+            $query->where(
+                'pengaduan.id_kategori',
+                $request->kategori
+            );
+        }
+
+
+        // ==========================================
+        // FILTER PERIODE
+        // ==========================================
+
+        if ($request->filled('periode')) {
+
+            $periode = explode(
+                '_',
+                $request->periode
+            );
+
+            if (count($periode) === 2) {
+
+                $tanggalMulai = $periode[0] . '-01';
+
+                $tanggalAkhir = date(
+                    'Y-m-t',
+                    strtotime($periode[1] . '-01')
+                );
+
+                $query->whereBetween(
+                    'pengaduan.updated_at',
+                    [
+                        $tanggalMulai . ' 00:00:00',
+                        $tanggalAkhir . ' 23:59:59'
+                    ]
+                );
+            }
+        }
+
+
+        // ==========================================
+        // DATA ARSIP
+        // ==========================================
+
         $arsip = $query
             ->orderByDesc(
                 'pengaduan.updated_at'
             )
-            ->paginate(10)
+            ->paginate(6)
             ->withQueryString();
 
 
+        // ==========================================
+        // DATA KATEGORI
+        // ==========================================
+
+        $kategori = DB::table('kategori')
+            ->orderBy(
+                'nama_kategori',
+                'asc'
+            )
+            ->get();
+
+
+        // ==========================================
+        // KIRIM KE VIEW
+        // ==========================================
+
         return view(
             'petugas.pengaduan.arsip',
-            compact('arsip')
+            compact(
+                'arsip',
+                'kategori'
+            )
         );
     }
 
