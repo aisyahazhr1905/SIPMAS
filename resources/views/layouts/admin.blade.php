@@ -2,421 +2,507 @@
 <html lang="id">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>
         @yield('title', 'Admin SIPMAS')
     </title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
 
-        html,
         body {
             margin: 0;
-            padding: 0;
-            min-height: 100%;
             font-family: Arial, Helvetica, sans-serif;
-            background: #f3f7fb;
-            color: #243447;
+            background: #f4f8fb;
+            color: #243b53;
         }
 
-        body {
-            overflow-x: hidden;
-        }
-
-        /* =========================================================
+        /* =========================================
            WRAPPER
-        ========================================================= */
+        ========================================= */
 
         .admin-wrapper {
-            display: flex;
             min-height: 100vh;
-            width: 100%;
-            background: #f3f7fb;
+            display: flex;
         }
 
-        /* =========================================================
+
+        /* =========================================
            SIDEBAR
-        ========================================================= */
+        ========================================= */
 
         .admin-sidebar {
-            width: 283px;
-            min-width: 283px;
-            min-height: 100vh;
-            background: #123b5b;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
+            width: 255px;
+            min-width: 255px;
+            height: 100vh;
             position: fixed;
             left: 0;
             top: 0;
             bottom: 0;
+
+            background: #123f60;
+
+            display: flex;
+            flex-direction: column;
+
+            color: white;
+
             z-index: 1000;
         }
 
+
+        /* =========================================
+           BRAND
+        ========================================= */
+
         .sidebar-brand {
-            height: 84px;
-            padding: 20px 20px 16px 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.10);
+            padding: 28px 22px 22px;
         }
 
-        .sidebar-brand-top {
+        .brand-row {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
         .sidebar-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 9px;
-            background: #3c8bc9;
-            color: #ffffff;
+            width: 38px;
+            height: 38px;
+
+            border-radius: 10px;
+
+            background: #3da4dc;
+
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+
+            font-size: 22px;
             font-weight: 800;
-            flex-shrink: 0;
+
+            color: white;
         }
 
-        .sidebar-brand-name {
+        .sidebar-brand-title {
             font-size: 21px;
             font-weight: 800;
-            line-height: 1;
-            letter-spacing: 0.2px;
+            line-height: 1.1;
         }
 
         .sidebar-subtitle {
-            margin-top: 3px;
-            margin-left: 52px;
+            margin-top: 4px;
+
             font-size: 11px;
-            color: #b9d1e4;
-            line-height: 1.2;
+
+            color: #b9d5e8;
         }
 
-        /* =========================================================
-           ADMIN PROFILE
-        ========================================================= */
 
-        .sidebar-profile {
-            margin: 16px 15px 10px 15px;
-            padding: 13px 14px;
-            background: #214f76;
+        /* =========================================
+           ADMIN PROFILE
+        ========================================= */
+
+        .admin-profile {
+            margin: 4px 12px 20px;
+
+            padding: 13px 12px;
+
             border-radius: 14px;
+
+            background: rgba(255,255,255,0.08);
+
             display: flex;
             align-items: center;
+
             gap: 11px;
         }
 
-        .sidebar-avatar {
-            width: 43px;
-            height: 43px;
+        .admin-avatar {
+            width: 42px;
+            height: 42px;
+
             border-radius: 50%;
-            background: #3c8bc9;
-            color: #ffffff;
+
+            background: #3e9bd0;
+
             display: flex;
             align-items: center;
             justify-content: center;
+
+            font-size: 14px;
             font-weight: 800;
-            font-size: 15px;
+
             flex-shrink: 0;
         }
 
-        .sidebar-profile-text {
-            min-width: 0;
+        .admin-profile-name {
+            font-size: 14px;
+            font-weight: 700;
+
+            color: white;
         }
 
-        .sidebar-profile-name {
-            font-size: 15px;
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.2;
-        }
-
-        .sidebar-role {
+        .admin-role {
             display: inline-block;
+
             margin-top: 4px;
-            padding: 2px 9px;
-            border-radius: 10px;
-            background: #3b91cf;
-            color: #ffffff;
+
+            padding: 2px 8px;
+
+            border-radius: 20px;
+
+            background: #58b8e8;
+
+            color: white;
+
             font-size: 9px;
             font-weight: 800;
-            letter-spacing: 0.3px;
         }
 
-        /* =========================================================
+
+        /* =========================================
            MENU
-        ========================================================= */
+        ========================================= */
 
         .sidebar-menu {
-            flex: 1;
-            padding: 7px 12px 20px 12px;
-            overflow-y: auto;
+            padding: 0 11px;
         }
 
-        .sidebar-section {
-            padding: 10px 14px 8px 14px;
-            color: #86a8c3;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
+        .sidebar-label {
+            padding: 0 11px 10px;
+
+            color: #9fc1d6;
+
+            font-size: 11px;
+
             text-transform: uppercase;
+
+            letter-spacing: .5px;
         }
 
-        .sidebar-menu a {
-            width: 100%;
-            min-height: 47px;
+        .sidebar-link {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 0 14px;
-            margin-bottom: 4px;
 
-            color: #e4edf5;
-            background: transparent;
+            gap: 12px;
+
+            width: 100%;
+
+            padding: 12px 13px;
+
+            margin-bottom: 5px;
 
             border-radius: 9px;
-            text-decoration: none !important;
 
-            font-size: 15px;
+            color: #e3f0f7;
+
+            text-decoration: none;
+
+            font-size: 14px;
             font-weight: 500;
 
-            transition:
-                background 0.2s ease,
-                color 0.2s ease;
+            transition: .2s;
         }
 
-        .sidebar-menu a:hover {
-            background: #1d4d73;
-            color: #ffffff;
-            text-decoration: none !important;
+        .sidebar-link:hover {
+            background: rgba(255,255,255,.08);
+
+            color: white;
         }
 
-        .sidebar-menu a.active {
-            background: #3789c6;
-            color: #ffffff;
+        .sidebar-link.active {
+            background: #3598d1;
+
+            color: white;
+
             font-weight: 700;
-            text-decoration: none !important;
         }
 
         .sidebar-icon {
-            width: 20px;
-            min-width: 20px;
-            text-align: center;
-            font-size: 16px;
-            color: #dceaf5;
+            width: 22px;
+
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 17px;
         }
 
-        .sidebar-menu a.active .sidebar-icon {
-            color: #ffffff;
+
+        /* =========================================
+           LOGOUT
+        ========================================= */
+
+        .sidebar-logout {
+            margin-top: auto;
+
+            padding: 15px 11px 20px;
         }
 
-        .sidebar-menu a span:last-child {
-            white-space: nowrap;
-        }
-
-        /* =========================================================
-           SIDEBAR BOTTOM
-        ========================================================= */
-
-        .sidebar-bottom {
-            border-top: 1px solid rgba(255,255,255,0.10);
-            padding: 15px 12px 17px 12px;
+        .logout-form {
+            width: 100%;
+            margin: 0;
         }
 
         .logout-button {
             width: 100%;
-            border: 0;
-            background: transparent;
-            color: #ffb2a8;
-            text-align: left;
-            padding: 12px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 15px;
-            font-weight: 500;
-        }
-
-        .logout-button:hover {
-            background: rgba(255,255,255,0.06);
-            color: #ffffff;
-        }
-
-        /* =========================================================
-           MAIN
-        ========================================================= */
-
-        .admin-main {
-            margin-left: 283px;
-            width: calc(100% - 283px);
-            min-height: 100vh;
-            background: #f3f7fb;
-        }
-
-        /* =========================================================
-           TOPBAR
-        ========================================================= */
-
-        .admin-topbar {
-            height: 74px;
-            background: #ffffff;
-            border-bottom: 1px solid #dce5ee;
 
             display: flex;
             align-items: center;
+
+            gap: 12px;
+
+            padding: 12px 13px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: transparent;
+
+            color: #ffd6d6;
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            font-weight: 500;
+
+            cursor: pointer;
+
+            text-align: left;
+
+            transition: .2s;
+        }
+
+        .logout-button:hover {
+            background: rgba(255,255,255,.08);
+
+            color: white;
+        }
+
+        .logout-icon {
+            width: 22px;
+
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 20px;
+        }
+
+
+        /* =========================================
+           MAIN
+        ========================================= */
+
+        .admin-main {
+            width: calc(100% - 255px);
+
+            margin-left: 255px;
+
+            min-height: 100vh;
+
+            background: #f4f8fb;
+        }
+
+
+        /* =========================================
+           TOPBAR
+        ========================================= */
+
+        .admin-topbar {
+            height: 68px;
+
+            background: white;
+
+            border-bottom: 1px solid #e2e8ee;
+
+            display: flex;
+
+            align-items: center;
+
             justify-content: space-between;
 
-            padding: 0 24px;
+            padding: 0 28px;
         }
 
         .breadcrumb {
             display: flex;
+
             align-items: center;
+
             gap: 8px;
-            color: #7a92a8;
-            font-size: 14px;
+
+            font-size: 13px;
+
+            color: #8a98a8;
         }
 
         .breadcrumb strong {
-            color: #243447;
-            font-weight: 700;
+            color: #263d52;
         }
 
-        .breadcrumb-home {
-            font-size: 16px;
-        }
+
+        /* =========================================
+           TOPBAR RIGHT
+        ========================================= */
 
         .topbar-right {
             display: flex;
+
             align-items: center;
-            gap: 12px;
+
+            gap: 18px;
         }
 
         .search-box {
-            width: 178px;
-            height: 39px;
-            border: 1px solid #d3dfeb;
-            border-radius: 9px;
-            background: #ffffff;
-            padding: 0 13px;
-            outline: none;
-            font-size: 13px;
-            color: #243447;
-        }
+            width: 165px;
 
-        .search-box::placeholder {
-            color: #94a7b8;
+            height: 40px;
+
+            border: 1px solid #dbe2e8;
+
+            border-radius: 10px;
+
+            padding: 0 14px;
+
+            outline: none;
+
+            font-size: 13px;
+
+            color: #34495e;
         }
 
         .search-box:focus {
-            border-color: #3789c6;
+            border-color: #3d98cd;
         }
 
         .notification {
-            width: 37px;
-            height: 37px;
+            width: 36px;
+            height: 36px;
+
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 17px;
-            color: #607a91;
+
+            border-radius: 50%;
+
+            color: #637789;
+
+            cursor: pointer;
         }
 
-        .avatar {
+        .notification:hover {
+            background: #f1f5f8;
+        }
+
+        .topbar-profile {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+        }
+
+        .topbar-avatar {
             width: 40px;
             height: 40px;
+
             border-radius: 50%;
-            background: #3789c6;
-            color: #ffffff;
+
+            background: #438fb9;
+
+            color: white;
 
             display: flex;
             align-items: center;
             justify-content: center;
 
             font-weight: 800;
-            font-size: 14px;
-        }
-
-        .topbar-user {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.2;
         }
 
         .topbar-name {
             font-size: 14px;
-            font-weight: 800;
-            color: #243447;
+
+            font-weight: 700;
+
+            color: #263d52;
         }
 
         .topbar-role {
-            font-size: 11px;
-            color: #8095a9;
             margin-top: 2px;
+
+            font-size: 11px;
+
+            color: #8795a4;
         }
 
-        /* =========================================================
+
+        /* =========================================
            CONTENT
-        ========================================================= */
+        ========================================= */
 
         .admin-content {
-            padding: 22px 24px 35px 24px;
-            min-height: calc(100vh - 74px);
+            padding: 30px 32px;
         }
 
-        /* =========================================================
-           ALERT
-        ========================================================= */
+        .page-heading {
+            margin-bottom: 22px;
+        }
 
-        .alert {
-            padding: 13px 16px;
-            border-radius: 9px;
-            margin-bottom: 18px;
+        .page-heading h1 {
+            margin: 0;
+
+            font-size: 30px;
+
+            font-weight: 800;
+
+            color: #204461;
+        }
+
+        .page-heading p {
+            margin-top: 5px;
+
+            margin-bottom: 0;
+
+            color: #81909f;
+
             font-size: 14px;
         }
 
-        .alert-success {
-            background: #e9f8ef;
-            color: #167344;
-            border: 1px solid #bde8cc;
+
+        /* =========================================
+           CARD
+        ========================================= */
+
+        .admin-card {
+            background: white;
+
+            border: 1px solid #e0e7ed;
+
+            border-radius: 12px;
+
+            box-shadow: 0 2px 7px rgba(30,55,75,.03);
         }
 
-        .alert-error {
-            background: #fff0f0;
-            color: #a12828;
-            border: 1px solid #f0c3c3;
-        }
 
-        /* =========================================================
+        /* =========================================
            RESPONSIVE
-        ========================================================= */
+        ========================================= */
 
-        @media (max-width: 1000px) {
-
-            .admin-sidebar {
-                width: 240px;
-                min-width: 240px;
-            }
-
-            .admin-main {
-                margin-left: 240px;
-                width: calc(100% - 240px);
-            }
-
-            .search-box {
-                width: 140px;
-            }
-        }
-
-        @media (max-width: 800px) {
+        @media (max-width: 900px) {
 
             .admin-sidebar {
                 width: 220px;
@@ -424,75 +510,111 @@
             }
 
             .admin-main {
-                margin-left: 220px;
                 width: calc(100% - 220px);
+                margin-left: 220px;
+            }
+
+            .topbar-name,
+            .topbar-role {
+                display: none;
+            }
+
+            .search-box {
+                width: 130px;
+            }
+        }
+
+
+        @media (max-width: 700px) {
+
+            .admin-sidebar {
+                width: 190px;
+                min-width: 190px;
+            }
+
+            .admin-main {
+                width: calc(100% - 190px);
+                margin-left: 190px;
             }
 
             .admin-topbar {
                 padding: 0 15px;
             }
 
-            .breadcrumb {
-                font-size: 12px;
-            }
-
-            .topbar-user {
-                display: none;
-            }
-
             .admin-content {
                 padding: 18px;
             }
+
+            .search-box {
+                display: none;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
         }
+
     </style>
+
+    @stack('styles')
+
 </head>
+
 
 <body>
 
 <div class="admin-wrapper">
 
-    {{-- =========================================================
+
+    {{-- =====================================================
          SIDEBAR ADMIN
-    ========================================================== --}}
+    ====================================================== --}}
 
     <aside class="admin-sidebar">
 
+
         {{-- BRAND --}}
+
         <div class="sidebar-brand">
 
-            <div class="sidebar-brand-top">
+            <div class="brand-row">
 
                 <div class="sidebar-logo">
                     S
                 </div>
 
-                <div class="sidebar-brand-name">
-                    SIPMAS
+                <div>
+
+                    <div class="sidebar-brand-title">
+                        SIPMAS
+                    </div>
+
+                    <div class="sidebar-subtitle">
+                        Kel. Sungai Bangek
+                    </div>
+
                 </div>
 
-            </div>
-
-            <div class="sidebar-subtitle">
-                Kel. Sungai Bangek
             </div>
 
         </div>
 
 
-        {{-- PROFILE --}}
-        <div class="sidebar-profile">
+        {{-- ADMIN PROFILE --}}
 
-            <div class="sidebar-avatar">
+        <div class="admin-profile">
+
+            <div class="admin-avatar">
                 AD
             </div>
 
-            <div class="sidebar-profile-text">
+            <div>
 
-                <div class="sidebar-profile-name">
-                    Admin SIPMAS
+                <div class="admin-profile-name">
+                    {{ Auth::user()->nama_lengkap ?? 'Admin SIPMAS' }}
                 </div>
 
-                <span class="sidebar-role">
+                <span class="admin-role">
                     ADMIN
                 </span>
 
@@ -502,55 +624,57 @@
 
 
         {{-- MENU --}}
+
         <nav class="sidebar-menu">
 
-            <div class="sidebar-section">
-                MENU
+            <div class="sidebar-label">
+                Menu
             </div>
 
 
             {{-- KELOLA PENGGUNA --}}
+
             <a
                 href="{{ route('admin.pengguna.index') }}"
-                class="{{ request()->routeIs('admin.pengguna.*') ? 'active' : '' }}"
+                class="sidebar-link {{ request()->routeIs('admin.pengguna.*') ? 'active' : '' }}"
             >
+
                 <span class="sidebar-icon">
-                    ♧
+                    ♟
                 </span>
 
                 <span>
                     Kelola Pengguna
                 </span>
+
             </a>
 
 
             {{-- DATA MASTER --}}
+
             <a
                 href="{{ route('admin.data-master.index') }}"
-                class="{{
-                    request()->routeIs('admin.data-master.*')
-                    || request()->routeIs('admin.kategori.*')
-                    || request()->routeIs('admin.rt_rw.*')
-                    || request()->routeIs('admin.seksi.*')
-                    ? 'active'
-                    : ''
-                }}"
+                class="sidebar-link {{ request()->routeIs('admin.data-master.*') || request()->routeIs('admin.kategori.*') || request()->routeIs('admin.rt_rw.*') || request()->routeIs('admin.seksi.*') ? 'active' : '' }}"
             >
+
                 <span class="sidebar-icon">
-                    ▦
+                    ▤
                 </span>
 
                 <span>
                     Data Master
                 </span>
+
             </a>
 
 
             {{-- BACKUP --}}
+
             <a
                 href="{{ route('admin.backup.index') }}"
-                class="{{ request()->routeIs('admin.backup.*') ? 'active' : '' }}"
+                class="sidebar-link {{ request()->routeIs('admin.backup.*') ? 'active' : '' }}"
             >
+
                 <span class="sidebar-icon">
                     ▣
                 </span>
@@ -558,19 +682,17 @@
                 <span>
                     Backup & Restore
                 </span>
-            </a>
 
-            <a href="{{ route('admin.profil.index') }}"
-            class="{{ request()->routeIs('admin.profil.*') ? 'active' : '' }}">
-                Profil
             </a>
 
 
             {{-- PROFIL --}}
+
             <a
-                href="#"
-                class=""
+                href="{{ route('admin.profil.index') }}"
+                class="sidebar-link {{ request()->routeIs('admin.profil.*') ? 'active' : '' }}"
             >
+
                 <span class="sidebar-icon">
                     ♙
                 </span>
@@ -578,59 +700,72 @@
                 <span>
                     Profil
                 </span>
+
             </a>
 
         </nav>
 
 
-        {{-- LOGOUT --}}
-        <div class="sidebar-bottom">
+        {{-- =================================================
+             LOGOUT
+        ================================================== --}}
+
+        <div class="sidebar-logout">
 
             <form
                 action="{{ route('logout') }}"
                 method="POST"
+                class="logout-form"
             >
+
                 @csrf
 
                 <button
                     type="submit"
                     class="logout-button"
                 >
-                    <span style="margin-right: 10px;">
+
+                    <span class="logout-icon">
                         ↪
                     </span>
 
-                    Keluar
+                    <span>
+                        Keluar
+                    </span>
+
                 </button>
 
             </form>
 
         </div>
 
+
     </aside>
 
 
-    {{-- =========================================================
-         MAIN CONTENT
-    ========================================================== --}}
 
-    <div class="admin-main">
+    {{-- =====================================================
+         MAIN CONTENT
+    ====================================================== --}}
+
+    <main class="admin-main">
+
 
         {{-- TOPBAR --}}
+
         <header class="admin-topbar">
 
-            <div class="breadcrumb">
 
-                <span class="breadcrumb-home">
-                    🏠
-                </span>
+            {{-- BREADCRUMB --}}
+
+            <div class="breadcrumb">
 
                 <span>
                     Admin
                 </span>
 
                 <span>
-                    ›
+                    /
                 </span>
 
                 <strong>
@@ -640,31 +775,62 @@
             </div>
 
 
+            {{-- TOPBAR RIGHT --}}
+
             <div class="topbar-right">
+
+
+                {{-- SEARCH --}}
 
                 <input
                     type="text"
                     class="search-box"
-                    placeholder="⌕  Cari..."
+                    placeholder="⌕ Cari..."
                 >
 
+
+                {{-- NOTIFICATION --}}
+
                 <div class="notification">
-                    ♧
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                        />
+                    </svg>
+
                 </div>
 
-                <div class="avatar">
-                    AD
-                </div>
 
-                <div class="topbar-user">
+                {{-- PROFILE --}}
 
-                    <span class="topbar-name">
-                        Admin SIPMAS
-                    </span>
+                <div class="topbar-profile">
 
-                    <span class="topbar-role">
-                        Administrator
-                    </span>
+                    <div class="topbar-avatar">
+                        AD
+                    </div>
+
+                    <div>
+
+                        <div class="topbar-name">
+                            {{ Auth::user()->nama_lengkap ?? 'Admin SIPMAS' }}
+                        </div>
+
+                        <div class="topbar-role">
+                            Administrator
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -673,59 +839,24 @@
         </header>
 
 
-        {{-- PAGE CONTENT --}}
+        {{-- =================================================
+             CONTENT
+        ================================================== --}}
+
         <main class="admin-content">
-
-            @if(session('success'))
-
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-
-            @endif
-
-
-            @if(session('error'))
-
-                <div class="alert alert-error">
-                    {{ session('error') }}
-                </div>
-
-            @endif
-
-
-            @if($errors->any())
-
-                <div class="alert alert-error">
-
-                    <strong>
-                        Terjadi kesalahan:
-                    </strong>
-
-                    <ul style="margin:8px 0 0 18px;">
-
-                        @foreach($errors->all() as $error)
-
-                            <li>
-                                {{ $error }}
-                            </li>
-
-                        @endforeach
-
-                    </ul>
-
-                </div>
-
-            @endif
-
 
             @yield('content')
 
         </main>
 
-    </div>
+
+    </main>
 
 </div>
 
+
+@stack('scripts')
+
 </body>
+
 </html>

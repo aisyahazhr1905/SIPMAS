@@ -12,7 +12,7 @@ class AuthController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | HALAMAN LOGIN
+    | LOGIN
     |--------------------------------------------------------------------------
     */
 
@@ -22,20 +22,8 @@ class AuthController extends Controller
     }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | PROSES LOGIN
-    |--------------------------------------------------------------------------
-    */
-
     public function login(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI
-        |--------------------------------------------------------------------------
-        */
-
         $credentials = $request->validate([
             'email' => 'required',
             'password' => 'required',
@@ -43,33 +31,16 @@ class AuthController extends Controller
         ]);
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | CARI AKUN
-        |--------------------------------------------------------------------------
-        |
-        | Login dapat menggunakan:
-        | - Email
-        | - NIK
-        |
-        */
-
         $pengguna = Pengguna::where(function ($query) use ($credentials) {
 
             $query->where('email', $credentials['email'])
-                  ->orWhere('nik', $credentials['email']);
+                ->orWhere('nik', $credentials['email']);
 
         })
         ->where('role', $credentials['role'])
         ->where('status_akun', 'aktif')
         ->first();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CEK AKUN DAN PASSWORD
-        |--------------------------------------------------------------------------
-        */
 
         if (
             !$pengguna ||
@@ -84,15 +55,8 @@ class AuthController extends Controller
                     'email' => 'Akun, password, atau role yang dipilih tidak sesuai.',
                 ])
                 ->withInput();
-
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOGIN
-        |--------------------------------------------------------------------------
-        */
 
         Auth::login(
             $pengguna,
@@ -102,13 +66,6 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | REDIRECT SESUAI ROLE
-        |--------------------------------------------------------------------------
-        */
-
-        // ADMIN
         if ($pengguna->role === 'admin') {
 
             return redirect()->route('admin.dashboard');
@@ -116,15 +73,13 @@ class AuthController extends Controller
         }
 
 
-        // PETUGAS
         if ($pengguna->role === 'petugas') {
 
             return redirect()->route('petugas.dashboard');
 
         }
 
-
-        // WARGA
+        
         if ($pengguna->role === 'warga') {
 
             return redirect()->route('warga.dashboard');
@@ -132,19 +87,12 @@ class AuthController extends Controller
         }
 
 
-        // PIMPINAN / LURAH
         if ($pengguna->role === 'lurah') {
 
             return redirect()->route('pimpinan.dashboard');
 
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | JIKA ROLE TIDAK DIKENALI
-        |--------------------------------------------------------------------------
-        */
 
         Auth::logout();
 
@@ -158,7 +106,7 @@ class AuthController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | HALAMAN LUPA KATA SANDI
+    | LUPA KATA SANDI
     |--------------------------------------------------------------------------
     */
 
@@ -168,32 +116,44 @@ class AuthController extends Controller
     }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | PROSES LUPA KATA SANDI
-    |--------------------------------------------------------------------------
-    |
-    | Untuk sementara sistem menggunakan:
-    | - Email / NIK
-    | - Role
-    | - Password baru
-    |
-    | Belum menggunakan email / OTP.
-    |
-    */
-
     public function resetPassword(Request $request)
     {
         $request->validate([
+
             'email' => 'required|string',
-            'role' => 'required|in:warga,petugas,lurah,admin',
-            'password' => 'required|string|min:8|confirmed',
+
+            'role' => [
+                'required',
+                'in:warga,petugas,lurah,admin',
+            ],
+
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
+
         ], [
-            'email.required' => 'Email atau NIK wajib diisi.',
-            'role.required' => 'Role wajib dipilih.',
-            'password.required' => 'Password baru wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+
+            'email.required' =>
+                'Email atau NIK wajib diisi.',
+
+            'role.required' =>
+                'Role wajib dipilih.',
+
+            'role.in' =>
+                'Role yang dipilih tidak valid.',
+
+            'password.required' =>
+                'Password baru wajib diisi.',
+
+            'password.min' =>
+                'Password minimal 8 karakter.',
+
+            'password.confirmed' =>
+                'Konfirmasi password tidak cocok.',
+
         ]);
 
 
@@ -206,7 +166,7 @@ class AuthController extends Controller
         $pengguna = Pengguna::where(function ($query) use ($request) {
 
             $query->where('email', $request->email)
-                  ->orWhere('nik', $request->email);
+                ->orWhere('nik', $request->email);
 
         })
         ->where('role', $request->role)
@@ -216,7 +176,7 @@ class AuthController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | JIKA AKUN TIDAK DITEMUKAN
+        | AKUN TIDAK DITEMUKAN
         |--------------------------------------------------------------------------
         */
 
@@ -224,21 +184,25 @@ class AuthController extends Controller
 
             return back()
                 ->withErrors([
-                    'email' => 'Akun tidak ditemukan. Periksa kembali Email/NIK dan Role Anda.',
+                    'email' =>
+                        'Akun tidak ditemukan. Periksa kembali Email/NIK dan Role Anda.',
                 ])
                 ->withInput();
-
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | SIMPAN PASSWORD BARU
+        | UPDATE PASSWORD
         |--------------------------------------------------------------------------
         */
 
         $pengguna->update([
-            'kata_sandi' => Hash::make($request->password),
+
+            'kata_sandi' => Hash::make(
+                $request->password
+            ),
+
         ]);
 
 
@@ -259,7 +223,7 @@ class AuthController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | HALAMAN PENDAFTARAN WARGA
+    | REGISTER
     |--------------------------------------------------------------------------
     */
 
@@ -276,22 +240,21 @@ class AuthController extends Controller
     }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | PROSES PENDAFTARAN WARGA
-    |--------------------------------------------------------------------------
-    */
-
     public function register(Request $request)
     {
         /*
         |--------------------------------------------------------------------------
-        | VALIDASI
+        | VALIDASI DATA
         |--------------------------------------------------------------------------
         */
 
         $request->validate([
-            'nama_lengkap' => 'required|string|max:100',
+
+            'nama_lengkap' => [
+                'required',
+                'string',
+                'max:100',
+            ],
 
             'nik' => [
                 'required',
@@ -306,13 +269,25 @@ class AuthController extends Controller
                 'unique:pengguna,email',
             ],
 
-            'no_hp' => 'required|string|max:20',
+            'no_hp' => [
+                'required',
+                'string',
+                'max:20',
+            ],
 
-            'alamat' => 'required|string',
+            'alamat' => [
+                'required',
+                'string',
+            ],
 
             'id_rt_rw' => [
-                'required',
+                'nullable',
                 'exists:rt_rw,id_rt_rw',
+            ],
+
+            'role' => [
+                'required',
+                'in:warga,petugas,lurah,admin',
             ],
 
             'password' => [
@@ -351,11 +326,14 @@ class AuthController extends Controller
             'alamat.required' =>
                 'Alamat wajib diisi.',
 
-            'id_rt_rw.required' =>
-                'RT/RW wajib dipilih.',
-
             'id_rt_rw.exists' =>
                 'RT/RW yang dipilih tidak tersedia.',
+
+            'role.required' =>
+                'Role wajib dipilih.',
+
+            'role.in' =>
+                'Role yang dipilih tidak valid.',
 
             'password.required' =>
                 'Password wajib diisi.',
@@ -370,38 +348,85 @@ class AuthController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | BUAT AKUN WARGA
+        | KHUSUS MASYARAKAT
+        |--------------------------------------------------------------------------
+        |
+        | Jika role warga, RT/RW wajib ada.
+        |
+        */
+
+        if ($request->role === 'warga' && !$request->id_rt_rw) {
+
+            return back()
+                ->withErrors([
+                    'id_rt_rw' =>
+                        'RT/RW wajib dipilih untuk akun Masyarakat.',
+                ])
+                ->withInput();
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN / PETUGAS / PIMPINAN
+        |--------------------------------------------------------------------------
+        |
+        | Untuk role selain warga, RT/RW tidak diperlukan.
+        |
+        */
+
+        $idRtRw = null;
+
+        if ($request->role === 'warga') {
+
+            $idRtRw = $request->id_rt_rw;
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BUAT AKUN
         |--------------------------------------------------------------------------
         */
 
         Pengguna::create([
 
-            'nama_lengkap' => $request->nama_lengkap,
+            'nama_lengkap' =>
+                $request->nama_lengkap,
 
-            'nik' => $request->nik,
+            'nik' =>
+                $request->nik,
 
-            'email' => $request->email,
+            'email' =>
+                $request->email,
 
-            'no_hp' => $request->no_hp,
+            'no_hp' =>
+                $request->no_hp,
 
-            'alamat' => $request->alamat,
+            'alamat' =>
+                $request->alamat,
 
-            'id_rt_rw' => $request->id_rt_rw,
+            'id_rt_rw' =>
+                $idRtRw,
 
-            'kata_sandi' => Hash::make(
-                $request->password
-            ),
+            'kata_sandi' =>
+                Hash::make(
+                    $request->password
+                ),
 
-            'role' => 'warga',
+            'role' =>
+                $request->role,
 
-            'status_akun' => 'aktif',
+            'status_akun' =>
+                'aktif',
 
         ]);
 
 
         /*
         |--------------------------------------------------------------------------
-        | KEMBALI KE LOGIN
+        | SELESAI
         |--------------------------------------------------------------------------
         */
 

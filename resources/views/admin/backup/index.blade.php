@@ -12,9 +12,6 @@
     }
 
     .page-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
         margin-bottom: 18px;
     }
 
@@ -29,6 +26,25 @@
         margin: 4px 0 0;
         color: #71879b;
         font-size: 13px;
+    }
+
+    .alert {
+        padding: 11px 14px;
+        border-radius: 8px;
+        margin-bottom: 14px;
+        font-size: 13px;
+    }
+
+    .alert-success {
+        background: #dff5e8;
+        border: 1px solid #b9e7cb;
+        color: #19713d;
+    }
+
+    .alert-error {
+        background: #fde4e4;
+        border: 1px solid #f3bcbc;
+        color: #a12626;
     }
 
     .backup-grid {
@@ -94,8 +110,6 @@
         background: #bb3026;
     }
 
-    /* SWITCH */
-
     .backup-option {
         display: flex;
         align-items: center;
@@ -110,7 +124,6 @@
         display: inline-block;
         width: 31px;
         height: 18px;
-        flex-shrink: 0;
     }
 
     .switch input {
@@ -121,11 +134,9 @@
 
     .slider {
         position: absolute;
-        cursor: pointer;
         inset: 0;
-        background: #cbd9e7;
+        background: #20a060;
         border-radius: 20px;
-        transition: .2s;
     }
 
     .slider:before {
@@ -133,22 +144,11 @@
         position: absolute;
         width: 14px;
         height: 14px;
-        left: 2px;
+        left: 15px;
         top: 2px;
         background: white;
         border-radius: 50%;
-        transition: .2s;
     }
-
-    .switch input:checked + .slider {
-        background: #20a060;
-    }
-
-    .switch input:checked + .slider:before {
-        transform: translateX(13px);
-    }
-
-    /* RESTORE */
 
     .restore-upload {
         border: 1px dashed #9db9d4;
@@ -193,8 +193,6 @@
         margin-bottom: 8px;
     }
 
-    /* HISTORY */
-
     .history-card {
         background: #ffffff;
         border: 1px solid #d8e2ec;
@@ -219,7 +217,7 @@
     .backup-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 700px;
+        min-width: 750px;
     }
 
     .backup-table thead {
@@ -227,7 +225,7 @@
     }
 
     .backup-table th {
-        padding: 8px 9px;
+        padding: 9px;
         text-align: left;
         color: #657b90;
         font-size: 10px;
@@ -262,7 +260,7 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 4px 9px;
+        padding: 5px 9px;
         border-radius: 7px;
         background: #edf3f8;
         color: #2d628e;
@@ -273,6 +271,24 @@
 
     .download-button:hover {
         background: #dfeaf3;
+    }
+
+    .delete-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border: none;
+        border-radius: 7px;
+        background: #fde5e5;
+        color: #b52d2d;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .delete-button:hover {
+        background: #f8cccc;
     }
 
     .empty-history {
@@ -292,19 +308,35 @@
 
 <div class="backup-page">
 
+    {{-- ALERT BERHASIL --}}
+    @if(session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- ALERT ERROR --}}
+    @if(session('error'))
+        <div class="alert alert-error">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    {{-- VALIDATION ERROR --}}
+    @if($errors->any())
+        <div class="alert alert-error">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
+
     {{-- HEADER --}}
     <div class="page-header">
+        <h1>Backup & Restore Data</h1>
 
-        <div>
-            <h1>
-                Backup & Restore Data
-            </h1>
-
-            <p>
-                Cadangkan dan pulihkan seluruh data SIPMAS.
-            </p>
-        </div>
-
+        <p>
+            Cadangkan dan pulihkan seluruh data SIPMAS.
+        </p>
     </div>
 
 
@@ -316,14 +348,11 @@
 
             <div class="card-title">
                 <span>▣</span>
-
-                <h2>
-                    Backup data
-                </h2>
+                <h2>Backup data</h2>
             </div>
 
             <p class="card-description">
-                Buat cadangan seluruh basis data dan lampiran.
+                Buat cadangan seluruh basis data SIPMAS.
             </p>
 
             <form
@@ -336,16 +365,13 @@
                     type="submit"
                     class="backup-button"
                 >
-                    ↓
-                    Backup Sekarang
+                    ↓ Backup Sekarang
                 </button>
             </form>
-
 
             <div class="backup-option">
 
                 <label class="switch">
-
                     <input
                         type="checkbox"
                         checked
@@ -353,7 +379,6 @@
                     >
 
                     <span class="slider"></span>
-
                 </label>
 
                 <span>
@@ -370,12 +395,8 @@
 
             <div class="card-title">
                 <span>⟳</span>
-
-                <h2>
-                    Restore data
-                </h2>
+                <h2>Restore data</h2>
             </div>
-
 
             <form
                 action="{{ route('admin.backup.restore') }}"
@@ -385,13 +406,12 @@
 
                 @csrf
 
-
                 <label class="restore-upload">
 
                     <input
                         type="file"
                         name="backup_file"
-                        accept=".sql,.zip"
+                        accept=".sql,.txt"
                         required
                         onchange="showBackupFile(this)"
                     >
@@ -399,9 +419,7 @@
                     <span id="backup-file-name">
                         ↑<br>
                         Pilih berkas backup
-                        <small>
-                            (.sql / .zip)
-                        </small>
+                        <small>(.sql / .txt)</small>
                     </span>
 
                 </label>
@@ -409,9 +427,7 @@
 
                 <div class="warning-box">
 
-                    <span>
-                        ⚠
-                    </span>
+                    <span>⚠</span>
 
                     <span>
                         Data saat ini dapat tertimpa oleh isi berkas backup.
@@ -425,8 +441,7 @@
                     class="backup-button restore-button"
                     onclick="return confirm('Apakah Anda yakin ingin melakukan restore data? Data saat ini dapat tertimpa.')"
                 >
-                    ⟳
-                    Restore Data
+                    ⟳ Restore Data
                 </button>
 
             </form>
@@ -436,13 +451,12 @@
     </div>
 
 
-    {{-- RIWAYAT --}}
+    {{-- RIWAYAT BACKUP --}}
     <div class="history-card">
 
         <h2 class="history-title">
-            Riwayat backup & restore
+            Riwayat Backup
         </h2>
-
 
         <div class="table-wrapper">
 
@@ -451,82 +465,72 @@
                 <thead>
 
                     <tr>
-
-                        <th>
-                            WAKTU
-                        </th>
-
-                        <th>
-                            JENIS
-                        </th>
-
-                        <th>
-                            NAMA BERKAS
-                        </th>
-
-                        <th>
-                            DIJALANKAN OLEH
-                        </th>
-
-                        <th>
-                            STATUS
-                        </th>
-
-                        <th>
-                            AKSI
-                        </th>
-
+                        <th>NO</th>
+                        <th>WAKTU</th>
+                        <th>NAMA BERKAS</th>
+                        <th>UKURAN</th>
+                        <th>STATUS</th>
+                        <th>AKSI</th>
                     </tr>
 
                 </thead>
 
-
                 <tbody>
 
-                    @forelse($riwayat ?? [] as $item)
+                    @forelse($files as $index => $file)
 
                         <tr>
 
                             <td>
-                                {{ $item->created_at?->format('d M Y, H.i') ?? '-' }}
+                                {{ $index + 1 }}
                             </td>
 
                             <td>
-                                {{ ucfirst($item->jenis ?? '-') }}
+                                {{ date('d M Y, H:i', $file->getMTime()) }}
                             </td>
 
                             <td>
-                                {{ $item->nama_berkas ?? '-' }}
+                                {{ $file->getFilename() }}
                             </td>
 
                             <td>
-                                {{ $item->dijalankan_oleh ?? 'Sistem' }}
+                                {{ number_format($file->getSize() / 1024, 2) }} KB
                             </td>
 
                             <td>
-
                                 <span class="status-success">
-                                    {{ $item->status ?? 'Selesai' }}
+                                    Berhasil
                                 </span>
-
                             </td>
 
                             <td>
 
-                                @if(!empty($item->nama_berkas))
+                                <a
+                                    href="{{ route('admin.backup.download', ['filename' => $file->getFilename()]) }}"
+                                    class="download-button"
+                                >
+                                    ↓ Unduh
+                                </a>
 
-                                    <a
-                                        href="{{ route('admin.backup.download', $item->id ?? 0) }}"
-                                        class="download-button"
+
+                                <form
+                                    action="{{ route('admin.backup.destroy', ['filename' => $file->getFilename()]) }}"
+                                    method="POST"
+                                    style="display:inline;"
+                                >
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="delete-button"
+                                        onclick="return confirm('Apakah Anda yakin ingin menghapus file backup ini?')"
                                     >
-                                        ↓ Unduh
-                                    </a>
+                                        Hapus
+                                    </button>
 
-                                @else
-
-                                    —
-
-                                @endif
+                                </form>
 
                             </td>
 
@@ -540,7 +544,7 @@
                                 colspan="6"
                                 class="empty-history"
                             >
-                                Belum ada riwayat backup dan restore.
+                                Belum ada file backup.
                             </td>
 
                         </tr>
@@ -561,7 +565,8 @@
 <script>
     function showBackupFile(input) {
 
-        const fileName = document.getElementById('backup-file-name');
+        const fileName =
+            document.getElementById('backup-file-name');
 
         if (input.files && input.files.length > 0) {
 
@@ -574,8 +579,7 @@
             fileName.innerHTML =
                 '↑<br>' +
                 'Pilih berkas backup ' +
-                '<small>(.sql / .zip)</small>';
-
+                '<small>(.sql / .txt)</small>';
         }
     }
 </script>

@@ -9,47 +9,79 @@ use App\Models\Kategori;
 class KategoriController extends Controller
 {
     /**
-     * Menampilkan halaman Data Master - Kategori.
+     * Menampilkan daftar kategori.
      */
     public function index()
     {
-        $kategori = Kategori::orderBy('id_kategori', 'desc')->get();
+        $kategoris = Kategori::with('seksi')
+            ->orderBy('id_kategori', 'asc')
+            ->get();
 
-        return view('admin.kategori.index', compact('kategori'));
+        return view('admin.datamaster.index', compact('kategoris'));
     }
 
     /**
-     * Menyimpan kategori baru.
+     * Form tambah kategori.
+     */
+    public function create()
+    {
+        $seksis = \App\Models\Seksi::orderBy(
+            'nama_seksi',
+            'asc'
+        )->get();
+
+        return view(
+            'admin.kategori.create',
+            compact('seksis')
+        );
+    }
+
+    /**
+     * Simpan kategori.
      */
     public function store(Request $request)
     {
         $request->validate([
             'nama_kategori' => 'required|string|max:255',
+            'id_seksi' => 'nullable',
             'deskripsi' => 'nullable|string',
         ]);
 
         Kategori::create([
             'nama_kategori' => $request->nama_kategori,
+            'id_seksi' => $request->id_seksi,
             'deskripsi' => $request->deskripsi,
+            'status' => 'aktif',
         ]);
 
         return redirect()
-            ->route('admin.kategori.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
+            ->route('admin.data-master.index')
+            ->with(
+                'success',
+                'Kategori berhasil ditambahkan.'
+            );
     }
 
     /**
-     * Menampilkan form edit kategori.
+     * Form edit kategori.
      */
     public function edit($id)
     {
         $kategori = Kategori::findOrFail($id);
 
-        return view('admin.kategori.edit', compact('kategori'));
+        $seksis = \App\Models\Seksi::orderBy(
+            'nama_seksi',
+            'asc'
+        )->get();
+
+        return view(
+            'admin.kategori.edit',
+            compact('kategori', 'seksis')
+        );
     }
 
     /**
-     * Memperbarui kategori.
+     * Update kategori.
      */
     public function update(Request $request, $id)
     {
@@ -57,21 +89,49 @@ class KategoriController extends Controller
 
         $request->validate([
             'nama_kategori' => 'required|string|max:255',
+            'id_seksi' => 'nullable',
             'deskripsi' => 'nullable|string',
         ]);
 
         $kategori->update([
             'nama_kategori' => $request->nama_kategori,
+            'id_seksi' => $request->id_seksi,
             'deskripsi' => $request->deskripsi,
         ]);
 
         return redirect()
-            ->route('admin.kategori.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+            ->route('admin.data-master.index')
+            ->with(
+                'success',
+                'Kategori berhasil diperbarui.'
+            );
     }
 
     /**
-     * Menghapus kategori.
+     * Aktif / nonaktif kategori.
+     */
+    public function toggleStatus($id)
+    {
+        $kategori = Kategori::findOrFail($id);
+
+        if ($kategori->status === 'aktif') {
+            $kategori->status = 'nonaktif';
+        } else {
+            $kategori->status = 'aktif';
+        }
+
+        $kategori->save();
+
+        return redirect()
+            ->route('admin.data-master.index')
+            ->with(
+                'success',
+                'Status kategori berhasil diperbarui.'
+            );
+    }
+
+    /**
+     * Hapus kategori.
      */
     public function destroy($id)
     {
@@ -80,7 +140,10 @@ class KategoriController extends Controller
         $kategori->delete();
 
         return redirect()
-            ->route('admin.kategori.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+            ->route('admin.data-master.index')
+            ->with(
+                'success',
+                'Kategori berhasil dihapus.'
+            );
     }
 }

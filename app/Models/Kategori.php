@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Kategori extends Model
 {
-    protected $table = 'kategori';
+    protected $table = 'kategoris';
 
     protected $primaryKey = 'id_kategori';
 
@@ -16,6 +16,17 @@ class Kategori extends Model
 
     protected $fillable = [
         'nama_kategori',
+        'id_seksi',
         'deskripsi',
+        'status',
     ];
+
+    public function seksi()
+    {
+        return $this->belongsTo(
+            Seksi::class,
+            'id_seksi',
+            'id_seksi'
+        );
+    }
 }

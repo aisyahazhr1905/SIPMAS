@@ -55,6 +55,11 @@
             overflow: hidden;
         }
 
+
+        /* =========================
+           PANEL KIRI
+        ========================== */
+
         .left-panel {
 
             background:
@@ -155,6 +160,11 @@
             color: #d5e3ee;
         }
 
+
+        /* =========================
+           PANEL KANAN
+        ========================== */
+
         .right-panel {
 
             background: #f4f7fb;
@@ -175,6 +185,11 @@
                 rgba(20, 45, 70, 0.08);
         }
 
+
+        /* =========================
+           HEADER
+        ========================== */
+
         .header {
 
             margin-bottom: 18px;
@@ -194,7 +209,14 @@
             font-size: 9px;
 
             color: #8a97a3;
+
+            line-height: 1.5;
         }
+
+
+        /* =========================
+           ERROR
+        ========================== */
 
         .error {
 
@@ -209,7 +231,14 @@
             margin-bottom: 13px;
 
             font-size: 9px;
+
+            line-height: 1.5;
         }
+
+
+        /* =========================
+           FORM
+        ========================== */
 
         .form-grid {
 
@@ -292,6 +321,35 @@
             margin-top: 4px;
         }
 
+
+        /* =========================
+           ROLE INFO
+        ========================== */
+
+        .role-info {
+
+            background: #eef5fa;
+
+            border-left: 3px solid #1d5687;
+
+            padding: 8px 10px;
+
+            margin-top: -3px;
+
+            margin-bottom: 12px;
+
+            font-size: 8px;
+
+            color: #536575;
+
+            line-height: 1.5;
+        }
+
+
+        /* =========================
+           BUTTON
+        ========================== */
+
         .btn {
 
             width: 100%;
@@ -320,6 +378,11 @@
             background: #16466f;
         }
 
+
+        /* =========================
+           BACK
+        ========================== */
+
         .back {
 
             text-align: center;
@@ -345,6 +408,11 @@
             text-decoration: underline;
         }
 
+
+        /* =========================
+           RESPONSIVE
+        ========================== */
+
         @media (max-width: 750px) {
 
             .wrapper {
@@ -366,6 +434,7 @@
 
                 grid-column: auto;
             }
+
         }
 
     </style>
@@ -380,7 +449,9 @@
     <div class="wrapper">
 
 
-        <!-- PANEL KIRI -->
+        <!-- =========================
+             PANEL KIRI
+        ========================== -->
 
         <div class="left-panel">
 
@@ -410,7 +481,9 @@
                 <h1>
 
                     Buat akun SIPMAS,<br>
+
                     sampaikan pengaduan<br>
+
                     dengan mudah.
 
                 </h1>
@@ -418,9 +491,9 @@
 
                 <p>
 
-                    Pendaftaran ini digunakan oleh masyarakat
-                    untuk membuat akun dan mengakses layanan
-                    pengaduan Kelurahan Sungai Bangek.
+                    Buat akun untuk menggunakan
+                    layanan Sistem Informasi Pengaduan
+                    Masyarakat Kelurahan Sungai Bangek.
 
                 </p>
 
@@ -436,11 +509,14 @@
         </div>
 
 
-        <!-- PANEL KANAN -->
+        <!-- =========================
+             PANEL KANAN
+        ========================== -->
 
         <div class="right-panel">
 
             <div class="card">
+
 
                 <div class="header">
 
@@ -449,7 +525,7 @@
                     </h2>
 
                     <p>
-                        Lengkapi data berikut untuk membuat akun masyarakat.
+                        Lengkapi data berikut untuk membuat akun SIPMAS.
                     </p>
 
                 </div>
@@ -459,7 +535,13 @@
 
                     <div class="error">
 
-                        {{ $errors->first() }}
+                        @foreach ($errors->all() as $error)
+
+                            <div>
+                                {{ $error }}
+                            </div>
+
+                        @endforeach
 
                     </div>
 
@@ -477,7 +559,72 @@
                     <div class="form-grid">
 
 
-                        <!-- NAMA -->
+                        <!-- =========================
+                             ROLE
+                        ========================== -->
+
+                        <div class="form-group full">
+
+                            <label for="role">
+                                Daftar Sebagai *
+                            </label>
+
+                            <select
+                                id="role"
+                                name="role"
+                                required
+                            >
+
+                                <option value="">
+                                    Pilih role
+                                </option>
+
+                                <option
+                                    value="warga"
+                                    {{ old('role') === 'warga' ? 'selected' : '' }}
+                                >
+                                    Masyarakat
+                                </option>
+
+                                <option
+                                    value="petugas"
+                                    {{ old('role') === 'petugas' ? 'selected' : '' }}
+                                >
+                                    Petugas
+                                </option>
+
+                                <option
+                                    value="lurah"
+                                    {{ old('role') === 'lurah' ? 'selected' : '' }}
+                                >
+                                    Pimpinan
+                                </option>
+
+                                <option
+                                    value="admin"
+                                    {{ old('role') === 'admin' ? 'selected' : '' }}
+                                >
+                                    Admin
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- INFO ROLE -->
+
+                        <div
+                            class="role-info full"
+                            id="roleInfo"
+                        >
+                            Pilih role terlebih dahulu.
+                        </div>
+
+
+                        <!-- =========================
+                             NAMA
+                        ========================== -->
 
                         <div class="form-group full">
 
@@ -497,7 +644,9 @@
                         </div>
 
 
-                        <!-- NIK -->
+                        <!-- =========================
+                             NIK
+                        ========================== -->
 
                         <div class="form-group">
 
@@ -523,7 +672,9 @@
                         </div>
 
 
-                        <!-- NO HP -->
+                        <!-- =========================
+                             NO HP
+                        ========================== -->
 
                         <div class="form-group">
 
@@ -543,7 +694,9 @@
                         </div>
 
 
-                        <!-- EMAIL -->
+                        <!-- =========================
+                             EMAIL
+                        ========================== -->
 
                         <div class="form-group full">
 
@@ -556,14 +709,16 @@
                                 id="email"
                                 name="email"
                                 value="{{ old('email') }}"
-                                placeholder="Masukkan email aktif"
+                                placeholder="Masukkan email"
                                 required
                             >
 
                         </div>
 
 
-                        <!-- ALAMAT -->
+                        <!-- =========================
+                             ALAMAT
+                        ========================== -->
 
                         <div class="form-group full">
 
@@ -581,9 +736,14 @@
                         </div>
 
 
-                        <!-- RT RW -->
+                        <!-- =========================
+                             RT / RW
+                        ========================== -->
 
-                        <div class="form-group full">
+                        <div
+                            class="form-group full"
+                            id="rtRwGroup"
+                        >
 
                             <label for="id_rt_rw">
                                 RT / RW *
@@ -592,7 +752,6 @@
                             <select
                                 id="id_rt_rw"
                                 name="id_rt_rw"
-                                required
                             >
 
                                 <option value="">
@@ -610,22 +769,22 @@
                                         /
                                         RW {{ $item->no_rw }}
 
-                                        @if (!empty($item->nama_ketua))
-
-                                            - {{ $item->nama_ketua }}
-
-                                        @endif
-
                                     </option>
 
                                 @endforeach
 
                             </select>
 
+                            <div class="hint">
+                                RT/RW wajib dipilih untuk Masyarakat.
+                            </div>
+
                         </div>
 
 
-                        <!-- PASSWORD -->
+                        <!-- =========================
+                             PASSWORD
+                        ========================== -->
 
                         <div class="form-group">
 
@@ -644,7 +803,9 @@
                         </div>
 
 
-                        <!-- KONFIRMASI PASSWORD -->
+                        <!-- =========================
+                             KONFIRMASI PASSWORD
+                        ========================== -->
 
                         <div class="form-group">
 
@@ -662,6 +823,7 @@
 
                         </div>
 
+
                     </div>
 
 
@@ -671,6 +833,7 @@
                     >
                         Daftar Sekarang
                     </button>
+
 
                 </form>
 
@@ -685,6 +848,7 @@
 
                 </div>
 
+
             </div>
 
         </div>
@@ -692,6 +856,138 @@
     </div>
 
 </div>
+
+
+<script>
+
+    const roleSelect =
+        document.getElementById('role');
+
+    const rtRwGroup =
+        document.getElementById('rtRwGroup');
+
+    const rtRwSelect =
+        document.getElementById('id_rt_rw');
+
+    const roleInfo =
+        document.getElementById('roleInfo');
+
+
+    function updateRoleForm() {
+
+        const role =
+            roleSelect.value;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MASYARAKAT
+        |--------------------------------------------------------------------------
+        */
+
+        if (role === 'warga') {
+
+            rtRwGroup.style.display = 'block';
+
+            rtRwSelect.required = true;
+
+            roleInfo.innerHTML =
+                'Akun Masyarakat membutuhkan data RT/RW untuk wilayah tempat tinggal.';
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PETUGAS
+        |--------------------------------------------------------------------------
+        */
+
+        if (role === 'petugas') {
+
+            rtRwGroup.style.display = 'none';
+
+            rtRwSelect.required = false;
+
+            rtRwSelect.value = '';
+
+            roleInfo.innerHTML =
+                'Akun Petugas tidak membutuhkan data RT/RW.';
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PIMPINAN
+        |--------------------------------------------------------------------------
+        */
+
+        if (role === 'lurah') {
+
+            rtRwGroup.style.display = 'none';
+
+            rtRwSelect.required = false;
+
+            rtRwSelect.value = '';
+
+            roleInfo.innerHTML =
+                'Akun Pimpinan tidak membutuhkan data RT/RW.';
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        if (role === 'admin') {
+
+            rtRwGroup.style.display = 'none';
+
+            rtRwSelect.required = false;
+
+            rtRwSelect.value = '';
+
+            roleInfo.innerHTML =
+                'Akun Admin tidak membutuhkan data RT/RW.';
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BELUM MEMILIH ROLE
+        |--------------------------------------------------------------------------
+        */
+
+        rtRwGroup.style.display = 'none';
+
+        rtRwSelect.required = false;
+
+        rtRwSelect.value = '';
+
+        roleInfo.innerHTML =
+            'Pilih role terlebih dahulu.';
+
+    }
+
+
+    roleSelect.addEventListener(
+        'change',
+        updateRoleForm
+    );
+
+
+    updateRoleForm();
+
+</script>
 
 </body>
 

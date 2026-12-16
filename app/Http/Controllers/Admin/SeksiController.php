@@ -8,23 +8,40 @@ use Illuminate\Http\Request;
 
 class SeksiController extends Controller
 {
+    /**
+     * Menampilkan daftar data seksi.
+     */
     public function index()
     {
-        $seksi = Seksi::latest('id_seksi')->get();
+        $seksi = Seksi::orderBy('id_seksi', 'asc')->get();
 
         return view('admin.seksi.index', compact('seksi'));
     }
 
+
+    /**
+     * Menampilkan halaman tambah data seksi.
+     */
     public function create()
     {
         return view('admin.seksi.create');
     }
 
+
+    /**
+     * Menyimpan data seksi baru.
+     */
     public function store(Request $request)
     {
         $request->validate([
-            'nama_seksi' => 'required|string|max:100',
-            'penanggung_jawab' => 'required|string|max:100',
+            'nama_seksi' => 'required|string|max:255',
+            'penanggung_jawab' => 'required|string|max:255',
+        ], [
+            'nama_seksi.required' => 'Nama seksi wajib diisi.',
+            'nama_seksi.max' => 'Nama seksi maksimal 255 karakter.',
+
+            'penanggung_jawab.required' => 'Penanggung jawab wajib diisi.',
+            'penanggung_jawab.max' => 'Penanggung jawab maksimal 255 karakter.',
         ]);
 
         Seksi::create([
@@ -37,21 +54,35 @@ class SeksiController extends Controller
             ->with('success', 'Data seksi berhasil ditambahkan.');
     }
 
-    public function edit($id)
+
+    /**
+     * Menampilkan halaman edit data seksi.
+     */
+    public function edit($id_seksi)
     {
-        $seksi = Seksi::findOrFail($id);
+        $seksi = Seksi::where('id_seksi', $id_seksi)->firstOrFail();
 
         return view('admin.seksi.edit', compact('seksi'));
     }
 
-    public function update(Request $request, $id)
+
+    /**
+     * Memperbarui data seksi.
+     */
+    public function update(Request $request, $id_seksi)
     {
         $request->validate([
-            'nama_seksi' => 'required|string|max:100',
-            'penanggung_jawab' => 'required|string|max:100',
+            'nama_seksi' => 'required|string|max:255',
+            'penanggung_jawab' => 'required|string|max:255',
+        ], [
+            'nama_seksi.required' => 'Nama seksi wajib diisi.',
+            'nama_seksi.max' => 'Nama seksi maksimal 255 karakter.',
+
+            'penanggung_jawab.required' => 'Penanggung jawab wajib diisi.',
+            'penanggung_jawab.max' => 'Penanggung jawab maksimal 255 karakter.',
         ]);
 
-        $seksi = Seksi::findOrFail($id);
+        $seksi = Seksi::where('id_seksi', $id_seksi)->firstOrFail();
 
         $seksi->update([
             'nama_seksi' => $request->nama_seksi,
@@ -63,9 +94,12 @@ class SeksiController extends Controller
             ->with('success', 'Data seksi berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    /**
+     * Menghapus data seksi.
+     */
+    public function destroy($id_seksi)
     {
-        $seksi = Seksi::findOrFail($id);
+        $seksi = Seksi::where('id_seksi', $id_seksi)->firstOrFail();
 
         $seksi->delete();
 

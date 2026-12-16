@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -16,10 +15,12 @@ use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\RtRwController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\SeksiController;
+use App\Http\Controllers\Admin\ProfilController;
 
 // PETUGAS CONTROLLERS
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\PengaduanController;
+use App\Http\Controllers\Petugas\LaporanController;
 
 // WARGA CONTROLLERS
 use App\Http\Controllers\Warga\DashboardController as WargaDashboardController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Warga\PengaduanController as WargaPengaduanController;
 use App\Http\Controllers\Warga\NotifikasiController as WargaNotifikasiController;
 use App\Http\Controllers\Warga\PenilaianController as WargaPenilaianController;
 use App\Http\Controllers\Warga\ProfilController as WargaProfilController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -42,7 +44,6 @@ Route::get('/', function (Request $request) {
     $hasilLacak = null;
     $tiketDicari = $request->query('tiket');
 
-    // Periksa keberadaan tabel pengaduan
     if (class_exists(Pengaduan::class)) {
 
         $namaTabel = (new Pengaduan)->getTable();
@@ -57,6 +58,7 @@ Route::get('/', function (Request $request) {
             )->count();
 
             if ($tiketDicari) {
+
                 $hasilLacak = Pengaduan::where(
                     'nomor_tiket',
                     $tiketDicari
@@ -90,15 +92,14 @@ Route::get('/kontak', function () {
 /*
 |--------------------------------------------------------------------------
 | AUTHENTICATION
-| LOGIN, REGISTER, LUPA PASSWORD & LOGOUT
 |--------------------------------------------------------------------------
 */
 
+// LOGIN
 Route::get(
     '/login',
     [AuthController::class, 'showLogin']
 )->name('login');
-
 
 Route::post(
     '/login',
@@ -106,17 +107,11 @@ Route::post(
 )->name('login.process');
 
 
-/*
-|--------------------------------------------------------------------------
-| LUPA KATA SANDI
-|--------------------------------------------------------------------------
-*/
-
+// LUPA KATA SANDI
 Route::get(
     '/lupa-kata-sandi',
     [AuthController::class, 'showForgotPassword']
 )->name('password.request');
-
 
 Route::post(
     '/lupa-kata-sandi',
@@ -124,17 +119,11 @@ Route::post(
 )->name('password.update');
 
 
-/*
-|--------------------------------------------------------------------------
-| PENDAFTARAN WARGA
-|--------------------------------------------------------------------------
-*/
-
+// PENDAFTARAN WARGA
 Route::get(
     '/daftar',
     [AuthController::class, 'showRegister']
 )->name('register');
-
 
 Route::post(
     '/daftar',
@@ -142,16 +131,12 @@ Route::post(
 )->name('register.store');
 
 
-/*
-|--------------------------------------------------------------------------
-| LOGOUT
-|--------------------------------------------------------------------------
-*/
-
+// LOGOUT
 Route::post(
     '/logout',
     [AuthController::class, 'logout']
 )->name('logout');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -181,21 +166,26 @@ Route::prefix('warga')
             [WargaPengaduanController::class, 'store']
         )->name('warga.pengaduan.store');
 
+
         // PENGADUAN SAYA
         Route::get(
             '/pengaduan',
             [WargaPengaduanController::class, 'index']
         )->name('warga.pengaduan.index');
 
-       // PENILAIAN PENGADUAN
-        Route::get('/pengaduan/{id}/penilaian', 
-            [WargaPenilaianController::class, 'create'])
-        ->name('warga.penilaian.create');
 
-        Route::post('/pengaduan/{id}/penilaian', 
-            [WargaPenilaianController::class, 'store'])
-        ->name('warga.penilaian.store');
-        
+        // PENILAIAN PENGADUAN
+        Route::get(
+            '/pengaduan/{id}/penilaian',
+            [WargaPenilaianController::class, 'create']
+        )->name('warga.penilaian.create');
+
+        Route::post(
+            '/pengaduan/{id}/penilaian',
+            [WargaPenilaianController::class, 'store']
+        )->name('warga.penilaian.store');
+
+
         // DETAIL PENGADUAN
         Route::get(
             '/pengaduan/{id}',
@@ -219,20 +209,25 @@ Route::prefix('warga')
             [WargaNotifikasiController::class, 'baca']
         )->name('warga.notifikasi.baca');
 
-        //PROFIL WARGA
-        Route::get('/profil', 
-            [WargaProfilController::class, 'index'])
-        ->name('warga.profil.index');
 
-        Route::put('/profil', 
-            [WargaProfilController::class, 'update'])
-        ->name('warga.profil.update');
+        // PROFIL WARGA
+        Route::get(
+            '/profil',
+            [WargaProfilController::class, 'index']
+        )->name('warga.profil.index');
 
-        Route::put('/profil/password', 
-            [WargaProfilController::class, 'updatePassword'])
-        ->name('warga.profil.password');
+        Route::put(
+            '/profil',
+            [WargaProfilController::class, 'update']
+        )->name('warga.profil.update');
+
+        Route::put(
+            '/profil/password',
+            [WargaProfilController::class, 'updatePassword']
+        )->name('warga.profil.password');
 
     });
+
 
 /*
 |--------------------------------------------------------------------------
@@ -349,8 +344,13 @@ Route::prefix('petugas')
         // LAPORAN
         Route::get(
             '/laporan',
-            [PengaduanController::class, 'laporan']
+            [LaporanController::class, 'index']
         )->name('petugas.pengaduan.laporan');
+
+        Route::get(
+            '/laporan/export',
+            [LaporanController::class, 'export']
+        )->name('petugas.laporan.export');
 
 
         // NOTIFIKASI
@@ -360,20 +360,21 @@ Route::prefix('petugas')
         )->name('petugas.notifikasi.index');
 
 
-        // TANDAI SEMUA NOTIFIKASI SUDAH DIBACA
+        // TANDAI SEMUA NOTIFIKASI
         Route::post(
             '/notifikasi/baca-semua',
             [PengaduanController::class, 'bacaSemuaNotifikasi']
         )->name('petugas.notifikasi.baca.semua');
 
 
-        // TANDAI SATU NOTIFIKASI SUDAH DIBACA
+        // TANDAI SATU NOTIFIKASI
         Route::post(
             '/notifikasi/{id}/baca',
             [PengaduanController::class, 'bacaNotifikasi']
         )->name('petugas.notifikasi.baca');
 
     });
+
 
 
 /*
@@ -387,153 +388,238 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        // DASHBOARD ADMIN
-        Route::get('/dashboard', function () {
-            return redirect()->route('admin.pengguna.index');
-        })->name('dashboard');
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/dashboard', function () {
+        return redirect()->route('admin.pengguna.index');
+    })->name('dashboard');
 
 
-        // DATA MASTER
-        Route::get(
-            '/data-master',
-            [DataMasterController::class, 'index']
-        )->name('data-master.index');
+    /*
+    |--------------------------------------------------------------------------
+    | DATA MASTER
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/data-master',
+        [DataMasterController::class, 'index']
+    )->name('data-master.index');
 
 
-        // PENGGUNA
-        Route::get(
-            '/pengguna',
-            [PenggunaController::class, 'index']
-        )->name('pengguna.index');
+    /*
+    |--------------------------------------------------------------------------
+    | KATEGORI
+    |--------------------------------------------------------------------------
+    */
 
-        Route::get(
-            '/pengguna/create',
-            [PenggunaController::class, 'create']
-        )->name('pengguna.create');
+    Route::get(
+        '/kategori',
+        [KategoriController::class, 'index']
+    )->name('kategori.index');
 
-        Route::post(
-            '/pengguna',
-            [PenggunaController::class, 'store']
-        )->name('pengguna.store');
+    Route::get(
+        '/kategori/create',
+        [KategoriController::class, 'create']
+    )->name('kategori.create');
 
-        Route::get(
-            '/pengguna/{id}/edit',
-            [PenggunaController::class, 'edit']
-        )->name('pengguna.edit');
+    Route::post(
+        '/kategori',
+        [KategoriController::class, 'store']
+    )->name('kategori.store');
 
-        Route::put(
-            '/pengguna/{id}',
-            [PenggunaController::class, 'update']
-        )->name('pengguna.update');
+    Route::get(
+        '/kategori/{id}/edit',
+        [KategoriController::class, 'edit']
+    )->name('kategori.edit');
 
-        Route::post(
-            '/pengguna/{id}/reset-password',
-            [PenggunaController::class, 'resetPassword']
-        )->name('pengguna.reset-password');
+    Route::put(
+        '/kategori/{id}',
+        [KategoriController::class, 'update']
+    )->name('kategori.update');
 
-        Route::post(
-            '/pengguna/{id}/toggle-status',
-            [PenggunaController::class, 'toggleStatus']
-        )->name('pengguna.toggle-status');
+    Route::patch(
+        '/kategori/{id}/toggle-status',
+        [KategoriController::class, 'toggleStatus']
+    )->name('kategori.toggle-status');
 
-        Route::delete(
-            '/pengguna/{id}',
-            [PenggunaController::class, 'destroy']
-        )->name('pengguna.destroy');
-
-
-        // KATEGORI
-        Route::resource(
-            'kategori',
-            KategoriController::class
-        );
+    Route::delete(
+        '/kategori/{id}',
+        [KategoriController::class, 'destroy']
+    )->name('kategori.destroy');
 
 
-        // RT / RW
-        Route::get(
-            '/rt-rw',
-            [RtRwController::class, 'index']
-        )->name('rt_rw.index');
+    /*
+    |--------------------------------------------------------------------------
+    | PENGGUNA
+    |--------------------------------------------------------------------------
+    */
 
-        Route::get(
-            '/rt-rw/create',
-            [RtRwController::class, 'create']
-        )->name('rt_rw.create');
+    Route::get(
+        '/pengguna',
+        [PenggunaController::class, 'index']
+    )->name('pengguna.index');
 
-        Route::post(
-            '/rt-rw',
-            [RtRwController::class, 'store']
-        )->name('rt_rw.store');
+    Route::get(
+        '/pengguna/create',
+        [PenggunaController::class, 'create']
+    )->name('pengguna.create');
 
-        Route::get(
-            '/rt-rw/{id}/edit',
-            [RtRwController::class, 'edit']
-        )->name('rt_rw.edit');
+    Route::post(
+        '/pengguna',
+        [PenggunaController::class, 'store']
+    )->name('pengguna.store');
 
-        Route::put(
-            '/rt-rw/{id}',
-            [RtRwController::class, 'update']
-        )->name('rt_rw.update');
+    Route::get(
+        '/pengguna/{id}/edit',
+        [PenggunaController::class, 'edit']
+    )->name('pengguna.edit');
 
-        Route::delete(
-            '/rt-rw/{id}',
-            [RtRwController::class, 'destroy']
-        )->name('rt_rw.destroy');
+    Route::put(
+        '/pengguna/{id}',
+        [PenggunaController::class, 'update']
+    )->name('pengguna.update');
 
+    Route::post(
+        '/pengguna/{id}/reset-password',
+        [PenggunaController::class, 'resetPassword']
+    )->name('pengguna.reset-password');
 
-        // SEKSI
-        Route::get(
-            '/seksi',
-            [SeksiController::class, 'index']
-        )->name('seksi.index');
+    Route::post(
+        '/pengguna/{id}/toggle-status',
+        [PenggunaController::class, 'toggleStatus']
+    )->name('pengguna.toggle-status');
 
-
-        // PROFIL ADMIN
-        Route::get('/profil', function () {
-            return view('admin.profil.index');
-        })->name('profil.index');
-
-
-        // BACKUP
-        Route::get(
-            '/backup',
-            [BackupController::class, 'index']
-        )->name('backup.index');
-
-        Route::post(
-            '/backup',
-            [BackupController::class, 'backup']
-        )->name('backup.create');
-
-        // Route backup alternatif dari versi lokal
-        Route::post(
-            '/backup/create',
-            [BackupController::class, 'create']
-        )->name('backup.create.alternative');
+    Route::delete(
+        '/pengguna/{id}',
+        [PenggunaController::class, 'destroy']
+    )->name('pengguna.destroy');
 
 
-        // DOWNLOAD BACKUP
-        Route::get(
-            '/backup/download/{filename}',
-            [BackupController::class, 'download']
-        )->name('backup.download');
+    /*
+    |--------------------------------------------------------------------------
+    | RT / RW
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/rt-rw',
+        [RtRwController::class, 'index']
+    )->name('rt_rw.index');
+
+    Route::get(
+        '/rt-rw/create',
+        [RtRwController::class, 'create']
+    )->name('rt_rw.create');
+
+    Route::post(
+        '/rt-rw',
+        [RtRwController::class, 'store']
+    )->name('rt_rw.store');
+
+    Route::get(
+        '/rt-rw/{id}/edit',
+        [RtRwController::class, 'edit']
+    )->name('rt_rw.edit');
+
+    Route::put(
+        '/rt-rw/{id}',
+        [RtRwController::class, 'update']
+    )->name('rt_rw.update');
+
+    Route::delete(
+        '/rt-rw/{id}',
+        [RtRwController::class, 'destroy']
+    )->name('rt_rw.destroy');
 
 
-        // RESTORE BACKUP
-        Route::post(
-            '/backup/restore',
-            [BackupController::class, 'restore']
-        )->name('backup.restore');
+    /*
+    |--------------------------------------------------------------------------
+    | SEKSI PENANGGUNG JAWAB
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/seksi',
+        [SeksiController::class, 'index']
+    )->name('seksi.index');
+
+    Route::get(
+        '/seksi/create',
+        [SeksiController::class, 'create']
+    )->name('seksi.create');
+
+    Route::post(
+        '/seksi',
+        [SeksiController::class, 'store']
+    )->name('seksi.store');
+
+    Route::get(
+        '/seksi/{seksi}/edit',
+        [SeksiController::class, 'edit']
+    )->name('seksi.edit');
+
+    Route::put(
+        '/seksi/{seksi}',
+        [SeksiController::class, 'update']
+    )->name('seksi.update');
+
+    Route::delete(
+        '/seksi/{seksi}',
+        [SeksiController::class, 'destroy']
+    )->name('seksi.destroy');
 
 
-        // HAPUS BACKUP
-        Route::delete(
-            '/backup/{filename}',
-            [BackupController::class, 'destroy']
-        )->name('backup.destroy');
+    /*
+    |--------------------------------------------------------------------------
+    | PROFIL ADMIN
+    |--------------------------------------------------------------------------
+    */
 
-    });
+    Route::get('/profil', [ProfilController::class, 'index'])
+        ->name('profil.index');
 
+    Route::put('/profil', [ProfilController::class, 'update'])
+        ->name('profil.update');
+
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
+        ->name('profil.password');
+
+    /*
+    |--------------------------------------------------------------------------
+    | BACKUP & RESTORE
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/backup',
+        [BackupController::class, 'index']
+    )->name('backup.index');
+
+    Route::post(
+        '/backup',
+        [BackupController::class, 'backup']
+    )->name('backup.create');
+
+    Route::get(
+        '/backup/download/{filename}',
+        [BackupController::class, 'download']
+    )->name('backup.download');
+
+    Route::post(
+        '/backup/restore',
+        [BackupController::class, 'restore']
+    )->name('backup.restore');
+
+    Route::delete(
+        '/backup/{filename}',
+        [BackupController::class, 'destroy']
+    )->name('backup.destroy');
+});
 
 /*
 |--------------------------------------------------------------------------

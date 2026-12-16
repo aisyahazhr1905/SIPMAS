@@ -5,9 +5,22 @@ namespace App\Http\Controllers\Petugas;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class PengaduanController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | HELPER ID PETUGAS
+    |--------------------------------------------------------------------------
+    */
+
+    private function petugasId(): int
+    {
+        return (int) Auth::id();
+    }
+
+
     /*
     |--------------------------------------------------------------------------
     | PENGADUAN MASUK
@@ -63,7 +76,6 @@ class PengaduanController extends Controller
         if ($request->filled('status')) {
             $status = $request->status;
 
-            // Diterima di tampilan = diajukan di database
             if ($status === 'diterima') {
                 $query->where(
                     'pengaduan.status',
@@ -81,22 +93,12 @@ class PengaduanController extends Controller
             ->orderByDesc('pengaduan.created_at')
             ->get();
 
-        /*
-        |--------------------------------------------------------------------------
-        | KATEGORI
-        |--------------------------------------------------------------------------
-        */
-
+        // Kategori
         $kategori = DB::table('kategori')
             ->orderBy('nama_kategori')
             ->get();
 
-        /*
-        |--------------------------------------------------------------------------
-        | JUMLAH DATA UNTUK TAB
-        |--------------------------------------------------------------------------
-        */
-
+        // Jumlah data untuk tab
         $jumlahSemua = DB::table('pengaduan')
             ->count();
 
@@ -368,7 +370,6 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
-
         $request->validate([
             'hasil_verifikasi' => [
                 'required',
@@ -478,7 +479,6 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
-
         $request->validate([
             'alasan' => [
                 'required',
@@ -590,7 +590,6 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
-
         $request->validate([
             'prioritas' => [
                 'required',
@@ -651,7 +650,7 @@ class PengaduanController extends Controller
                         $id,
 
                     'id_petugas' =>
-                        auth()->user()->id_pengguna,
+                        $this->petugasId(),
 
                     'id_rt_rw' =>
                         $request->id_rt_rw,
@@ -734,7 +733,6 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
-
         $request->validate([
             'status' => [
                 'required',
@@ -793,7 +791,7 @@ class PengaduanController extends Controller
                         $id,
 
                     'id_petugas' =>
-                        auth()->user()->id_pengguna,
+                        $this->petugasId(),
 
                     'isi_tanggapan' =>
                         $request->isi_tanggapan,
@@ -931,7 +929,7 @@ class PengaduanController extends Controller
                         $validated['id_pelapor'],
 
                     'id_petugas_input' =>
-                        auth()->user()->id_pengguna,
+                        $this->petugasId(),
 
                     'id_kategori' =>
                         $validated['id_kategori'],
@@ -948,8 +946,6 @@ class PengaduanController extends Controller
                     'sumber_pengaduan' =>
                         $validated['sumber_pengaduan'],
 
-                    // Status database:
-                    // diajukan = Diterima di tampilan
                     'status' =>
                         'diajukan',
 
@@ -1051,7 +1047,6 @@ class PengaduanController extends Controller
         Request $request,
         $id
     ) {
-
         $validated = $request->validate([
             'id_pelapor' => [
                 'required',
@@ -1297,7 +1292,7 @@ class PengaduanController extends Controller
             )
             ->where(
                 'notifikasi.id_penerima',
-                auth()->user()->id_pengguna
+                $this->petugasId()
             )
             ->select(
                 'notifikasi.*',
@@ -1327,7 +1322,7 @@ class PengaduanController extends Controller
         DB::table('notifikasi')
             ->where(
                 'id_penerima',
-                auth()->user()->id_pengguna
+                $this->petugasId()
             )
             ->update([
                 'status_baca' =>
@@ -1360,7 +1355,7 @@ class PengaduanController extends Controller
             )
             ->where(
                 'id_penerima',
-                auth()->user()->id_pengguna
+                $this->petugasId()
             )
             ->update([
                 'status_baca' =>
@@ -1434,14 +1429,13 @@ class PengaduanController extends Controller
         $status,
         $keterangan = null
     ) {
-
         DB::table('riwayat_status')
             ->insert([
                 'id_pengaduan' =>
                     $idPengaduan,
 
                 'id_petugas' =>
-                    auth()->user()->id_pengguna,
+                    $this->petugasId(),
 
                 'status' =>
                     $status,
@@ -1472,7 +1466,6 @@ class PengaduanController extends Controller
         $jenis,
         $pesan
     ) {
-
         $pengaduan =
             DB::table('pengaduan')
                 ->where(

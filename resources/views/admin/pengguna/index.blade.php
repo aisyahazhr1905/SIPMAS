@@ -1,925 +1,566 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Pengguna & Hak Akses')
-
-@section('breadcrumb', 'Kelola Pengguna & Hak Akses')
+@section('title', 'Kelola Pengguna')
 
 @section('content')
 
 <style>
+    .pengguna-page {
+        padding: 10px 8px 30px;
+    }
+
     .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 18px;
-        gap: 20px;
+        margin-bottom: 22px;
     }
 
-    .page-header h1 {
-        margin: 0;
-        color: #1f344d;
-        font-size: 30px;
-        font-weight: 800;
+    .breadcrumb-custom {
+        font-size: 14px;
+        color: #6c757d;
+        margin-bottom: 6px;
     }
 
-    .page-header p {
-        margin: 5px 0 0;
-        color: #6d8298;
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #173f63;
+        margin-bottom: 4px;
+    }
+
+    .page-description {
         font-size: 15px;
-    }
-
-    .btn-primary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        background: #2f6fa8;
-        color: white;
-        border: none;
-        border-radius: 9px;
-        padding: 12px 18px;
-        font-size: 14px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .btn-primary:hover {
-        background: #245b8d;
-    }
-
-    .filter-box {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 14px;
-    }
-
-    .search-input {
-        flex: 1;
-        height: 46px;
-        border: 1px solid #cbd8e5;
-        border-radius: 9px;
-        padding: 0 15px;
-        font-size: 14px;
-        color: #24384d;
-        background: #fff;
-        outline: none;
-    }
-
-    .search-input:focus {
-        border-color: #2f6fa8;
-        box-shadow: 0 0 0 3px rgba(47, 111, 168, .10);
-    }
-
-    .role-filter {
-        width: 180px;
-        height: 46px;
-        border: 1px solid #cbd8e5;
-        border-radius: 9px;
-        padding: 0 13px;
-        background: white;
-        color: #24384d;
-        font-size: 14px;
-        outline: none;
-    }
-
-    .table-card {
-        background: white;
-        border: 1px solid #d7e1eb;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .user-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .user-table thead {
-        background: #f4f7fa;
-    }
-
-    .user-table th {
-        text-align: left;
-        padding: 13px 15px;
-        color: #71859a;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: .7px;
-        border-bottom: 1px solid #dce5ed;
-    }
-
-    .user-table td {
-        padding: 12px 15px;
-        border-bottom: 1px solid #e4ebf1;
-        color: #30465d;
-        font-size: 14px;
-        vertical-align: middle;
-    }
-
-    .user-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .user-table tbody tr:hover {
-        background: #fafcfe;
-    }
-
-    .user-name {
-        font-weight: 700;
-        color: #243b53;
-    }
-
-    .user-phone {
-        display: block;
-        margin-top: 3px;
-        color: #8294a7;
-        font-size: 12px;
-    }
-
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 5px 11px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    .badge-admin {
-        background: #eadcf9;
-        color: #713db3;
-    }
-
-    .badge-petugas {
-        background: #dcecff;
-        color: #2465a0;
-    }
-
-    .badge-lurah {
-        background: #fff0d0;
-        color: #a66a00;
-    }
-
-    .badge-warga {
-        background: #dff3e8;
-        color: #19804a;
-    }
-
-    .badge-aktif {
-        background: #dff3e8;
-        color: #19804a;
-    }
-
-    .badge-nonaktif {
-        background: #f8dddd;
-        color: #bd4646;
-    }
-
-    .action-group {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-
-    .btn-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 36px;
-        padding: 7px 13px;
-        border-radius: 8px;
-        border: 1px solid transparent;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .btn-edit {
-        background: white;
-        color: #245b8d;
-        border-color: #b9cde0;
-    }
-
-    .btn-edit:hover {
-        background: #f1f6fa;
-    }
-
-    .btn-reset {
-        background: #e8eef4;
-        color: #245b8d;
-    }
-
-    .btn-reset:hover {
-        background: #dce6ef;
-    }
-
-    .btn-disable {
-        background: #e8eef4;
-        color: #245b8d;
-    }
-
-    .btn-disable:hover {
-        background: #dce6ef;
-    }
-
-    .btn-enable {
-        background: #15965f;
-        color: white;
-    }
-
-    .btn-enable:hover {
-        background: #117d4f;
-    }
-
-    .table-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 15px;
-        border-top: 1px solid #e4ebf1;
-        color: #7890a5;
-        font-size: 13px;
-    }
-
-    .pagination-wrapper {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 12px;
-    }
-
-    .pagination-wrapper nav {
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .alert {
-        padding: 12px 16px;
-        border-radius: 9px;
-        margin-bottom: 18px;
-        font-size: 14px;
-    }
-
-    .alert-success {
-        background: #e2f5e9;
-        color: #197344;
-        border: 1px solid #c4e8d2;
-    }
-
-    .alert-error {
-        background: #fbe4e4;
-        color: #b33c3c;
-        border: 1px solid #f1caca;
-    }
-
-    /* MODAL */
-
-    .modal-overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(20, 43, 65, .62);
-        z-index: 9999;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-    }
-
-    .modal-overlay.show {
-        display: flex;
-    }
-
-    .modal {
-        width: 100%;
-        max-width: 540px;
-        max-height: 90vh;
-        overflow-y: auto;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 20px 60px rgba(0,0,0,.25);
-    }
-
-    .modal-header {
-        padding: 20px 22px 8px;
-    }
-
-    .modal-header h2 {
-        margin: 0;
-        color: #24384d;
-        font-size: 22px;
-        font-weight: 800;
-    }
-
-    .modal-header p {
-        margin: 5px 0 0;
-        color: #75899d;
-        font-size: 13px;
-    }
-
-    .modal-body {
-        padding: 10px 22px 18px;
-    }
-
-    .modal-form-group {
+        color: #6c757d;
         margin-bottom: 15px;
     }
 
-    .modal-form-group label {
-        display: block;
-        margin-bottom: 7px;
-        color: #30445a;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .required {
-        color: #d44747;
-    }
-
-    .modal-input,
-    .modal-select,
-    .modal-textarea {
-        width: 100%;
-        border: 1px solid #cbd8e5;
+    .btn-tambah {
+        background: #2787c5;
+        border: none;
+        color: white;
+        padding: 10px 18px;
         border-radius: 8px;
-        padding: 11px 12px;
+        font-weight: 600;
         font-size: 14px;
-        color: #263b50;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-tambah:hover {
+        background: #176fa8;
+        color: white;
+    }
+
+    .filter-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e4e9ed;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: minmax(250px, 1fr) 230px auto auto;
+        gap: 14px;
+        align-items: end;
+    }
+
+    .form-group-custom label {
+        display: block;
+        font-weight: 600;
+        color: #253f56;
+        font-size: 14px;
+        margin-bottom: 7px;
+    }
+
+    .form-control-custom,
+    .form-select-custom {
+        width: 100%;
+        height: 45px;
+        border: 1px solid #d8dee4;
+        border-radius: 8px;
+        padding: 0 13px;
+        font-size: 14px;
+        color: #34495e;
         background: white;
         outline: none;
-        box-sizing: border-box;
     }
 
-    .modal-input:focus,
-    .modal-select:focus,
-    .modal-textarea:focus {
-        border-color: #2f6fa8;
-        box-shadow: 0 0 0 3px rgba(47,111,168,.10);
+    .form-control-custom:focus,
+    .form-select-custom:focus {
+        border-color: #2787c5;
+        box-shadow: 0 0 0 2px rgba(39,135,197,.10);
     }
 
-    .modal-textarea {
-        resize: vertical;
-        min-height: 80px;
-    }
-
-    .modal-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-    }
-
-    .password-info {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        padding: 10px 12px;
-        margin-top: 5px;
-        background: #e6f1ff;
-        border: 1px solid #b7d3f2;
-        border-radius: 8px;
-        color: #2c6097;
-        font-size: 12px;
-        line-height: 1.4;
-    }
-
-    .modal-footer {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 14px 22px 18px;
-        border-top: 1px solid #e5ebf1;
-    }
-
-    .btn-cancel {
+    .btn-cari {
+        height: 45px;
+        padding: 0 20px;
         border: none;
-        background: #e8eef4;
-        color: #315a7d;
         border-radius: 8px;
-        padding: 10px 18px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .btn-save {
-        border: none;
-        background: #2d6497;
+        background: #2787c5;
         color: white;
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 600;
         cursor: pointer;
     }
 
-    .btn-save:hover {
-        background: #24547e;
+    .btn-cari:hover {
+        background: #176fa8;
     }
 
-    @media (max-width: 900px) {
-        .page-header {
-            flex-direction: column;
-        }
+    .btn-reset {
+        height: 45px;
+        padding: 0 20px;
+        border-radius: 8px;
+        background: #f1f4f7;
+        border: 1px solid #dce2e7;
+        color: #34495e;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-        .filter-box {
-            flex-direction: column;
-        }
+    .btn-reset:hover {
+        background: #e5e9ed;
+        color: #34495e;
+    }
 
-        .role-filter {
-            width: 100%;
-        }
+    .data-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e4e9ed;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        overflow: hidden;
+    }
 
-        .table-card {
-            overflow-x: auto;
-        }
+    .data-header {
+        padding: 18px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e5e9ed;
+    }
 
-        .user-table {
-            min-width: 900px;
+    .data-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #173f63;
+        margin: 0 0 3px;
+    }
+
+    .data-subtitle {
+        font-size: 14px;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .total-data {
+        font-size: 15px;
+        color: #34495e;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .pengguna-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .pengguna-table thead th {
+        background: #f4f8fb;
+        color: #304b62;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 12px;
+        padding: 13px 12px;
+        border-bottom: 1px solid #dfe6eb;
+        white-space: nowrap;
+    }
+
+    .pengguna-table tbody td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf0f2;
+        color: #394b59;
+        vertical-align: middle;
+    }
+
+    .pengguna-table tbody tr:hover {
+        background: #fafcfd;
+    }
+
+    .col-no {
+        width: 55px;
+        text-align: center;
+    }
+
+    .col-nama {
+        min-width: 170px;
+    }
+
+    .col-nik {
+        min-width: 135px;
+    }
+
+    .col-hp {
+        min-width: 125px;
+    }
+
+    .col-alamat {
+        min-width: 150px;
+    }
+
+    .col-role {
+        min-width: 90px;
+        text-align: center;
+    }
+
+    .col-status {
+        min-width: 90px;
+        text-align: center;
+    }
+
+    .col-aksi {
+        min-width: 285px;
+    }
+
+    .nama-user {
+        font-weight: 700;
+        color: #173f63;
+        margin-bottom: 3px;
+    }
+
+    .email-user {
+        color: #7a8791;
+        font-size: 12px;
+    }
+
+    .badge-custom {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .badge-admin {
+        background: #fde8e8;
+        color: #c0392b;
+    }
+
+    .badge-lurah {
+        background: #e6f0ff;
+        color: #2765a8;
+    }
+
+    .badge-petugas {
+        background: #fff1d6;
+        color: #a56600;
+    }
+
+    .badge-warga {
+        background: #e4f6ea;
+        color: #25834c;
+    }
+
+    .badge-aktif {
+        background: #dcf6e7;
+        color: #23834a;
+    }
+
+    .badge-nonaktif {
+        background: #fde3e3;
+        color: #c0392b;
+    }
+
+    .aksi-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .btn-aksi {
+        border: none;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .btn-edit {
+        background: #e3f1fb;
+        color: #176da4;
+    }
+
+    .btn-edit:hover {
+        background: #cde7f8;
+        color: #176da4;
+    }
+
+    .btn-reset-password {
+        background: #fff1c9;
+        color: #8a5a00;
+    }
+
+    .btn-reset-password:hover {
+        background: #ffe8a3;
+        color: #8a5a00;
+    }
+
+    .btn-status-off {
+        background: #fde1e1;
+        color: #b82e2e;
+    }
+
+    .btn-status-off:hover {
+        background: #f8cdcd;
+        color: #b82e2e;
+    }
+
+    .btn-status-on {
+        background: #ddf5e6;
+        color: #247c46;
+    }
+
+    .btn-status-on:hover {
+        background: #c9eed7;
+        color: #247c46;
+    }
+
+    .btn-hapus {
+        background: #fde1e5;
+        color: #bd3041;
+    }
+
+    .btn-hapus:hover {
+        background: #f8ccd2;
+        color: #bd3041;
+    }
+
+    .alert-custom {
+        border-radius: 9px;
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    .pagination-wrapper {
+        padding: 16px 20px;
+        display: flex;
+        justify-content: center;
+        border-top: 1px solid #edf0f2;
+    }
+
+    @media (max-width: 1000px) {
+        .filter-grid {
+            grid-template-columns: 1fr 1fr;
         }
     }
 
-    @media (max-width: 600px) {
-        .modal-grid {
+    @media (max-width: 650px) {
+        .filter-grid {
             grid-template-columns: 1fr;
+        }
+
+        .page-title {
+            font-size: 27px;
+        }
+
+        .data-header {
+            align-items: flex-start;
+            gap: 10px;
+            flex-direction: column;
         }
     }
 </style>
 
 
-{{-- ALERT --}}
-@if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-@endif
+<div class="pengguna-page">
 
-@if(session('error'))
-    <div class="alert alert-error">
-        {{ session('error') }}
-    </div>
-@endif
+    {{-- HEADER --}}
+    <div class="page-header">
 
+        <div class="breadcrumb-custom">
+            🏠 &nbsp; Admin &nbsp;›&nbsp; <strong>Kelola Pengguna</strong>
+        </div>
 
-{{-- HEADER --}}
-<div class="page-header">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
 
-    <div>
-        <h1>Kelola Pengguna & Hak Akses</h1>
-        <p>Tambah, ubah, nonaktifkan akun, dan atur peran.</p>
-    </div>
+            <div>
+                <h1 class="page-title">
+                    Kelola Pengguna
+                </h1>
 
-    <button
-        type="button"
-        class="btn-primary"
-        onclick="openTambahPengguna()"
-    >
-        ⊕ Tambah Pengguna
-    </button>
+                <p class="page-description">
+                    Kelola data pengguna dan akun yang terdaftar di sistem SIPMAS.
+                </p>
+            </div>
 
-</div>
-
-
-{{-- SEARCH --}}
-<div class="filter-box">
-
-    <input
-        type="text"
-        id="searchUser"
-        class="search-input"
-        placeholder="⌕  Cari nama atau email..."
-        onkeyup="filterUsers()"
-    >
-
-    <select
-        id="roleFilter"
-        class="role-filter"
-        onchange="filterUsers()"
-    >
-        <option value="">Semua peran</option>
-        <option value="admin">Admin</option>
-        <option value="petugas">Petugas</option>
-        <option value="lurah">Lurah</option>
-        <option value="warga">Warga</option>
-    </select>
-
-</div>
-
-
-{{-- TABLE --}}
-<div class="table-card">
-
-    <table class="user-table">
-
-        <thead>
-            <tr>
-                <th>NAMA</th>
-                <th>EMAIL</th>
-                <th>PERAN</th>
-                <th>STATUS</th>
-                <th>AKSI</th>
-            </tr>
-        </thead>
-
-        <tbody id="userTableBody">
-
-            @forelse($pengguna as $user)
-
-                <tr
-                    class="user-row"
-                    data-name="{{ strtolower($user->nama_lengkap) }}"
-                    data-email="{{ strtolower($user->email) }}"
-                    data-role="{{ strtolower($user->role) }}"
+            <div>
+                <a
+                    href="{{ route('admin.pengguna.create') }}"
+                    class="btn-tambah"
                 >
-
-                    <td>
-                        <div class="user-name">
-                            {{ $user->nama_lengkap }}
-                        </div>
-
-                        @if(!empty($user->no_hp))
-                            <span class="user-phone">
-                                {{ $user->no_hp }}
-                            </span>
-                        @endif
-                    </td>
-
-
-                    <td>
-                        {{ $user->email }}
-                    </td>
-
-
-                    <td>
-
-                        @if($user->role === 'admin')
-
-                            <span class="badge badge-admin">
-                                Admin
-                            </span>
-
-                        @elseif($user->role === 'petugas')
-
-                            <span class="badge badge-petugas">
-                                Petugas
-                            </span>
-
-                        @elseif($user->role === 'lurah')
-
-                            <span class="badge badge-lurah">
-                                Lurah
-                            </span>
-
-                        @else
-
-                            <span class="badge badge-warga">
-                                Warga
-                            </span>
-
-                        @endif
-
-                    </td>
-
-
-                    <td>
-
-                        @if($user->status_akun === 'aktif')
-
-                            <span class="badge badge-aktif">
-                                Aktif
-                            </span>
-
-                        @else
-
-                            <span class="badge badge-nonaktif">
-                                Nonaktif
-                            </span>
-
-                        @endif
-
-                    </td>
-
-
-                    <td>
-
-                        <div class="action-group">
-
-                            {{-- UBAH --}}
-                            <a
-                                href="{{ route('admin.pengguna.edit', $user->id_pengguna) }}"
-                                class="btn-action btn-edit"
-                            >
-                                Ubah
-                            </a>
-
-
-                            {{-- RESET PASSWORD --}}
-                            <form
-                                action="{{ route('admin.pengguna.reset-password', $user->id_pengguna) }}"
-                                method="POST"
-                                onsubmit="return confirm('Yakin ingin mereset password pengguna ini?')"
-                                style="display:inline;"
-                            >
-                                @csrf
-
-                                <button
-                                    type="submit"
-                                    class="btn-action btn-reset"
-                                >
-                                    Reset sandi
-                                </button>
-
-                            </form>
-
-
-                            {{-- AKTIF / NONAKTIF --}}
-                            <form
-                                action="{{ route('admin.pengguna.toggle-status', $user->id_pengguna) }}"
-                                method="POST"
-                                onsubmit="
-                                    return confirm(
-                                        '{{ $user->status_akun === 'aktif'
-                                            ? 'Yakin ingin menonaktifkan akun ini?'
-                                            : 'Yakin ingin mengaktifkan akun ini?' }}'
-                                    )
-                                "
-                                style="display:inline;"
-                            >
-
-                                @csrf
-
-                                @method('PATCH')
-
-                                @if($user->status_akun === 'aktif')
-
-                                    <button
-                                        type="submit"
-                                        class="btn-action btn-disable"
-                                    >
-                                        Nonaktifkan
-                                    </button>
-
-                                @else
-
-                                    <button
-                                        type="submit"
-                                        class="btn-action btn-enable"
-                                    >
-                                        Aktifkan
-                                    </button>
-
-                                @endif
-
-                            </form>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-            @empty
-
-                <tr>
-                    <td
-                        colspan="5"
-                        style="text-align:center; padding:30px; color:#7b8ea1;"
-                    >
-                        Belum ada data pengguna.
-                    </td>
-                </tr>
-
-            @endforelse
-
-        </tbody>
-
-    </table>
-
-
-    <div class="table-footer">
-
-        <span id="totalUsersText">
-            Menampilkan {{ $pengguna->count() }} pengguna
-        </span>
-
-    </div>
-
-</div>
-
-
-{{-- MODAL TAMBAH PENGGUNA --}}
-<div
-    id="modalTambahPengguna"
-    class="modal-overlay"
-    onclick="closeModalOutside(event)"
->
-
-    <div class="modal">
-
-        <div class="modal-header">
-
-            <h2>Tambah Pengguna</h2>
-
-            <p>
-                Akun baru dapat langsung masuk dengan kata sandi sementara.
-            </p>
+                    ＋ &nbsp; Tambah Pengguna
+                </a>
+            </div>
 
         </div>
 
+    </div>
+
+
+    {{-- SUCCESS --}}
+    @if(session('success'))
+
+        <div class="alert alert-success alert-custom">
+            <strong>Berhasil!</strong>
+            {{ session('success') }}
+        </div>
+
+    @endif
+
+
+    {{-- ERROR --}}
+    @if($errors->any())
+
+        <div class="alert alert-danger alert-custom">
+
+            <strong>Terjadi kesalahan:</strong>
+
+            <ul class="mb-0 mt-1">
+
+                @foreach($errors->all() as $error)
+
+                    <li>{{ $error }}</li>
+
+                @endforeach
+
+            </ul>
+
+        </div>
+
+    @endif
+
+
+    {{-- FILTER --}}
+    <div class="filter-card">
 
         <form
-            action="{{ route('admin.pengguna.store') }}"
-            method="POST"
+            action="{{ route('admin.pengguna.index') }}"
+            method="GET"
         >
 
-            @csrf
+            <div class="filter-grid">
 
+                {{-- SEARCH --}}
+                <div class="form-group-custom">
 
-            <div class="modal-body">
-
-                <div class="modal-form-group">
-
-                    <label>
-                        Nama Lengkap
-                        <span class="required">*</span>
+                    <label for="search">
+                        Cari Pengguna
                     </label>
 
                     <input
                         type="text"
-                        name="nama_lengkap"
-                        class="modal-input"
-                        placeholder="Contoh: Rudi Hartono"
-                        required
+                        id="search"
+                        name="search"
+                        class="form-control-custom"
+                        value="{{ request('search') }}"
+                        placeholder="Cari nama atau email..."
                     >
 
                 </div>
 
 
-                <div class="modal-form-group">
+                {{-- ROLE --}}
+                <div class="form-group-custom">
 
-                    <label>
-                        Email
-                        <span class="required">*</span>
+                    <label for="role">
+                        Filter Role
                     </label>
 
-                    <input
-                        type="email"
-                        name="email"
-                        class="modal-input"
-                        placeholder="Contoh: rudi@sungaibangek.id"
-                        required
+                    <select
+                        id="role"
+                        name="role"
+                        class="form-select-custom"
                     >
 
-                </div>
+                        <option value="">
+                            Semua Role
+                        </option>
 
-
-                <div class="modal-grid">
-
-                    <div class="modal-form-group">
-
-                        <label>
-                            NIK
-                            <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            name="nik"
-                            class="modal-input"
-                            placeholder="Masukkan NIK"
-                            required
+                        <option
+                            value="admin"
+                            {{ request('role') == 'admin' ? 'selected' : '' }}
                         >
+                            Admin
+                        </option>
 
-                    </div>
-
-
-                    <div class="modal-form-group">
-
-                        <label>
-                            No. HP
-                            <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            name="no_hp"
-                            class="modal-input"
-                            placeholder="08xxxxxxxxxx"
-                            required
+                        <option
+                            value="lurah"
+                            {{ request('role') == 'lurah' ? 'selected' : '' }}
                         >
+                            Lurah
+                        </option>
 
-                    </div>
+                        <option
+                            value="petugas"
+                            {{ request('role') == 'petugas' ? 'selected' : '' }}
+                        >
+                            Petugas
+                        </option>
+
+                        <option
+                            value="warga"
+                            {{ request('role') == 'warga' ? 'selected' : '' }}
+                        >
+                            Warga
+                        </option>
+
+                    </select>
 
                 </div>
 
 
-                <div class="modal-grid">
+                {{-- CARI --}}
+                <div>
 
-                    <div class="modal-form-group">
-
-                        <label>
-                            Peran
-                            <span class="required">*</span>
-                        </label>
-
-                        <select
-                            name="role"
-                            class="modal-select"
-                            required
-                        >
-                            <option value="">Pilih peran</option>
-                            <option value="admin">Admin</option>
-                            <option value="petugas">Petugas</option>
-                            <option value="lurah">Lurah</option>
-                            <option value="warga">Warga</option>
-                        </select>
-
-                    </div>
-
-
-                    <div class="modal-form-group">
-
-                        <label>
-                            Kata Sandi Sementara
-                            <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="password"
-                            name="password"
-                            class="modal-input"
-                            placeholder="Minimal 6 karakter"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <div class="modal-form-group">
-
-                    <label>
-                        Konfirmasi Kata Sandi
-                        <span class="required">*</span>
-                    </label>
-
-                    <input
-                        type="password"
-                        name="password_confirmation"
-                        class="modal-input"
-                        placeholder="Ulangi kata sandi"
-                        required
+                    <button
+                        type="submit"
+                        class="btn-cari"
                     >
+                        🔍 &nbsp; Cari
+                    </button>
 
                 </div>
 
 
-                <div class="modal-form-group">
+                {{-- RESET --}}
+                <div>
 
-                    <label>
-                        Alamat
-                        <span class="required">*</span>
-                    </label>
-
-                    <textarea
-                        name="alamat"
-                        class="modal-textarea"
-                        placeholder="Masukkan alamat pengguna"
-                        required
-                    ></textarea>
+                    <a
+                        href="{{ route('admin.pengguna.index') }}"
+                        class="btn-reset"
+                    >
+                        Reset
+                    </a>
 
                 </div>
-
-
-                <div class="password-info">
-                    🛡
-                    <span>
-                        Pengguna wajib mengganti kata sandi setelah masuk pertama kali.
-                    </span>
-                </div>
-
-            </div>
-
-
-            <div class="modal-footer">
-
-                <button
-                    type="button"
-                    class="btn-cancel"
-                    onclick="closeTambahPengguna()"
-                >
-                    Batal
-                </button>
-
-                <button
-                    type="submit"
-                    class="btn-save"
-                >
-                    Simpan
-                </button>
 
             </div>
 
@@ -927,102 +568,334 @@
 
     </div>
 
+
+    {{-- DATA PENGGUNA --}}
+    <div class="data-card">
+
+        <div class="data-header">
+
+            <div>
+
+                <h3 class="data-title">
+                    Data Pengguna
+                </h3>
+
+                <p class="data-subtitle">
+                    Daftar seluruh pengguna SIPMAS
+                </p>
+
+            </div>
+
+            <div class="total-data">
+
+                Total:
+                <strong>
+                    {{ $pengguna->total() }}
+                </strong>
+                pengguna
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table class="pengguna-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th class="col-no">
+                            No
+                        </th>
+
+                        <th class="col-nama">
+                            Nama Pengguna
+                        </th>
+
+                        <th class="col-nik">
+                            NIK
+                        </th>
+
+                        <th class="col-hp">
+                            Nomor HP
+                        </th>
+
+                        <th class="col-alamat">
+                            Alamat
+                        </th>
+
+                        <th class="col-role">
+                            Role
+                        </th>
+
+                        <th class="col-status">
+                            Status
+                        </th>
+
+                        <th class="col-aksi">
+                            Aksi
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @forelse($pengguna as $index => $user)
+
+                        <tr>
+
+                            {{-- NO --}}
+                            <td class="col-no">
+
+                                {{ $pengguna->firstItem() + $index }}
+
+                            </td>
+
+
+                            {{-- NAMA --}}
+                            <td class="col-nama">
+
+                                <div class="nama-user">
+
+                                    {{ $user->nama_lengkap }}
+
+                                </div>
+
+                                <div class="email-user">
+
+                                    {{ $user->email }}
+
+                                </div>
+
+                            </td>
+
+
+                            {{-- NIK --}}
+                            <td class="col-nik">
+
+                                {{ $user->nik ?? '-' }}
+
+                            </td>
+
+
+                            {{-- NOMOR HP --}}
+                            <td class="col-hp">
+
+                                {{ $user->no_hp ?? '-' }}
+
+                            </td>
+
+
+                            {{-- ALAMAT --}}
+                            <td class="col-alamat">
+
+                                {{ $user->alamat ?? '-' }}
+
+                            </td>
+
+
+                            {{-- ROLE --}}
+                            <td class="col-role">
+
+                                @if($user->role === 'admin')
+
+                                    <span class="badge-custom badge-admin">
+                                        ADMIN
+                                    </span>
+
+                                @elseif($user->role === 'lurah')
+
+                                    <span class="badge-custom badge-lurah">
+                                        LURAH
+                                    </span>
+
+                                @elseif($user->role === 'petugas')
+
+                                    <span class="badge-custom badge-petugas">
+                                        PETUGAS
+                                    </span>
+
+                                @elseif($user->role === 'warga')
+
+                                    <span class="badge-custom badge-warga">
+                                        WARGA
+                                    </span>
+
+                                @else
+
+                                    <span class="badge-custom">
+                                        {{ strtoupper($user->role) }}
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+
+                            {{-- STATUS --}}
+                            <td class="col-status">
+
+                                @if($user->status_akun === 'aktif')
+
+                                    <span class="badge-custom badge-aktif">
+                                        AKTIF
+                                    </span>
+
+                                @else
+
+                                    <span class="badge-custom badge-nonaktif">
+                                        NONAKTIF
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+
+                            {{-- AKSI --}}
+                            <td class="col-aksi">
+
+                                <div class="aksi-wrapper">
+
+                                    {{-- EDIT --}}
+                                    <a
+                                        href="{{ route('admin.pengguna.edit', $user->id_pengguna) }}"
+                                        class="btn-aksi btn-edit"
+                                    >
+                                        Edit
+                                    </a>
+
+
+                                    {{-- RESET PASSWORD --}}
+                                    <form
+                                        action="{{ route('admin.pengguna.reset-password', $user->id_pengguna) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin mereset password pengguna ini?');"
+                                        style="display:inline;"
+                                    >
+
+                                        @csrf
+
+                                        <button
+                                            type="submit"
+                                            class="btn-aksi btn-reset-password"
+                                        >
+                                            Reset Password
+                                        </button>
+
+                                    </form>
+
+
+                                    {{-- TOGGLE STATUS --}}
+                                    <form
+                                        action="{{ route('admin.pengguna.toggle-status', $user->id_pengguna) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin mengubah status akun pengguna ini?');"
+                                        style="display:inline;"
+                                    >
+
+                                        @csrf
+
+                                        <button
+                                            type="submit"
+                                            class="btn-aksi
+                                            {{ $user->status_akun === 'aktif'
+                                                ? 'btn-status-off'
+                                                : 'btn-status-on' }}"
+                                        >
+
+                                            {{ $user->status_akun === 'aktif'
+                                                ? 'Nonaktifkan'
+                                                : 'Aktifkan' }}
+
+                                        </button>
+
+                                    </form>
+
+
+                                    {{-- HAPUS --}}
+                                    <form
+                                        action="{{ route('admin.pengguna.destroy', $user->id_pengguna) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus pengguna ini? Data yang dihapus tidak dapat dikembalikan.');"
+                                        style="display:inline;"
+                                    >
+
+                                        @csrf
+
+                                        @method('DELETE')
+
+                                        <button
+                                            type="submit"
+                                            class="btn-aksi btn-hapus"
+                                        >
+                                            Hapus
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td
+                                colspan="8"
+                                style="text-align:center;padding:35px;"
+                            >
+
+                                <div style="font-size:35px;margin-bottom:8px;">
+                                    📭
+                                </div>
+
+                                <strong>
+                                    Data pengguna tidak ditemukan.
+                                </strong>
+
+                                <div
+                                    style="color:#7a8791;font-size:13px;margin-top:4px;"
+                                >
+                                    Silakan ubah kata kunci pencarian atau filter role.
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {{-- PAGINATION --}}
+        @if($pengguna->hasPages())
+
+            <div class="pagination-wrapper">
+
+                {{ $pengguna->links() }}
+
+            </div>
+
+        @endif
+
+    </div>
+
 </div>
-
-
-<script>
-
-    function openTambahPengguna() {
-        document
-            .getElementById('modalTambahPengguna')
-            .classList.add('show');
-    }
-
-
-    function closeTambahPengguna() {
-        document
-            .getElementById('modalTambahPengguna')
-            .classList.remove('show');
-    }
-
-
-    function closeModalOutside(event) {
-
-        if (event.target.id === 'modalTambahPengguna') {
-            closeTambahPengguna();
-        }
-
-    }
-
-
-    function filterUsers() {
-
-        const search =
-            document
-                .getElementById('searchUser')
-                .value
-                .toLowerCase();
-
-        const role =
-            document
-                .getElementById('roleFilter')
-                .value
-                .toLowerCase();
-
-        const rows =
-            document.querySelectorAll('.user-row');
-
-        let total = 0;
-
-        rows.forEach(function(row) {
-
-            const name =
-                row.dataset.name || '';
-
-            const email =
-                row.dataset.email || '';
-
-            const userRole =
-                row.dataset.role || '';
-
-            const matchSearch =
-                name.includes(search) ||
-                email.includes(search);
-
-            const matchRole =
-                role === '' ||
-                userRole === role;
-
-            if (matchSearch && matchRole) {
-
-                row.style.display = '';
-
-                total++;
-
-            } else {
-
-                row.style.display = 'none';
-
-            }
-
-        });
-
-        document
-            .getElementById('totalUsersText')
-            .innerText =
-            'Menampilkan ' + total + ' pengguna';
-
-    }
-
-
-    document.addEventListener('keydown', function(event) {
-
-        if (event.key === 'Escape') {
-            closeTambahPengguna();
-        }
-
-    });
-
-</script>
 
 @endsection

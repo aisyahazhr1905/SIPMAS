@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use App\Models\Pengguna;
 
 class PenggunaController extends Controller
 {
-
     /*
     |--------------------------------------------------------------------------
     | INDEX
+    |--------------------------------------------------------------------------
+    | Menampilkan daftar pengguna.
     |--------------------------------------------------------------------------
     */
 
@@ -20,8 +22,11 @@ class PenggunaController extends Controller
     {
         $query = Pengguna::query();
 
-
-        // SEARCH
+        /*
+        |--------------------------------------------------------------------------
+        | SEARCH
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->filled('search')) {
 
@@ -33,19 +38,33 @@ class PenggunaController extends Controller
                     'nama_lengkap',
                     'like',
                     '%' . $search . '%'
-                )
+                );
 
-                ->orWhere(
+                $q->orWhere(
                     'email',
                     'like',
                     '%' . $search . '%'
                 );
 
+                $q->orWhere(
+                    'nik',
+                    'like',
+                    '%' . $search . '%'
+                );
+
+                $q->orWhere(
+                    'no_hp',
+                    'like',
+                    '%' . $search . '%'
+                );
             });
         }
 
-
-        // FILTER ROLE
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER ROLE
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->filled('role')) {
 
@@ -55,14 +74,36 @@ class PenggunaController extends Controller
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER STATUS
+        |--------------------------------------------------------------------------
+        */
 
-        // PAGINATION
+        if ($request->filled('status_akun')) {
+
+            $query->where(
+                'status_akun',
+                $request->status_akun
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAGINATION
+        |--------------------------------------------------------------------------
+        */
 
         $pengguna = $query
             ->orderByDesc('id_pengguna')
             ->paginate(5)
             ->withQueryString();
 
+        /*
+        |--------------------------------------------------------------------------
+        | VIEW
+        |--------------------------------------------------------------------------
+        */
 
         return view(
             'admin.pengguna.index',
@@ -71,10 +112,11 @@ class PenggunaController extends Controller
     }
 
 
-
     /*
     |--------------------------------------------------------------------------
     | CREATE
+    |--------------------------------------------------------------------------
+    | Menampilkan form tambah pengguna.
     |--------------------------------------------------------------------------
     */
 
@@ -86,77 +128,159 @@ class PenggunaController extends Controller
     }
 
 
-
     /*
     |--------------------------------------------------------------------------
     | STORE
+    |--------------------------------------------------------------------------
+    | Menyimpan pengguna baru.
     |--------------------------------------------------------------------------
     */
 
     public function store(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI
+        |--------------------------------------------------------------------------
+        */
 
-        $request->validate([
+        $validated = $request->validate(
+            [
+                'nama_lengkap' => [
+                    'required',
+                    'string',
+                    'max:255'
+                ],
 
-            'nama_lengkap' =>
-                'required|string|max:255',
+                'nik' => [
+                    'required',
+                    'string',
+                    'max:30',
+                    'unique:pengguna,nik'
+                ],
 
-            'nik' =>
-                'required|string|max:30',
+                'email' => [
+                    'required',
+                    'email',
+                    'max:255',
+                    'unique:pengguna,email'
+                ],
 
-            'email' =>
-                'required|email|unique:pengguna,email',
+                'no_hp' => [
+                    'required',
+                    'string',
+                    'max:20'
+                ],
 
-            'no_hp' =>
-                'required|string|max:20',
+                'alamat' => [
+                    'required',
+                    'string'
+                ],
 
-            'alamat' =>
-                'required|string',
+                'role' => [
+                    'required',
+                    Rule::in([
+                        'admin',
+                        'petugas',
+                        'lurah',
+                        'warga'
+                    ])
+                ],
 
-            'role' =>
-                'required|in:admin,petugas,lurah,warga',
+                'password' => [
+                    'required',
+                    'string',
+                    'min:6',
+                    'confirmed'
+                ],
+            ],
+            [
+                'nama_lengkap.required' =>
+                    'Nama lengkap wajib diisi.',
 
-            'password' =>
-                'required|min:6|confirmed',
+                'nama_lengkap.max' =>
+                    'Nama lengkap maksimal 255 karakter.',
 
-        ]);
+                'nik.required' =>
+                    'NIK wajib diisi.',
 
+                'nik.unique' =>
+                    'NIK sudah terdaftar.',
+
+                'email.required' =>
+                    'Email wajib diisi.',
+
+                'email.email' =>
+                    'Format email tidak valid.',
+
+                'email.unique' =>
+                    'Email sudah terdaftar.',
+
+                'no_hp.required' =>
+                    'Nomor HP wajib diisi.',
+
+                'alamat.required' =>
+                    'Alamat wajib diisi.',
+
+                'role.required' =>
+                    'Role wajib dipilih.',
+
+                'role.in' =>
+                    'Role yang dipilih tidak valid.',
+
+                'password.required' =>
+                    'Password wajib diisi.',
+
+                'password.min' =>
+                    'Password minimal 6 karakter.',
+
+                'password.confirmed' =>
+                    'Konfirmasi password tidak cocok.',
+            ]
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN DATA
+        |--------------------------------------------------------------------------
+        */
 
         Pengguna::create([
-
             'nama_lengkap' =>
-                $request->nama_lengkap,
+                $validated['nama_lengkap'],
 
             'nik' =>
-                $request->nik,
+                $validated['nik'],
 
             'email' =>
-                $request->email,
+                $validated['email'],
 
             'no_hp' =>
-                $request->no_hp,
+                $validated['no_hp'],
 
             'alamat' =>
-                $request->alamat,
+                $validated['alamat'],
 
             'kata_sandi' =>
-                Hash::make($request->password),
+                Hash::make(
+                    $validated['password']
+                ),
 
             'role' =>
-                $request->role,
+                $validated['role'],
 
             'status_akun' =>
                 'aktif',
-
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | REDIRECT
+        |--------------------------------------------------------------------------
+        */
 
         return redirect()
-
-            ->route(
-                'admin.pengguna.index'
-            )
-
+            ->route('admin.pengguna.index')
             ->with(
                 'success',
                 'Pengguna berhasil ditambahkan.'
@@ -164,19 +288,17 @@ class PenggunaController extends Controller
     }
 
 
-
     /*
     |--------------------------------------------------------------------------
     | EDIT
+    |--------------------------------------------------------------------------
+    | Menampilkan form edit pengguna.
     |--------------------------------------------------------------------------
     */
 
     public function edit($id)
     {
-
-        $pengguna =
-            Pengguna::findOrFail($id);
-
+        $pengguna = Pengguna::findOrFail($id);
 
         return view(
             'admin.pengguna.edit',
@@ -185,10 +307,11 @@ class PenggunaController extends Controller
     }
 
 
-
     /*
     |--------------------------------------------------------------------------
     | UPDATE
+    |--------------------------------------------------------------------------
+    | Memperbarui data pengguna.
     |--------------------------------------------------------------------------
     */
 
@@ -196,71 +319,155 @@ class PenggunaController extends Controller
         Request $request,
         $id
     ) {
+        $pengguna = Pengguna::findOrFail($id);
 
-        $pengguna =
-            Pengguna::findOrFail($id);
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI
+        |--------------------------------------------------------------------------
+        */
 
+        $validated = $request->validate(
+            [
+                'nama_lengkap' => [
+                    'required',
+                    'string',
+                    'max:255'
+                ],
 
-        $request->validate([
+                'nik' => [
+                    'required',
+                    'string',
+                    'max:30',
 
-            'nama_lengkap' =>
-                'required|string|max:255',
+                    Rule::unique(
+                        'pengguna',
+                        'nik'
+                    )->ignore(
+                        $pengguna->id_pengguna,
+                        'id_pengguna'
+                    ),
+                ],
 
-            'nik' =>
-                'required|string|max:30',
+                'email' => [
+                    'required',
+                    'email',
+                    'max:255',
 
-            'email' =>
-                'required|email|unique:pengguna,email,' .
-                $id .
-                ',id_pengguna',
+                    Rule::unique(
+                        'pengguna',
+                        'email'
+                    )->ignore(
+                        $pengguna->id_pengguna,
+                        'id_pengguna'
+                    ),
+                ],
 
-            'no_hp' =>
-                'required|string|max:20',
+                'no_hp' => [
+                    'required',
+                    'string',
+                    'max:20'
+                ],
 
-            'alamat' =>
-                'required|string',
+                'alamat' => [
+                    'required',
+                    'string'
+                ],
 
-            'role' =>
-                'required|in:admin,petugas,lurah,warga',
+                'role' => [
+                    'required',
+                    Rule::in([
+                        'admin',
+                        'petugas',
+                        'lurah',
+                        'warga'
+                    ])
+                ],
 
-            'status_akun' =>
-                'required|in:aktif,nonaktif',
+                'status_akun' => [
+                    'required',
+                    Rule::in([
+                        'aktif',
+                        'nonaktif'
+                    ])
+                ],
+            ],
+            [
+                'nama_lengkap.required' =>
+                    'Nama lengkap wajib diisi.',
 
-        ]);
+                'nik.required' =>
+                    'NIK wajib diisi.',
 
+                'nik.unique' =>
+                    'NIK sudah digunakan pengguna lain.',
+
+                'email.required' =>
+                    'Email wajib diisi.',
+
+                'email.email' =>
+                    'Format email tidak valid.',
+
+                'email.unique' =>
+                    'Email sudah digunakan pengguna lain.',
+
+                'no_hp.required' =>
+                    'Nomor HP wajib diisi.',
+
+                'alamat.required' =>
+                    'Alamat wajib diisi.',
+
+                'role.required' =>
+                    'Role wajib dipilih.',
+
+                'role.in' =>
+                    'Role tidak valid.',
+
+                'status_akun.required' =>
+                    'Status akun wajib dipilih.',
+
+                'status_akun.in' =>
+                    'Status akun tidak valid.',
+            ]
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE DATA
+        |--------------------------------------------------------------------------
+        */
 
         $pengguna->update([
-
             'nama_lengkap' =>
-                $request->nama_lengkap,
+                $validated['nama_lengkap'],
 
             'nik' =>
-                $request->nik,
+                $validated['nik'],
 
             'email' =>
-                $request->email,
+                $validated['email'],
 
             'no_hp' =>
-                $request->no_hp,
+                $validated['no_hp'],
 
             'alamat' =>
-                $request->alamat,
+                $validated['alamat'],
 
             'role' =>
-                $request->role,
+                $validated['role'],
 
             'status_akun' =>
-                $request->status_akun,
-
+                $validated['status_akun'],
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | REDIRECT
+        |--------------------------------------------------------------------------
+        */
 
         return redirect()
-
-            ->route(
-                'admin.pengguna.index'
-            )
-
+            ->route('admin.pengguna.index')
             ->with(
                 'success',
                 'Data pengguna berhasil diperbarui.'
@@ -268,38 +475,27 @@ class PenggunaController extends Controller
     }
 
 
-
     /*
     |--------------------------------------------------------------------------
     | RESET PASSWORD
+    |--------------------------------------------------------------------------
+    | Password default menjadi 12345678.
     |--------------------------------------------------------------------------
     */
 
     public function resetPassword($id)
     {
+        $pengguna = Pengguna::findOrFail($id);
 
-        $pengguna =
-            Pengguna::findOrFail($id);
-
-
-        $passwordBaru =
-            '12345678';
-
+        $passwordBaru = '12345678';
 
         $pengguna->update([
-
             'kata_sandi' =>
-                Hash::make($passwordBaru),
-
+                Hash::make($passwordBaru)
         ]);
 
-
         return redirect()
-
-            ->route(
-                'admin.pengguna.index'
-            )
-
+            ->route('admin.pengguna.index')
             ->with(
                 'success',
                 'Password ' .
@@ -310,49 +506,47 @@ class PenggunaController extends Controller
     }
 
 
-
     /*
     |--------------------------------------------------------------------------
     | TOGGLE STATUS
+    |--------------------------------------------------------------------------
+    | Mengaktifkan / menonaktifkan akun pengguna.
     |--------------------------------------------------------------------------
     */
 
     public function toggleStatus($id)
     {
+        $pengguna = Pengguna::findOrFail($id);
 
-        $pengguna =
-            Pengguna::findOrFail($id);
+        /*
+        |--------------------------------------------------------------------------
+        | GANTI STATUS
+        |--------------------------------------------------------------------------
+        */
 
+        if ($pengguna->status_akun === 'aktif') {
 
-        if (
-            $pengguna->status_akun === 'aktif'
-        ) {
-
-            $pengguna->status_akun =
-                'nonaktif';
+            $pengguna->status_akun = 'nonaktif';
 
         } else {
 
-            $pengguna->status_akun =
-                'aktif';
+            $pengguna->status_akun = 'aktif';
         }
-
 
         $pengguna->save();
 
+        /*
+        |--------------------------------------------------------------------------
+        | PESAN
+        |--------------------------------------------------------------------------
+        */
 
-        $status =
-            $pengguna->status_akun === 'aktif'
+        $status = $pengguna->status_akun === 'aktif'
             ? 'diaktifkan'
             : 'dinonaktifkan';
 
-
         return redirect()
-
-            ->route(
-                'admin.pengguna.index'
-            )
-
+            ->route('admin.pengguna.index')
             ->with(
                 'success',
                 'Akun ' .
@@ -363,4 +557,42 @@ class PenggunaController extends Controller
             );
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | DESTROY
+    |--------------------------------------------------------------------------
+    | Menghapus pengguna.
+    |--------------------------------------------------------------------------
+    */
+
+    public function destroy($id)
+    {
+        $pengguna = Pengguna::findOrFail($id);
+
+        $nama = $pengguna->nama_lengkap;
+
+        /*
+        |--------------------------------------------------------------------------
+        | HAPUS DATA
+        |--------------------------------------------------------------------------
+        */
+
+        $pengguna->delete();
+
+        /*
+        |--------------------------------------------------------------------------
+        | REDIRECT
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route('admin.pengguna.index')
+            ->with(
+                'success',
+                'Pengguna ' .
+                $nama .
+                ' berhasil dihapus.'
+            );
+    }
 }
