@@ -566,8 +566,10 @@
                  supaya tidak error Route [pimpinan.profil]
             --}}
 
-            <a href="#"
-               class="menu-link">
+            {{-- PROFIL --}}
+
+            <a href="{{ route('pimpinan.profil') }}"
+            class="menu-link {{ request()->routeIs('pimpinan.profil') ? 'active' : '' }}">
 
                 <span class="menu-icon">
                     ♙

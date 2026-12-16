@@ -259,6 +259,11 @@ Route::prefix('petugas')
             [PengaduanController::class, 'dataPengaduan']
         )->name('petugas.pengaduan.data');
 
+        Route::get(
+            '/petugas/laporan/export',
+            [LaporanController::class, 'export']
+        )->name('petugas.laporan.export');
+
 
         // INPUT PENGADUAN ATAS NAMA WARGA
         Route::get(
@@ -638,13 +643,16 @@ Route::middleware(['auth'])->group(function () {
     )->name('pimpinan.dashboard');
 
 
-    // LAPORAN PIMPINAN
+   // LAPORAN PIMPINAN
     Route::get(
         '/pimpinan/laporan',
-        function () {
-            return view('pimpinan.laporan');
-        }
+        [\App\Http\Controllers\Pimpinan\LaporanController::class, 'index']
     )->name('pimpinan.laporan');
+
+    Route::get(
+        '/pimpinan/laporan/export',
+        [\App\Http\Controllers\Pimpinan\LaporanController::class, 'export']
+    )->name('pimpinan.laporan.export');
 
 
     // NOTIFIKASI PIMPINAN
@@ -654,5 +662,16 @@ Route::middleware(['auth'])->group(function () {
             return view('pimpinan.notifikasi');
         }
     )->name('pimpinan.notifikasi');
+
+    // PROFIL PIMPINAN
+    Route::get(
+        '/pimpinan/profil',
+        [\App\Http\Controllers\Pimpinan\ProfilController::class, 'index']
+    )->name('pimpinan.profil');
+
+    Route::put(
+        '/pimpinan/profil',
+        [\App\Http\Controllers\Pimpinan\ProfilController::class, 'update']
+    )->name('pimpinan.profil.update');
 
 });

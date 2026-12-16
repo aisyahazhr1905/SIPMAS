@@ -8,103 +8,157 @@ use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
 class LaporanController extends Controller
 {
     /**
-     * Menampilkan halaman laporan.
+     * =====================================================
+     * HALAMAN LAPORAN
+     * =====================================================
      */
     public function index(Request $request)
     {
         $data = $this->getDataLaporan($request);
 
-        return view('petugas.laporan', array_merge($data, [
-            'exportPdf' => false,
-        ]));
+        return view(
+            'petugas.pengaduan.laporan',
+            array_merge(
+                $data,
+                [
+                    'exportPdf' => false,
+                ]
+            )
+        );
     }
 
+
     /**
-     * Export laporan PDF atau Excel.
+     * =====================================================
+     * EXPORT PDF / EXCEL
+     * =====================================================
      */
     public function export(Request $request)
     {
-        $request->validate([
-            'format' => 'required|in:pdf,excel',
-        ]);
+        $format = strtolower(
+            trim(
+                $request->get('format', 'pdf')
+            )
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Ambil data sesuai filter
+        |--------------------------------------------------------------------------
+        */
 
         $data = $this->getDataLaporan($request);
 
+
         /*
         |--------------------------------------------------------------------------
-        | PDF
+        | EXPORT PDF
         |--------------------------------------------------------------------------
         */
 
-        if ($request->format === 'pdf') {
+        if ($format === 'pdf') {
 
-            $pdfData = array_merge($data, [
-                'exportPdf' => true,
-            ]);
+            $pdfData = array_merge(
+                $data,
+                [
+                    'exportPdf' => true,
+                ]
+            );
 
-            $tanggal = now()->format('Y-m-d');
 
             $pdf = Pdf::loadView(
-                'petugas.laporan',
+                'petugas.pengaduan.laporan',
                 $pdfData
             );
 
-            $pdf->setPaper('A4', 'landscape');
+
+            $pdf->setPaper(
+                'A4',
+                'landscape'
+            );
+
+
+            $tanggal = now()->format('Y-m-d');
+
 
             return $pdf->download(
-                'Laporan_SIPMAS_' . $tanggal . '.pdf'
+                'Laporan_SIPMAS_' .
+                $tanggal .
+                '.pdf'
             );
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | EXCEL
+        | EXPORT EXCEL
         |--------------------------------------------------------------------------
         */
 
-        return $this->exportExcel(
-            $data['laporan'],
-            $data['periode']
-        );
-    }
+        if ($format === 'excel') {
 
-    /**
-     * Mengambil data laporan.
-     */
-    private function getDataLaporan(Request $request)
-    {
-        $dariTanggal = $request->input('dari_tanggal');
-        $sampaiTanggal = $request->input('sampai_tanggal');
-        $kategori = $request->input('kategori');
-        $status = $request->input('status');
-        $jenisLaporan = $request->input(
-            'jenis_laporan',
-            'semua'
-        );
+            return $this->exportExcel(
+                $data['pengaduan'],
+                $data['periode']
+            );
+        }
+
 
         /*
         |--------------------------------------------------------------------------
-        | QUERY
+        | FORMAT TIDAK VALID
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route(
+                'petugas.pengaduan.laporan'
+            )
+            ->with(
+                'error',
+                'Format laporan tidak valid.'
+            );
+    }
+
+
+    /**
+     * =====================================================
+     * AMBIL DATA LAPORAN DARI DATABASE
+     * =====================================================
+     */
+    private function getDataLaporan(
+        Request $request
+    ) {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Query utama
         |--------------------------------------------------------------------------
         */
 
         $query = DB::table('pengaduan')
+
             ->leftJoin(
                 'kategori',
                 'pengaduan.id_kategori',
                 '=',
                 'kategori.id_kategori'
             )
+
             ->leftJoin(
                 'pengguna',
                 'pengaduan.id_pelapor',
                 '=',
                 'pengguna.id_pengguna'
             )
+
             ->select(
                 'pengaduan.*',
                 'kategori.nama_kategori',
@@ -112,27 +166,46 @@ class LaporanController extends Controller
                 'pengguna.nik'
             );
 
+
         /*
         |--------------------------------------------------------------------------
-        | FILTER TANGGAL
+        | FILTER TANGGAL MULAI
         |--------------------------------------------------------------------------
         */
 
-        if (!empty($dariTanggal)) {
+        if (
+            $request->filled(
+                'dari_tanggal'
+            )
+        ) {
+
             $query->whereDate(
                 'pengaduan.tgl_pengaduan',
                 '>=',
-                $dariTanggal
+                $request->dari_tanggal
             );
         }
 
-        if (!empty($sampaiTanggal)) {
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER TANGGAL SELESAI
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled(
+                'sampai_tanggal'
+            )
+        ) {
+
             $query->whereDate(
                 'pengaduan.tgl_pengaduan',
                 '<=',
-                $sampaiTanggal
+                $request->sampai_tanggal
             );
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -140,12 +213,18 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if (!empty($kategori)) {
+        if (
+            $request->filled(
+                'kategori'
+            )
+        ) {
+
             $query->where(
                 'pengaduan.id_kategori',
-                $kategori
+                $request->kategori
             );
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -153,132 +232,87 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if (!empty($status)) {
+        if (
+            $request->filled(
+                'status'
+            )
+        ) {
+
             $query->where(
                 'pengaduan.status',
-                $status
+                $request->status
             );
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | FILTER JENIS LAPORAN
+        | JENIS LAPORAN
+        |
+        | Jika user memilih jenis laporan tertentu,
+        | otomatis filter berdasarkan status.
         |--------------------------------------------------------------------------
         */
 
-        if ($jenisLaporan !== 'semua') {
-            $query->whereRaw(
-                'LOWER(pengaduan.status) = ?',
-                [strtolower($jenisLaporan)]
+        $jenisLaporan =
+            $request->get(
+                'jenis_laporan',
+                'semua'
             );
+
+
+        if (
+            $jenisLaporan !== 'semua' &&
+            !$request->filled('status')
+        ) {
+
+            $statusJenis = [
+                'diajukan',
+                'diproses',
+                'selesai',
+                'ditolak',
+            ];
+
+
+            if (
+                in_array(
+                    $jenisLaporan,
+                    $statusJenis
+                )
+            ) {
+
+                $query->where(
+                    'pengaduan.status',
+                    $jenisLaporan
+                );
+            }
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | AMBIL DATA
+        | EKSEKUSI QUERY
         |--------------------------------------------------------------------------
         */
 
-        $laporan = $query
+        $pengaduan = $query
+
             ->orderBy(
                 'pengaduan.tgl_pengaduan',
                 'desc'
             )
+
             ->get();
 
-        /*
-        |--------------------------------------------------------------------------
-        | REKAP STATUS
-        |--------------------------------------------------------------------------
-        */
-
-        $total = $laporan->count();
-
-        $diajukan = $laporan->filter(function ($item) {
-            return strtolower(
-                (string) $item->status
-            ) === 'diajukan';
-        })->count();
-
-        $diproses = $laporan->filter(function ($item) {
-            return strtolower(
-                (string) $item->status
-            ) === 'diproses';
-        })->count();
-
-        $selesai = $laporan->filter(function ($item) {
-            return strtolower(
-                (string) $item->status
-            ) === 'selesai';
-        })->count();
-
-        $ditolak = $laporan->filter(function ($item) {
-            return strtolower(
-                (string) $item->status
-            ) === 'ditolak';
-        })->count();
 
         /*
         |--------------------------------------------------------------------------
-        | REKAP KATEGORI
+        | Alias untuk Blade
         |--------------------------------------------------------------------------
         */
 
-        $rekapKategori = $laporan
-            ->groupBy(function ($item) {
-                return $item->nama_kategori
-                    ?? 'Tanpa Kategori';
-            })
-            ->map(function ($items, $namaKategori) {
+        $laporan = $pengaduan;
 
-                return (object) [
-                    'nama_kategori' => $namaKategori,
-                    'jumlah' => $items->count(),
-                ];
-            })
-            ->values();
-
-        /*
-        |--------------------------------------------------------------------------
-        | PERIODE
-        |--------------------------------------------------------------------------
-        */
-
-        if ($dariTanggal && $sampaiTanggal) {
-
-            $periode =
-                date(
-                    'd/m/Y',
-                    strtotime($dariTanggal)
-                )
-                . ' - ' .
-                date(
-                    'd/m/Y',
-                    strtotime($sampaiTanggal)
-                );
-
-        } elseif ($dariTanggal) {
-
-            $periode =
-                'Mulai ' .
-                date(
-                    'd/m/Y',
-                    strtotime($dariTanggal)
-                );
-
-        } elseif ($sampaiTanggal) {
-
-            $periode =
-                'Sampai ' .
-                date(
-                    'd/m/Y',
-                    strtotime($sampaiTanggal)
-                );
-
-        } else {
-
-            $periode = 'Semua Periode';
-        }
 
         /*
         |--------------------------------------------------------------------------
@@ -286,55 +320,367 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $daftarKategori = DB::table('kategori')
-            ->orderBy('nama_kategori')
+        $daftarKategori = DB::table(
+            'kategori'
+        )
+
+            ->orderBy(
+                'nama_kategori',
+                'asc'
+            )
+
             ->get();
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL
+        |--------------------------------------------------------------------------
+        */
+
+        $total = $pengaduan->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DIAJUKAN
+        |--------------------------------------------------------------------------
+        */
+
+        $diajukan = $pengaduan
+
+            ->filter(function ($item) {
+
+                return strtolower(
+                    trim(
+                        (string) (
+                            $item->status
+                            ?? ''
+                        )
+                    )
+                ) === 'diajukan';
+            })
+
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DIPROSES
+        |--------------------------------------------------------------------------
+        */
+
+        $diproses = $pengaduan
+
+            ->filter(function ($item) {
+
+                return strtolower(
+                    trim(
+                        (string) (
+                            $item->status
+                            ?? ''
+                        )
+                    )
+                ) === 'diproses';
+            })
+
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SELESAI
+        |--------------------------------------------------------------------------
+        */
+
+        $selesai = $pengaduan
+
+            ->filter(function ($item) {
+
+                return strtolower(
+                    trim(
+                        (string) (
+                            $item->status
+                            ?? ''
+                        )
+                    )
+                ) === 'selesai';
+            })
+
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DITOLAK
+        |--------------------------------------------------------------------------
+        */
+
+        $ditolak = $pengaduan
+
+            ->filter(function ($item) {
+
+                return strtolower(
+                    trim(
+                        (string) (
+                            $item->status
+                            ?? ''
+                        )
+                    )
+                ) === 'ditolak';
+            })
+
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DITERUSKAN
+        |--------------------------------------------------------------------------
+        */
+
+        $diteruskan = $pengaduan
+
+            ->filter(function ($item) {
+
+                return strtolower(
+                    trim(
+                        (string) (
+                            $item->status
+                            ?? ''
+                        )
+                    )
+                ) === 'diteruskan';
+            })
+
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DIVERIFIKASI
+        |--------------------------------------------------------------------------
+        */
+
+        $diverifikasi = $pengaduan
+
+            ->filter(function ($item) {
+
+                return strtolower(
+                    trim(
+                        (string) (
+                            $item->status
+                            ?? ''
+                        )
+                    )
+                ) === 'diverifikasi';
+            })
+
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | REKAP PER KATEGORI
+        |--------------------------------------------------------------------------
+        */
+
+        $rekapKategori = $pengaduan
+
+            ->groupBy(function ($item) {
+
+                return $item->id_kategori
+                    ?? 0;
+            })
+
+            ->map(function ($items) {
+
+                $first =
+                    $items->first();
+
+
+                return (object) [
+
+                    'id_kategori' =>
+                        $first->id_kategori
+                        ?? 0,
+
+                    'nama_kategori' =>
+                        $first->nama_kategori
+                        ?? 'Tanpa Kategori',
+
+                    'jumlah' =>
+                        $items->count(),
+
+                ];
+            })
+
+            ->values();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PERIODE
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled(
+                'dari_tanggal'
+            ) &&
+            $request->filled(
+                'sampai_tanggal'
+            )
+        ) {
+
+            $periode =
+                date(
+                    'd/m/Y',
+                    strtotime(
+                        $request->dari_tanggal
+                    )
+                )
+                .
+                ' - '
+                .
+                date(
+                    'd/m/Y',
+                    strtotime(
+                        $request->sampai_tanggal
+                    )
+                );
+
+        } elseif (
+            $request->filled(
+                'dari_tanggal'
+            )
+        ) {
+
+            $periode =
+                'Mulai '
+                .
+                date(
+                    'd/m/Y',
+                    strtotime(
+                        $request->dari_tanggal
+                    )
+                );
+
+        } elseif (
+            $request->filled(
+                'sampai_tanggal'
+            )
+        ) {
+
+            $periode =
+                'Sampai '
+                .
+                date(
+                    'd/m/Y',
+                    strtotime(
+                        $request->sampai_tanggal
+                    )
+                );
+
+        } else {
+
+            $periode =
+                'Semua Periode';
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RETURN SEMUA DATA KE BLADE
+        |--------------------------------------------------------------------------
+        */
+
         return [
-            'laporan' => $laporan,
 
-            'total' => $total,
+            'laporan' =>
+                $laporan,
 
-            'diajukan' => $diajukan,
+            'pengaduan' =>
+                $pengaduan,
 
-            'diproses' => $diproses,
+            'daftarKategori' =>
+                $daftarKategori,
 
-            'selesai' => $selesai,
+            'total' =>
+                $total,
 
-            'ditolak' => $ditolak,
+            'diajukan' =>
+                $diajukan,
 
-            'rekapKategori' => $rekapKategori,
+            'diproses' =>
+                $diproses,
 
-            'periode' => $periode,
+            'selesai' =>
+                $selesai,
 
-            'daftarKategori' => $daftarKategori,
+            'ditolak' =>
+                $ditolak,
 
-            'dariTanggal' => $dariTanggal,
+            'diteruskan' =>
+                $diteruskan,
 
-            'sampaiTanggal' => $sampaiTanggal,
+            'diverifikasi' =>
+                $diverifikasi,
 
-            'kategoriTerpilih' => $kategori,
+            'rekapKategori' =>
+                $rekapKategori,
 
-            'statusTerpilih' => $status,
+            'periode' =>
+                $periode,
 
-            'jenisLaporan' => $jenisLaporan,
+            'dariTanggal' =>
+                $request->dari_tanggal,
+
+            'sampaiTanggal' =>
+                $request->sampai_tanggal,
+
+            'kategoriTerpilih' =>
+                $request->kategori,
+
+            'statusTerpilih' =>
+                $request->status,
+
+            'jenisLaporan' =>
+                $jenisLaporan,
+
         ];
     }
 
+
     /**
-     * Export Excel.
+     * =====================================================
+     * EXPORT EXCEL
+     * =====================================================
      */
     private function exportExcel(
-        $laporan,
+        $pengaduan,
         $periode
     ) {
-        $spreadsheet = new Spreadsheet();
 
-        $sheet = $spreadsheet->getActiveSheet();
+        /*
+        |--------------------------------------------------------------------------
+        | Buat Spreadsheet
+        |--------------------------------------------------------------------------
+        */
+
+        $spreadsheet =
+            new Spreadsheet();
+
+
+        $sheet =
+            $spreadsheet
+                ->getActiveSheet();
+
 
         $sheet->setTitle(
             'Laporan SIPMAS'
         );
+
 
         /*
         |--------------------------------------------------------------------------
@@ -342,52 +688,79 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $sheet->mergeCells('A1:L1');
-
         $sheet->setCellValue(
             'A1',
-            'LAPORAN PENGADUAN MASYARAKAT SIPMAS'
+            'LAPORAN PENGADUAN MASYARAKAT'
         );
 
-        $sheet->mergeCells('A2:L2');
 
         $sheet->setCellValue(
             'A2',
+            'SIPMAS - Sistem Informasi Pengaduan Masyarakat'
+        );
+
+
+        $sheet->setCellValue(
+            'A3',
             'Periode: ' . $periode
         );
 
+
         /*
         |--------------------------------------------------------------------------
-        | HEADER
+        | HEADER TABEL
         |--------------------------------------------------------------------------
         */
 
         $headers = [
+
             'No',
+
             'Nomor Tiket',
+
             'Tanggal',
+
             'Nama Pelapor',
+
             'NIK',
+
             'Kategori',
+
             'Judul',
+
             'Uraian',
+
             'Lokasi',
+
             'Sumber',
+
             'Status',
+
             'Prioritas',
+
         ];
 
-        $column = 'A';
 
-        foreach ($headers as $header) {
+        $row = 5;
+
+
+        foreach (
+            $headers
+            as $column => $header
+        ) {
+
+            $columnLetter =
+                Coordinate::stringFromColumnIndex(
+                    $column + 1
+                );
+
 
             $sheet->setCellValue(
-                $column . '4',
+                $columnLetter . $row,
                 $header
             );
-
-            $column++;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -395,25 +768,33 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $row = 5;
+        $row = 6;
 
-        $no = 1;
 
-        foreach ($laporan as $item) {
+        foreach (
+            $pengaduan
+            as $index => $item
+        ) {
 
             $sheet->setCellValue(
                 'A' . $row,
-                $no
+                $index + 1
             );
+
 
             $sheet->setCellValue(
                 'B' . $row,
-                $item->no_tiket ?? '-'
+                $item->no_tiket
+                    ?? $item->nomor_tiket
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'C' . $row,
-                !empty($item->tgl_pengaduan)
+                !empty(
+                    $item->tgl_pengaduan
+                )
                     ? date(
                         'd/m/Y',
                         strtotime(
@@ -423,59 +804,98 @@ class LaporanController extends Controller
                     : '-'
             );
 
+
             $sheet->setCellValue(
                 'D' . $row,
-                $item->nama_lengkap ?? '-'
+                $item->nama_lengkap
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'E' . $row,
-                $item->nik ?? '-'
+                $item->nik
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'F' . $row,
-                $item->nama_kategori ?? '-'
+                $item->nama_kategori
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'G' . $row,
-                $item->judul ?? '-'
+                $item->judul
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'H' . $row,
-                $item->uraian ?? '-'
+                $item->uraian
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'I' . $row,
-                $item->lokasi_kejadian ?? '-'
+                $item->lokasi_kejadian
+                    ?? $item->lokasi
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'J' . $row,
-                $item->sumber_pengaduan ?? '-'
+                $item->sumber_pengaduan
+                    ?? $item->sumber
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'K' . $row,
-                $item->status ?? '-'
+                $item->status
+                    ?? '-'
             );
+
 
             $sheet->setCellValue(
                 'L' . $row,
-                $item->prioritas ?? '-'
+                $item->prioritas
+                    ?? '-'
             );
 
-            $row++;
 
-            $no++;
+            $row++;
         }
+
 
         /*
         |--------------------------------------------------------------------------
-        | STYLE
+        | MERGE JUDUL
+        |--------------------------------------------------------------------------
+        */
+
+        $sheet->mergeCells(
+            'A1:L1'
+        );
+
+        $sheet->mergeCells(
+            'A2:L2'
+        );
+
+        $sheet->mergeCells(
+            'A3:L3'
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | STYLE JUDUL
         |--------------------------------------------------------------------------
         */
 
@@ -483,24 +903,38 @@ class LaporanController extends Controller
             ->getStyle('A1:L1')
             ->getFont()
             ->setBold(true)
-            ->setSize(14);
+            ->setSize(16);
+
 
         $sheet
-            ->getStyle('A4:L4')
+            ->getStyle('A2:L3')
             ->getFont()
             ->setBold(true);
 
-        $sheet
-            ->getStyle('A4:L4')
-            ->getAlignment()
-            ->setHorizontal(
-                \PhpOffice\PhpSpreadsheet\Style\Alignment::
-                HORIZONTAL_CENTER
-            );
 
         /*
         |--------------------------------------------------------------------------
-        | AUTO WIDTH
+        | STYLE HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        $sheet
+            ->getStyle('A5:L5')
+            ->getFont()
+            ->setBold(true);
+
+
+        $sheet
+            ->getStyle('A5:L5')
+            ->getAlignment()
+            ->setHorizontal(
+                Alignment::HORIZONTAL_CENTER
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AUTO SIZE
         |--------------------------------------------------------------------------
         */
 
@@ -510,9 +944,78 @@ class LaporanController extends Controller
         ) {
 
             $sheet
-                ->getColumnDimension($column)
+                ->getColumnDimension(
+                    $column
+                )
                 ->setAutoSize(true);
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | WRAP TEXT
+        |--------------------------------------------------------------------------
+        */
+
+        if ($row > 6) {
+
+            $sheet
+                ->getStyle(
+                    'H6:H' . ($row - 1)
+                )
+                ->getAlignment()
+                ->setWrapText(true);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | FREEZE HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        $sheet->freezePane(
+            'A6'
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NAMA FILE
+        |--------------------------------------------------------------------------
+        */
+
+        $filename =
+            'Laporan_SIPMAS_' .
+            now()->format(
+                'Y-m-d_H-i-s'
+            ) .
+            '.xlsx';
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BUAT FILE
+        |--------------------------------------------------------------------------
+        */
+
+        $writer =
+            new Xlsx(
+                $spreadsheet
+            );
+
+
+        ob_start();
+
+
+        $writer->save(
+            'php://output'
+        );
+
+
+        $content =
+            ob_get_clean();
+
 
         /*
         |--------------------------------------------------------------------------
@@ -520,29 +1023,11 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $tanggal = now()->format('Y-m-d');
-
-        $filename =
-            'Laporan_SIPMAS_' .
-            $tanggal .
-            '.xlsx';
-
-        $writer = new Xlsx(
-            $spreadsheet
-        );
-
-        ob_start();
-
-        $writer->save(
-            'php://output'
-        );
-
-        $content = ob_get_clean();
-
         return response(
             $content,
             200,
             [
+
                 'Content-Type' =>
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 
@@ -553,6 +1038,7 @@ class LaporanController extends Controller
 
                 'Cache-Control' =>
                     'max-age=0',
+
             ]
         );
     }
