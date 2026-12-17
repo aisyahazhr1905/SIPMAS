@@ -8,7 +8,9 @@
 
 <div class="data-master-page">
 
-    {{-- HEADER --}}
+    {{-- =========================================================
+         HEADER
+    ========================================================== --}}
     <div class="master-header">
 
         <div>
@@ -27,7 +29,9 @@
     </div>
 
 
-    {{-- TAB --}}
+    {{-- =========================================================
+         TAB
+    ========================================================== --}}
     <div class="master-tabs">
 
         <a href="{{ route('admin.kategori.index') }}"
@@ -48,10 +52,14 @@
     </div>
 
 
-    {{-- CONTENT --}}
+    {{-- =========================================================
+         CONTENT
+    ========================================================== --}}
     <div class="master-content">
 
-        {{-- TABEL KATEGORI --}}
+        {{-- =====================================================
+             TABEL KATEGORI
+        ====================================================== --}}
         <div class="category-panel">
 
             <div class="table-wrapper">
@@ -62,7 +70,6 @@
                         <tr>
                             <th>KATEGORI</th>
                             <th>DESKRIPSI</th>
-                            <th>SEKSI TERKAIT</th>
                             <th>AKTIF</th>
                             <th>AKSI</th>
                         </tr>
@@ -70,49 +77,57 @@
 
                     <tbody>
 
-                        @forelse($kategoris ?? $kategori ?? [] as $item)
+                        @forelse($kategoris as $item)
 
                             <tr>
 
+                                {{-- NAMA KATEGORI --}}
                                 <td>
                                     <strong>
-                                        {{ $item->nama_kategori ?? $item->nama ?? '-' }}
+                                        {{ $item->nama_kategori ?? '-' }}
                                     </strong>
                                 </td>
 
+
+                                {{-- DESKRIPSI --}}
                                 <td>
                                     {{ $item->deskripsi ?? '-' }}
                                 </td>
 
+
+                                {{-- STATUS --}}
                                 <td>
-                                    {{ $item->seksi->nama_seksi ?? $item->seksi ?? '-' }}
+
+                                    <form
+                                        action="{{ route('admin.kategori.toggle-status', $item->id_kategori) }}"
+                                        method="POST"
+                                        class="status-form"
+                                    >
+
+                                        @csrf
+
+                                        @method('PATCH')
+
+                                        <button
+                                            type="submit"
+                                            class="status-toggle {{ strtolower($item->status ?? 'aktif') === 'aktif' ? 'active' : '' }}"
+                                            title="{{ strtolower($item->status ?? 'aktif') === 'aktif' ? 'Nonaktifkan kategori' : 'Aktifkan kategori' }}"
+                                        >
+                                            <span></span>
+                                        </button>
+
+                                    </form>
+
                                 </td>
 
+
+                                {{-- AKSI --}}
                                 <td>
 
-                                    @if(
-                                        ($item->status ?? 'aktif') === 'aktif' ||
-                                        ($item->is_aktif ?? 1)
-                                    )
-
-                                        <span class="status-toggle active">
-                                            <span></span>
-                                        </span>
-
-                                    @else
-
-                                        <span class="status-toggle">
-                                            <span></span>
-                                        </span>
-
-                                    @endif
-
-                                </td>
-
-                                <td>
-
-                                    <a href="{{ route('admin.kategori.edit', $item->id_kategori) }}"
-                                       class="btn-edit">
+                                    <a
+                                        href="{{ route('admin.kategori.edit', $item->id_kategori) }}"
+                                        class="btn-edit"
+                                    >
                                         Ubah
                                     </a>
 
@@ -122,152 +137,24 @@
 
                         @empty
 
-                            {{-- DATA CONTOH --}}
+                            {{-- JIKA DATABASE KOSONG --}}
                             <tr>
 
-                                <td>
-                                    <strong>Infrastruktur</strong>
-                                </td>
+                                <td colspan="4" class="empty-data">
 
-                                <td>
-                                    Jalan, drainase, penerangan
-                                </td>
+                                    <div class="empty-icon">
+                                        📂
+                                    </div>
 
-                                <td>
-                                    Pembangunan & Sarana
-                                </td>
+                                    <strong>
+                                        Belum ada data kategori
+                                    </strong>
 
-                                <td>
-                                    <span class="status-toggle active">
-                                        <span></span>
-                                    </span>
-                                </td>
+                                    <p>
+                                        Silakan tambahkan kategori menggunakan tombol
+                                        <b>Tambah Data</b>.
+                                    </p>
 
-                                <td>
-                                    <a href="#"
-                                       class="btn-edit">
-                                        Ubah
-                                    </a>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td>
-                                    <strong>Kebersihan</strong>
-                                </td>
-
-                                <td>
-                                    Sampah dan saluran air
-                                </td>
-
-                                <td>
-                                    Kebersihan
-                                </td>
-
-                                <td>
-                                    <span class="status-toggle active">
-                                        <span></span>
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <a href="#"
-                                       class="btn-edit">
-                                        Ubah
-                                    </a>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td>
-                                    <strong>Keamanan</strong>
-                                </td>
-
-                                <td>
-                                    Ketertiban lingkungan
-                                </td>
-
-                                <td>
-                                    Trantib
-                                </td>
-
-                                <td>
-                                    <span class="status-toggle active">
-                                        <span></span>
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <a href="#"
-                                       class="btn-edit">
-                                        Ubah
-                                    </a>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td>
-                                    <strong>Pelayanan</strong>
-                                </td>
-
-                                <td>
-                                    Layanan administrasi
-                                </td>
-
-                                <td>
-                                    Pelayanan Umum
-                                </td>
-
-                                <td>
-                                    <span class="status-toggle active">
-                                        <span></span>
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <a href="#"
-                                       class="btn-edit">
-                                        Ubah
-                                    </a>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td>
-                                    <strong>Lain-lain</strong>
-                                </td>
-
-                                <td>
-                                    Di luar kategori utama
-                                </td>
-
-                                <td>
-                                    Pemerintahan
-                                </td>
-
-                                <td>
-                                    <span class="status-toggle">
-                                        <span></span>
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <a href="#"
-                                       class="btn-edit">
-                                        Ubah
-                                    </a>
                                 </td>
 
                             </tr>
@@ -283,16 +170,22 @@
         </div>
 
 
-        {{-- FORM TAMBAH KATEGORI --}}
+        {{-- =====================================================
+             FORM TAMBAH KATEGORI
+        ====================================================== --}}
         <div class="add-category-panel">
 
             <h2>Tambah kategori</h2>
 
-            <form action="{{ route('admin.kategori.store') }}"
-                  method="POST">
+            <form
+                action="{{ route('admin.kategori.store') }}"
+                method="POST"
+            >
 
                 @csrf
 
+
+                {{-- NAMA KATEGORI --}}
                 <div class="form-group">
 
                     <label for="nama_kategori">
@@ -305,50 +198,19 @@
                         name="nama_kategori"
                         value="{{ old('nama_kategori') }}"
                         placeholder="Contoh: Kesehatan"
+                        required
                     >
 
-                </div>
-
-
-                <div class="form-group">
-
-                    <label for="id_seksi">
-                        Seksi terkait <span>*</span>
-                    </label>
-
-                    <select
-                        id="id_seksi"
-                        name="id_seksi">
-
-                        <option value="">
-                            Pilih seksi
-                        </option>
-
-                        <option value="1">
-                            Kesra
-                        </option>
-
-                        <option value="2">
-                            Pembangunan & Sarana
-                        </option>
-
-                        <option value="3">
-                            Kebersihan
-                        </option>
-
-                        <option value="4">
-                            Pelayanan Umum
-                        </option>
-
-                        <option value="5">
-                            Pemerintahan
-                        </option>
-
-                    </select>
+                    @error('nama_kategori')
+                        <small class="error-message">
+                            {{ $message }}
+                        </small>
+                    @enderror
 
                 </div>
 
 
+                {{-- DESKRIPSI --}}
                 <div class="form-group">
 
                     <label for="deskripsi">
@@ -359,16 +221,62 @@
                         id="deskripsi"
                         name="deskripsi"
                         rows="4"
-                        placeholder="Wabah dan nyamuk"
+                        placeholder="Contoh: Wabah dan nyamuk"
                     >{{ old('deskripsi') }}</textarea>
+
+                    @error('deskripsi')
+                        <small class="error-message">
+                            {{ $message }}
+                        </small>
+                    @enderror
 
                 </div>
 
 
+                {{-- STATUS --}}
+                <div class="form-group">
+
+                    <label for="status">
+                        Status
+                    </label>
+
+                    <select
+                        id="status"
+                        name="status"
+                    >
+
+                        <option
+                            value="aktif"
+                            {{ old('status', 'aktif') === 'aktif' ? 'selected' : '' }}
+                        >
+                            Aktif
+                        </option>
+
+                        <option
+                            value="nonaktif"
+                            {{ old('status') === 'nonaktif' ? 'selected' : '' }}
+                        >
+                            Nonaktif
+                        </option>
+
+                    </select>
+
+                    @error('status')
+                        <small class="error-message">
+                            {{ $message }}
+                        </small>
+                    @enderror
+
+                </div>
+
+
+                {{-- SIMPAN --}}
                 <div class="form-submit">
 
-                    <button type="submit"
-                            class="btn-save">
+                    <button
+                        type="submit"
+                        class="btn-save"
+                    >
                         Simpan
                     </button>
 
@@ -377,6 +285,7 @@
             </form>
 
 
+            {{-- INFO --}}
             <div class="info-box">
 
                 <span class="info-icon">
@@ -384,8 +293,7 @@
                 </span>
 
                 <span>
-                    Data yang sudah dipakai
-                    hanya dapat dinonaktifkan.
+                    Data yang sudah dipakai hanya dapat dinonaktifkan.
                 </span>
 
             </div>
@@ -437,7 +345,7 @@
 
 
 /* =========================================================
-   BUTTON TAMBAH DATA
+   TAMBAH DATA
 ========================================================= */
 
 .btn-add-main {
@@ -525,7 +433,7 @@
 
 
 /* =========================================================
-   TABLE PANEL
+   TABLE
 ========================================================= */
 
 .category-panel {
@@ -553,7 +461,7 @@
 }
 
 .category-table th {
-    padding: 8px 7px;
+    padding: 8px 10px;
 
     text-align: left;
 
@@ -568,7 +476,7 @@
 }
 
 .category-table td {
-    padding: 9px 7px;
+    padding: 10px;
 
     color: #33485d;
 
@@ -583,38 +491,51 @@
     border-bottom: none;
 }
 
+.category-table tbody tr:hover {
+    background: #f8fbfe;
+}
+
 .category-table td strong {
     color: #31465b;
     font-weight: 600;
 }
 
 
-/* lebar kolom */
+/* =========================================================
+   COLUMN WIDTH
+========================================================= */
 
 .category-table th:nth-child(1),
 .category-table td:nth-child(1) {
-    width: 18%;
+    width: 25%;
 }
 
 .category-table th:nth-child(2),
 .category-table td:nth-child(2) {
-    width: 33%;
+    width: 50%;
 }
 
 .category-table th:nth-child(3),
 .category-table td:nth-child(3) {
-    width: 28%;
+    width: 12%;
+    text-align: center;
 }
 
 .category-table th:nth-child(4),
 .category-table td:nth-child(4) {
-    width: 9%;
+    width: 13%;
     text-align: center;
 }
 
-.category-table th:nth-child(5),
-.category-table td:nth-child(5) {
-    width: 12%;
+
+/* =========================================================
+   STATUS FORM
+========================================================= */
+
+.status-form {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
 }
 
 
@@ -627,15 +548,23 @@
 
     display: inline-flex;
     align-items: center;
+    justify-content: flex-start;
 
     width: 31px;
     height: 17px;
 
     padding: 2px;
 
+    border: none;
     border-radius: 20px;
 
     background: #cbd8e5;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition: 0.2s;
 }
 
 .status-toggle span {
@@ -653,8 +582,15 @@
 
 .status-toggle.active {
     justify-content: flex-end;
-
     background: #20985e;
+}
+
+.status-toggle:hover {
+    opacity: 0.85;
+}
+
+.status-toggle:active {
+    transform: scale(0.95);
 }
 
 
@@ -668,7 +604,7 @@
     align-items: center;
     justify-content: center;
 
-    padding: 3px 9px;
+    padding: 5px 10px;
 
     border: 1px solid #b9cee2;
     border-radius: 6px;
@@ -681,15 +617,48 @@
 
     font-size: 11px;
     font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.2s;
 }
 
 .btn-edit:hover {
     background: #eef5fb;
+    border-color: #286da7;
 }
 
 
 /* =========================================================
-   FORM TAMBAH KATEGORI
+   DATA KOSONG
+========================================================= */
+
+.empty-data {
+    text-align: center !important;
+    padding: 35px 20px !important;
+    color: #70859c !important;
+}
+
+.empty-icon {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.empty-data strong {
+    display: block;
+    color: #30465b;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.empty-data p {
+    margin: 0;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   FORM TAMBAH
 ========================================================= */
 
 .add-category-panel {
@@ -772,6 +741,18 @@
 
 
 /* =========================================================
+   ERROR
+========================================================= */
+
+.error-message {
+    display: block;
+    margin-top: 4px;
+    color: #dc2626;
+    font-size: 10px;
+}
+
+
+/* =========================================================
    SIMPAN
 ========================================================= */
 
@@ -796,6 +777,8 @@
     font-weight: 700;
 
     cursor: pointer;
+
+    transition: 0.2s;
 }
 
 .btn-save:hover {
@@ -804,7 +787,7 @@
 
 
 /* =========================================================
-   INFO BOX
+   INFO
 ========================================================= */
 
 .info-box {
@@ -828,7 +811,6 @@
 
 .info-icon {
     flex-shrink: 0;
-
     font-size: 13px;
 }
 
@@ -864,7 +846,7 @@
     }
 
     .category-table {
-        min-width: 700px;
+        min-width: 600px;
     }
 
 }

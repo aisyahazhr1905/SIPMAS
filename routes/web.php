@@ -60,7 +60,7 @@ Route::get('/', function (Request $request) {
             if ($tiketDicari) {
 
                 $hasilLacak = Pengaduan::where(
-                    'nomor_tiket',
+                    'no_tiket',
                     $tiketDicari
                 )->first();
             }

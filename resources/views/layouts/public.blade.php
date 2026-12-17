@@ -44,25 +44,19 @@
 
             <!-- Tombol Masuk & Daftar -->
             <div class="flex items-center gap-3 shrink-0">
-                @auth
-                    @php
-                        $dashboardRoute = match(auth()->user()->role) {
-                            'admin' => route('admin.dashboard'),
-                            'petugas' => route('petugas.dashboard'),
-                            default => route('warga.dashboard'),
-                        };
-                    @endphp
-                    <a href="{{ $dashboardRoute }}" class="px-5 py-2 text-sm font-semibold text-white bg-[#1565C0] rounded-lg hover:bg-[#0D47A1] shadow-sm transition">
-                        Dashboard
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="px-5 py-2 text-sm font-semibold text-[#1565C0] bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
-                        Masuk
-                    </a>
-                    <a href="{{ Route::has('register') ? route('register') : route('login') }}" class="px-5 py-2 text-sm font-semibold text-white bg-[#1565C0] rounded-lg hover:bg-[#0D47A1] shadow-sm transition">
-                        Daftar
-                    </a>
-                @endauth
+
+                <!-- Tombol Masuk -->
+                <a href="{{ route('login') }}"
+                class="px-5 py-2 text-sm font-semibold text-[#1565C0] bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+                    Masuk
+                </a>
+
+                <!-- Tombol Daftar -->
+                <a href="{{ route('register') }}"
+                class="px-5 py-2 text-sm font-semibold text-white bg-[#1565C0] rounded-lg hover:bg-[#0D47A1] shadow-sm transition">
+                    Daftar
+                </a>
+
             </div>
         </div>
     </header>

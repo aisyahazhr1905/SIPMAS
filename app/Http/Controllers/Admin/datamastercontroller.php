@@ -7,10 +7,16 @@ use App\Models\Kategori;
 
 class DataMasterController extends Controller
 {
+    /**
+     * Menampilkan halaman Data Master.
+     */
     public function index()
     {
-        $kategoris = Kategori::latest()->get();
+        // Ambil semua data kategori dari database
+        $kategoris = Kategori::orderBy('id_kategori', 'desc')->get();
 
-        return view('admin.datamaster.index', compact('kategoris'));
+        return view('admin.datamaster.index', [
+            'kategoris' => $kategoris,
+        ]);
     }
 }

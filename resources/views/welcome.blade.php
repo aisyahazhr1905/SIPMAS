@@ -53,11 +53,45 @@
                     @endif
 
                     @php
-                        $status = $hasilLacak ? strtolower($hasilLacak->status) : 'diproses';
-                        $cDiterima = in_array($status, ['diterima', 'menunggu', 'diverifikasi', 'diproses', 'selesai']) ? 'bg-emerald-500' : 'bg-slate-300';
-                        $cDiverifikasi = in_array($status, ['diverifikasi', 'diproses', 'selesai']) ? 'bg-emerald-500' : 'bg-slate-300';
-                        $cDiproses = $status === 'diproses' ? 'bg-amber-400' : ($status === 'selesai' ? 'bg-emerald-500' : 'bg-slate-300');
-                        $cSelesai = $status === 'selesai' ? 'bg-emerald-500' : 'bg-slate-300';
+                        $status = $hasilLacak
+                            ? strtolower(trim($hasilLacak->status))
+                            : null;
+
+                        // Diajukan = laporan baru diterima sistem
+                        $cDiterima = in_array($status, [
+                            'diajukan',
+                            'diterima',
+                            'menunggu',
+                            'diverifikasi',
+                            'diproses',
+                            'selesai'
+                        ])
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-300';
+
+                        // Diverifikasi
+                        $cDiverifikasi = in_array($status, [
+                            'diverifikasi',
+                            'diproses',
+                            'selesai'
+                        ])
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-300';
+
+                        // Diproses
+                        $cDiproses = in_array($status, [
+                            'diproses',
+                            'selesai'
+                        ])
+                            ? ($status === 'diproses'
+                                ? 'bg-amber-400'
+                                : 'bg-emerald-500')
+                            : 'bg-slate-300';
+
+                        // Selesai
+                        $cSelesai = $status === 'selesai'
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-300';
                     @endphp
 
                     <!-- Stepper Status -->
