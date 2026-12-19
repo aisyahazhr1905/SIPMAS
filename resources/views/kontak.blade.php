@@ -5,7 +5,7 @@
 <section class="relative bg-[#1565C0] overflow-hidden">
     <!-- Foto Gedung Kelurahan Kanan -->
     <div class="absolute inset-y-0 right-0 w-full lg:w-3/5">
-        <img src="{{ asset('images/kantor-lurah-2.jpg') }}" alt="Kantor Kelurahan Sungai Bangek" class="w-full h-full object-cover object-center">
+        <img src="{{ asset('images/kantor-lurah-2.png') }}" alt="Kantor Kelurahan Sungai Bangek" class="w-full h-full object-cover object-center">
         <div class="absolute inset-0 bg-gradient-to-r from-[#1565C0] via-[#1565C0]/90 to-transparent"></div>
     </div>
 

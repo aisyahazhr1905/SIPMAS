@@ -712,7 +712,11 @@
         <div class="petugas-brand">
 
             <div class="petugas-brand-logo">
-                S
+                <img
+                    src="{{ asset('images/logo-sipmas.png') }}"
+                    alt="Logo SIPMAS"
+                    style="width: 100%; height: 100%; object-fit: contain; padding: 4px;"
+                >
             </div>
 
             <div>
