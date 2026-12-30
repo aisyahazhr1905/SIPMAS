@@ -21,7 +21,9 @@ jobs:
           tools: composer
 
       - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader
+        run: |
+          composer install --no-dev --prefer-dist --optimize-autoloader
+          composer dump-autoload -o
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
