@@ -14,6 +14,7 @@ class ProfilController extends Controller
      */
     public function index()
     {
+        /** @var \App\Models\Pengguna $pengguna */
         $pengguna = Auth::user();
 
         return view(
@@ -28,6 +29,7 @@ class ProfilController extends Controller
      */
     public function update(Request $request)
     {
+        /** @var \App\Models\Pengguna $pengguna */
         $pengguna = Auth::user();
 
         /*

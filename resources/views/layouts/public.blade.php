@@ -19,10 +19,9 @@
             <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0">
                 <img src="{{ asset('images/logo-sipmas.png') }}" onerror="this.style.display='none'" alt="Logo SipMas" class="w-10 h-10 object-contain">
                 <div>
-                    <span class="text-2xl font-bold text-[#1565C0] tracking-tight block leading-none">SipMas</span>
-                    @if(Request::is('cara-pengaduan'))
-                        <span class="text-[11px] text-[#1565C0] font-medium block leading-tight mt-0.5">Kelurahan Sungai Bangek<br>Kota Padang</span>
-                    @endif
+                    <span class="text-2xl font-bold text-[#1565C0] tracking-tight block leading-none">
+                        SipMas
+                    </span>
                 </div>
             </a>
 
