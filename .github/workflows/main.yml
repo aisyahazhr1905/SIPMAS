@@ -23,6 +23,18 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-dev --optimize-autoloader
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
       - name: Deploy ke InfinityFree via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
@@ -38,6 +50,8 @@ jobs:
             **/.git*/**
             **/.github/**
             **/node_modules/**
+            **/tests/**
             **/.env
             **/.env.*
-            **/tests/**
+            **/.ftp-deploy-sync-state.json
+            **/storage/logs/**
