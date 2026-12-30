@@ -90,17 +90,24 @@
             gap: 11px;
         }
 
+        /* LOGO SIPMAS */
         .brand-logo {
             width: 38px;
             height: 38px;
+            min-width: 38px;
             border-radius: 9px;
-            background: #3d8bd8;
+            background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-size: 21px;
-            font-weight: 800;
+            overflow: hidden;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         .brand-name {
@@ -454,6 +461,7 @@
 
 <div class="pimpinan-wrapper">
 
+
     {{-- =====================================================
          SIDEBAR
     ====================================================== --}}
@@ -464,8 +472,12 @@
 
             <div class="brand-row">
 
+                {{-- LOGO SIPMAS --}}
                 <div class="brand-logo">
-                    S
+                    <img
+                        src="{{ asset('images/logo-sipmas.png') }}"
+                        alt="Logo SIPMAS"
+                    >
                 </div>
 
                 <div class="brand-name">
@@ -561,15 +573,10 @@
             </a>
 
 
-            {{-- PROFIL
-                 SENGAJA TIDAK MEMAKAI route()
-                 supaya tidak error Route [pimpinan.profil]
-            --}}
-
             {{-- PROFIL --}}
 
             <a href="{{ route('pimpinan.profil') }}"
-            class="menu-link {{ request()->routeIs('pimpinan.profil') ? 'active' : '' }}">
+               class="menu-link {{ request()->routeIs('pimpinan.profil') ? 'active' : '' }}">
 
                 <span class="menu-icon">
                     ♙

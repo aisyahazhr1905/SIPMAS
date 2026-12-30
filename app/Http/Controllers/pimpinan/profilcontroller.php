@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class ProfilController extends Controller
 {
@@ -25,7 +26,7 @@ class ProfilController extends Controller
 
 
     /**
-     * Menyimpan perubahan profil
+     * Menyimpan perubahan data profil
      */
     public function update(Request $request)
     {
@@ -34,7 +35,7 @@ class ProfilController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | VALIDASI
+        | VALIDASI DATA PROFIL
         |--------------------------------------------------------------------------
         */
 
@@ -68,13 +69,15 @@ class ProfilController extends Controller
                 'string',
                 'max:500'
             ],
+        ], [
+            'nama_lengkap.required' =>
+                'Nama lengkap wajib diisi.',
 
-            'kata_sandi' => [
-                'nullable',
-                'string',
-                'min:6',
-                'confirmed'
-            ],
+            'email.required' =>
+                'Email wajib diisi.',
+
+            'email.email' =>
+                'Format email tidak valid.',
         ]);
 
 
@@ -100,21 +103,6 @@ class ProfilController extends Controller
             $request->alamat;
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE PASSWORD JIKA DIISI
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('kata_sandi')) {
-
-            $pengguna->kata_sandi =
-                Hash::make(
-                    $request->kata_sandi
-                );
-        }
-
-
         $pengguna->save();
 
 
@@ -128,7 +116,192 @@ class ProfilController extends Controller
             ->route('pimpinan.profil')
             ->with(
                 'success',
-                'Profil berhasil diperbarui.'
+                'Data profil berhasil diperbarui.'
+            );
+    }
+
+
+    /**
+     * Memperbarui kata sandi
+     */
+    public function updatePassword(Request $request)
+    {
+        /** @var \App\Models\Pengguna $pengguna */
+        $pengguna = Auth::user();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI
+        |--------------------------------------------------------------------------
+        */
+
+        $request->validate([
+            'kata_sandi_lama' => [
+                'required'
+            ],
+
+            'kata_sandi' => [
+                'required',
+                'string',
+                'min:6',
+                'confirmed'
+            ],
+        ], [
+            'kata_sandi_lama.required' =>
+                'Kata sandi lama wajib diisi.',
+
+            'kata_sandi.required' =>
+                'Kata sandi baru wajib diisi.',
+
+            'kata_sandi.min' =>
+                'Kata sandi baru minimal 6 karakter.',
+
+            'kata_sandi.confirmed' =>
+                'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CEK KATA SANDI LAMA
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !Hash::check(
+                $request->kata_sandi_lama,
+                $pengguna->kata_sandi
+            )
+        ) {
+            return back()
+                ->withErrors([
+                    'kata_sandi_lama' =>
+                        'Kata sandi lama tidak sesuai.'
+                ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN KATA SANDI BARU
+        |--------------------------------------------------------------------------
+        */
+
+        $pengguna->kata_sandi =
+            Hash::make(
+                $request->kata_sandi
+            );
+
+        $pengguna->save();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | KEMBALI
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route('pimpinan.profil')
+            ->with(
+                'success',
+                'Kata sandi berhasil diperbarui.'
+            );
+    }
+
+
+    /**
+     * Memperbarui foto profil
+     */
+    public function updateFoto(Request $request)
+    {
+        /** @var \App\Models\Pengguna $pengguna */
+        $pengguna = Auth::user();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI FOTO
+        |--------------------------------------------------------------------------
+        */
+
+        $request->validate([
+            'foto' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048'
+            ],
+        ], [
+            'foto.required' =>
+                'Silakan pilih foto terlebih dahulu.',
+
+            'foto.image' =>
+                'File harus berupa gambar.',
+
+            'foto.mimes' =>
+                'Foto harus berformat JPG, JPEG, atau PNG.',
+
+            'foto.max' =>
+                'Ukuran foto maksimal 2 MB.',
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | HAPUS FOTO LAMA
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !empty($pengguna->foto) &&
+            Storage::disk('public')->exists(
+                $pengguna->foto
+            )
+        ) {
+            Storage::disk('public')->delete(
+                $pengguna->foto
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN FOTO BARU
+        |--------------------------------------------------------------------------
+        */
+
+        $path = $request
+            ->file('foto')
+            ->store(
+                'foto-profil',
+                'public'
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN PATH KE DATABASE
+        |--------------------------------------------------------------------------
+        */
+
+        $pengguna->foto = $path;
+
+        $pengguna->save();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | KEMBALI
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route('pimpinan.profil')
+            ->with(
+                'success',
+                'Foto profil berhasil diperbarui.'
             );
     }
 }

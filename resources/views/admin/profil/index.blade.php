@@ -2,275 +2,567 @@
 
 @section('title', 'Profil Admin')
 
+@section('breadcrumb', 'Profil')
+
 @section('content')
 
 <style>
-    .profile-page {
-        padding: 10px 0 40px;
+    /* =====================================================
+       PROFIL ADMIN
+       Semua class dibuat khusus agar tidak bentrok
+       dengan sidebar dan navbar layouts.admin
+    ====================================================== */
+
+    .admin-profil-page {
+        padding: 0 0 35px;
     }
 
-    .profile-breadcrumb {
-        font-size: 14px;
+    .admin-profil-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 12px;
         color: #7b8794;
-        margin-bottom: 6px;
+        font-size: 14px;
+        line-height: 1.4;
     }
 
-    .profile-breadcrumb .active {
-        color: #243b53;
+    .admin-profil-breadcrumb-active {
+        color: #263b50;
         font-weight: 600;
     }
 
-    .profile-title {
-        font-size: 34px;
-        font-weight: 700;
-        color: #173f63;
+    .admin-profil-title {
         margin: 0;
+        color: #173f63;
+        font-size: 30px;
+        line-height: 1.2;
+        font-weight: 800;
     }
 
-    .profile-subtitle {
+    .admin-profil-subtitle {
+        margin: 5px 0 22px;
         color: #718096;
-        font-size: 16px;
-        margin-top: 4px;
-        margin-bottom: 25px;
-    }
-
-    .profile-alert {
-        padding: 13px 18px;
-        border-radius: 9px;
-        margin-bottom: 20px;
         font-size: 14px;
+        line-height: 1.5;
     }
 
-    .profile-alert-success {
-        background: #e7f7ed;
-        border: 1px solid #b8e5c7;
+    /* ALERT */
+
+    .admin-profil-alert {
+        margin-bottom: 18px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .admin-profil-alert-success {
+        background: #e9f7ef;
+        border: 1px solid #b9e4c8;
         color: #26734d;
     }
 
-    .profile-alert-danger {
+    .admin-profil-alert-danger {
         background: #fdeaea;
-        border: 1px solid #f2b8b8;
+        border: 1px solid #f0bcbc;
         color: #a12b2b;
     }
 
-    .profile-grid {
+    .admin-profil-alert ul {
+        margin: 7px 0 0 18px;
+        padding: 0;
+    }
+
+    /* GRID */
+
+    .admin-profil-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
-        gap: 24px;
+        grid-template-columns: 235px minmax(0, 1fr);
+        gap: 18px;
         align-items: start;
     }
 
-    .profile-card {
+    /* CARD */
+
+    .admin-profil-card {
         background: #ffffff;
         border: 1px solid #e0e6eb;
-        border-radius: 14px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        border-radius: 12px;
+        box-shadow: 0 2px 7px rgba(30, 55, 75, 0.04);
+    }
+
+    /* KARTU KIRI */
+
+    .admin-profil-left-card {
+        padding: 22px 16px;
+        text-align: center;
+    }
+
+    .admin-profil-avatar {
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 11px;
+        border-radius: 50%;
+        background: #318dcc;
+        color: #ffffff;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 27px;
+        font-weight: 700;
+
         overflow: hidden;
     }
 
-    .profile-card-header {
-        padding: 18px 22px;
-        border-bottom: 1px solid #e8edf1;
-        background: #ffffff;
+    .admin-profil-avatar img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
     }
 
-    .profile-card-header h3 {
-        margin: 0;
+    /*
+     * PENTING:
+     * Nama di kartu profil menggunakan class khusus.
+     * Jangan memakai .admin-profile-name karena class
+     * tersebut dipakai oleh sidebar layouts.admin.
+     */
+
+    .admin-profil-card-name {
+        margin-bottom: 3px;
         color: #263b50;
         font-size: 19px;
+        line-height: 1.3;
         font-weight: 700;
     }
 
-    .profile-card-body {
-        padding: 22px;
-    }
-
-    .profile-form-group {
-        margin-bottom: 18px;
-    }
-
-    .profile-form-label {
-        display: block;
+    .admin-profil-card-role {
         margin-bottom: 7px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #34495e;
+        color: #718096;
+        font-size: 13px;
     }
 
-    .profile-form-control {
-        width: 100%;
-        min-height: 44px;
-        padding: 10px 13px;
+    .admin-profil-card-badge {
+        display: inline-block;
+        margin-bottom: 16px;
+        padding: 4px 11px;
+        border-radius: 20px;
+
+        background: #318dcc;
+        color: #ffffff;
+
+        font-size: 10px;
+        line-height: 1.2;
+        font-weight: 700;
+    }
+
+    .admin-profil-photo-button {
+        width: 138px;
+        min-height: 37px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
         border: 1px solid #cbd5df;
         border-radius: 7px;
+
         background: #ffffff;
-        color: #263238;
-        font-size: 14px;
-        outline: none;
-        box-sizing: border-box;
-        transition: 0.2s;
-    }
+        color: #315d82;
 
-    .profile-form-control:focus {
-        border-color: #3b8dcc;
-        box-shadow: 0 0 0 3px rgba(59, 141, 204, 0.12);
-    }
-
-    textarea.profile-form-control {
-        resize: vertical;
-        min-height: 100px;
-    }
-
-    .profile-btn {
-        border: none;
-        border-radius: 7px;
-        padding: 10px 18px;
-        font-size: 14px;
+        font-family: inherit;
+        font-size: 13px;
         font-weight: 600;
+
         cursor: pointer;
         transition: 0.2s;
     }
 
-    .profile-btn-primary {
-        background: #3182bd;
-        color: white;
+    .admin-profil-photo-button:hover {
+        background: #f5f9fc;
+        border-color: #318dcc;
     }
 
-    .profile-btn-primary:hover {
+    .admin-profil-upload-icon {
+        font-size: 17px;
+    }
+
+    /* KOLOM KANAN */
+
+    .admin-profil-right {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    /* HEADER CARD */
+
+    .admin-profil-card-header {
+        padding: 16px 17px 7px;
+    }
+
+    .admin-profil-card-header h3 {
+        margin: 0;
+        color: #263b50;
+        font-size: 17px;
+        line-height: 1.3;
+        font-weight: 700;
+    }
+
+    .admin-profil-card-body {
+        padding: 0 17px 16px;
+    }
+
+    /* FORM */
+
+    .admin-profil-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px 15px;
+    }
+
+    .admin-profil-form-group {
+        min-width: 0;
+    }
+
+    .admin-profil-form-label {
+        display: block;
+        margin-bottom: 5px;
+
+        color: #34495e;
+
+        font-size: 13px;
+        line-height: 1.4;
+        font-weight: 600;
+    }
+
+    .admin-profil-required {
+        color: #d9534f;
+    }
+
+    .admin-profil-form-control {
+        width: 100%;
+        height: 40px;
+
+        padding: 8px 11px;
+
+        border: 1px solid #cbd5df;
+        border-radius: 7px;
+
+        background: #ffffff;
+        color: #263238;
+
+        font-family: inherit;
+        font-size: 13px;
+
+        outline: none;
+        box-sizing: border-box;
+
+        transition: 0.2s;
+    }
+
+    .admin-profil-form-control:focus {
+        border-color: #3b8dcc;
+        box-shadow: 0 0 0 3px rgba(59, 141, 204, 0.10);
+    }
+
+    /* BUTTON DATA AKUN */
+
+    .admin-profil-button-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        margin-top: 13px;
+    }
+
+    .admin-profil-button {
+        min-height: 38px;
+
+        padding: 8px 15px;
+
+        border: none;
+        border-radius: 7px;
+
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+
+        cursor: pointer;
+        white-space: nowrap;
+
+        transition: 0.2s;
+    }
+
+    .admin-profil-button-primary {
+        background: #3182bd;
+        color: #ffffff;
+    }
+
+    .admin-profil-button-primary:hover {
         background: #276b9c;
     }
 
-    .profile-account {
+    .admin-profil-button-secondary {
+        background: #edf2f7;
+        color: #315d82;
+    }
+
+    .admin-profil-button-secondary:hover {
+        background: #e3eaf1;
+    }
+
+    /* PASSWORD */
+
+    .admin-profil-password-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 11px;
+    }
+
+    .admin-profil-password-footer {
         display: flex;
         align-items: center;
-        gap: 17px;
+        justify-content: space-between;
+        gap: 15px;
+
+        margin-top: 13px;
     }
 
-    .profile-avatar {
-        width: 82px;
-        height: 82px;
-        min-width: 82px;
-        border-radius: 50%;
-        background: #318dcc;
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 28px;
-        font-weight: 700;
+    .admin-profil-password-note {
+        color: #8a949f;
+        font-size: 12px;
     }
 
-    .profile-account-name {
-        color: #263b50;
-        font-size: 22px;
-        font-weight: 700;
-        margin-bottom: 5px;
-    }
+    /* RESPONSIVE */
 
-    .profile-account-email {
-        color: #718096;
-        font-size: 14px;
-        margin-bottom: 9px;
-    }
+    @media (max-width: 1000px) {
 
-    .profile-badge {
-        display: inline-block;
-        background: #318dcc;
-        color: white;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 700;
-    }
+        .admin-profil-grid {
+            grid-template-columns: 220px minmax(0, 1fr);
+        }
 
-    .password-card {
-        margin-top: 24px;
-    }
-
-    .password-note {
-        color: #718096;
-        font-size: 13px;
-        margin-bottom: 18px;
-    }
-
-    .password-divider {
-        height: 1px;
-        background: #e8edf1;
-        margin: 20px 0;
-    }
-
-    @media (max-width: 900px) {
-        .profile-grid {
+        .admin-profil-password-grid {
             grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 800px) {
+
+        .admin-profil-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-profil-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-profil-password-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-profil-password-footer {
+            flex-direction: column;
+            align-items: flex-start;
         }
     }
 </style>
 
 
-<div class="profile-page">
+<div class="admin-profil-page">
 
     {{-- BREADCRUMB --}}
-    <div class="profile-breadcrumb">
-        🏠 &nbsp; Admin &nbsp;›&nbsp;
-        <span class="active">Profil</span>
+
+    <div class="admin-profil-breadcrumb">
+
+        <span>
+            🏠
+        </span>
+
+        <span>
+            Admin
+        </span>
+
+        <span>
+            ›
+        </span>
+
+        <span class="admin-profil-breadcrumb-active">
+            Profil
+        </span>
+
     </div>
 
+
     {{-- JUDUL --}}
-    <h1 class="profile-title">
-        Profil Admin
+
+    <h1 class="admin-profil-title">
+        Profil
     </h1>
 
-    <p class="profile-subtitle">
-        Informasi akun administrator SIPMAS.
+    <p class="admin-profil-subtitle">
+        Kelola data akun dan kata sandi Anda.
     </p>
 
 
     {{-- SUCCESS --}}
+
     @if(session('success'))
-        <div class="profile-alert profile-alert-success">
+
+        <div class="admin-profil-alert admin-profil-alert-success">
             {{ session('success') }}
         </div>
+
     @endif
 
 
     {{-- ERROR --}}
+
     @if(session('error'))
-        <div class="profile-alert profile-alert-danger">
+
+        <div class="admin-profil-alert admin-profil-alert-danger">
             {{ session('error') }}
         </div>
+
     @endif
 
+
+    {{-- VALIDATION ERROR --}}
 
     @if($errors->any())
-        <div class="profile-alert profile-alert-danger">
-            <strong>Terjadi kesalahan:</strong>
 
-            <ul style="margin: 8px 0 0 20px;">
+        <div class="admin-profil-alert admin-profil-alert-danger">
+
+            <strong>
+                Terjadi kesalahan:
+            </strong>
+
+            <ul>
+
                 @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
+
+                    <li>
+                        {{ $error }}
+                    </li>
+
                 @endforeach
+
             </ul>
+
         </div>
+
     @endif
 
 
-    <div class="profile-grid">
+    {{-- KONTEN PROFIL --}}
 
-        {{-- ==========================================
-             KOLOM KIRI
-        =========================================== --}}
-        <div>
+    <div class="admin-profil-grid">
 
-            {{-- INFORMASI PROFIL --}}
-            <div class="profile-card">
 
-                <div class="profile-card-header">
-                    <h3>
-                        Informasi Profil
-                    </h3>
+        {{-- =================================================
+             KARTU PROFIL
+        ================================================== --}}
+
+        <div class="admin-profil-card">
+
+            <div class="admin-profil-left-card">
+
+
+                {{-- AVATAR --}}
+
+                <div class="admin-profil-avatar">
+
+                    @if(!empty($admin->foto))
+
+                        <img
+                            src="{{ asset('storage/' . $admin->foto) }}"
+                            alt="Foto Profil"
+                        >
+
+                    @else
+
+                        {{ strtoupper(substr($admin->nama_lengkap ?? 'AD', 0, 2)) }}
+
+                    @endif
+
                 </div>
 
-                <div class="profile-card-body">
+
+                {{-- NAMA --}}
+
+                <div class="admin-profil-card-name">
+
+                    {{ $admin->nama_lengkap ?? 'Admin SIPMAS' }}
+
+                </div>
+
+
+                {{-- ROLE --}}
+
+                <div class="admin-profil-card-role">
+
+                    Administrator
+
+                </div>
+
+
+                {{-- BADGE --}}
+
+                <span class="admin-profil-card-badge">
+
+                    ADMIN
+
+                </span>
+
+
+                {{-- TOMBOL FOTO --}}
+
+                <button
+                    type="button"
+                    class="admin-profil-photo-button"
+                    onclick="document.getElementById('adminFotoInput').click();"
+                >
+
+                    <span class="admin-profil-upload-icon">
+                        ↥
+                    </span>
+
+                    Ubah foto
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        {{-- =================================================
+             BAGIAN KANAN
+        ================================================== --}}
+
+        <div class="admin-profil-right">
+
+
+            {{-- =================================================
+                 DATA AKUN
+            ================================================== --}}
+
+            <div class="admin-profil-card">
+
+                <div class="admin-profil-card-header">
+
+                    <h3>
+                        Data akun
+                    </h3>
+
+                </div>
+
+
+                <div class="admin-profil-card-body">
 
                     <form
                         action="{{ route('admin.profil.update') }}"
@@ -278,84 +570,123 @@
                     >
 
                         @csrf
+
                         @method('PUT')
 
 
-                        {{-- NAMA LENGKAP --}}
-                        <div class="profile-form-group">
+                        <div class="admin-profil-form-grid">
 
-                            <label class="profile-form-label">
-                                Nama Lengkap
-                            </label>
 
-                            <input
-                                type="text"
-                                name="nama_lengkap"
-                                class="profile-form-control"
-                                value="{{ old('nama_lengkap', $admin->nama_lengkap ?? '') }}"
-                                required
+                            {{-- NAMA --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    Nama lengkap
+                                    <span class="admin-profil-required">
+                                        *
+                                    </span>
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nama_lengkap"
+                                    class="admin-profil-form-control"
+                                    value="{{ old('nama_lengkap', $admin->nama_lengkap ?? '') }}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            {{-- EMAIL --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    Email
+                                    <span class="admin-profil-required">
+                                        *
+                                    </span>
+
+                                </label>
+
+                                <input
+                                    type="email"
+                                    name="email"
+                                    class="admin-profil-form-control"
+                                    value="{{ old('email', $admin->email ?? '') }}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            {{-- NO HP --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    No. HP
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="no_hp"
+                                    class="admin-profil-form-control"
+                                    value="{{ old('no_hp', $admin->no_hp ?? '') }}"
+                                >
+
+                            </div>
+
+
+                            {{-- NIP / ID PEGAWAI --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    NIP / ID pegawai
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nik"
+                                    class="admin-profil-form-control"
+                                    value="{{ old('nik', $admin->nik ?? '') }}"
+                                >
+
+                            </div>
+
+
+                        </div>
+
+
+                        {{-- BUTTON --}}
+
+                        <div class="admin-profil-button-row">
+
+                            <button
+                                type="reset"
+                                class="admin-profil-button admin-profil-button-secondary"
                             >
+                                Batal
+                            </button>
 
-                        </div>
-
-
-                        {{-- EMAIL --}}
-                        <div class="profile-form-group">
-
-                            <label class="profile-form-label">
-                                Email
-                            </label>
-
-                            <input
-                                type="email"
-                                name="email"
-                                class="profile-form-control"
-                                value="{{ old('email', $admin->email ?? '') }}"
-                                required
+                            <button
+                                type="submit"
+                                class="admin-profil-button admin-profil-button-primary"
                             >
+                                ✓ &nbsp; Simpan Profil
+                            </button>
 
                         </div>
-
-
-                        {{-- NOMOR HP --}}
-                        <div class="profile-form-group">
-
-                            <label class="profile-form-label">
-                                Nomor HP
-                            </label>
-
-                            <input
-                                type="text"
-                                name="no_hp"
-                                class="profile-form-control"
-                                value="{{ old('no_hp', $admin->no_hp ?? '') }}"
-                            >
-
-                        </div>
-
-
-                        {{-- ALAMAT --}}
-                        <div class="profile-form-group">
-
-                            <label class="profile-form-label">
-                                Alamat
-                            </label>
-
-                            <textarea
-                                name="alamat"
-                                class="profile-form-control"
-                                rows="4"
-                            >{{ old('alamat', $admin->alamat ?? '') }}</textarea>
-
-                        </div>
-
-
-                        <button
-                            type="submit"
-                            class="profile-btn profile-btn-primary"
-                        >
-                            Simpan Perubahan
-                        </button>
 
                     </form>
 
@@ -363,62 +694,24 @@
 
             </div>
 
-        </div>
 
 
-        {{-- ==========================================
-             KOLOM KANAN
-        =========================================== --}}
-        <div>
+            {{-- =================================================
+                 UBAH KATA SANDI
+            ================================================== --}}
 
-            {{-- INFORMASI AKUN --}}
-            <div class="profile-card">
+            <div class="admin-profil-card">
 
-                <div class="profile-card-body">
+                <div class="admin-profil-card-header">
 
-                    <div class="profile-account">
-
-                        <div class="profile-avatar">
-                            {{ strtoupper(substr($admin->nama_lengkap ?? 'AD', 0, 2)) }}
-                        </div>
-
-                        <div>
-
-                            <div class="profile-account-name">
-                                {{ $admin->nama_lengkap ?? 'Admin SIPMAS' }}
-                            </div>
-
-                            <div class="profile-account-email">
-                                {{ $admin->email ?? '-' }}
-                            </div>
-
-                            <span class="profile-badge">
-                                ADMIN
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {{-- UBAH PASSWORD --}}
-            <div class="profile-card password-card">
-
-                <div class="profile-card-header">
                     <h3>
-                        Ubah Password
+                        Ubah kata sandi
                     </h3>
+
                 </div>
 
-                <div class="profile-card-body">
 
-                    <p class="password-note">
-                        Gunakan password baru yang mudah diingat tetapi tetap aman.
-                    </p>
+                <div class="admin-profil-card-body">
 
                     <form
                         action="{{ route('admin.profil.password') }}"
@@ -426,72 +719,103 @@
                     >
 
                         @csrf
+
                         @method('PUT')
 
 
-                        {{-- PASSWORD LAMA --}}
-                        <div class="profile-form-group">
+                        <div class="admin-profil-password-grid">
 
-                            <label class="profile-form-label">
-                                Password Lama
-                            </label>
 
-                            <input
-                                type="password"
-                                name="password_lama"
-                                class="profile-form-control"
-                                required
-                            >
+                            {{-- PASSWORD LAMA --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    Kata sandi lama
+
+                                </label>
+
+                                <input
+                                    type="password"
+                                    name="password_lama"
+                                    class="admin-profil-form-control"
+                                    required
+                                >
+
+                            </div>
+
+
+                            {{-- PASSWORD BARU --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    Kata sandi baru
+
+                                </label>
+
+                                <input
+                                    type="password"
+                                    name="password_baru"
+                                    class="admin-profil-form-control"
+                                    required
+                                >
+
+                            </div>
+
+
+                            {{-- KONFIRMASI --}}
+
+                            <div class="admin-profil-form-group">
+
+                                <label class="admin-profil-form-label">
+
+                                    Ulangi kata sandi baru
+
+                                </label>
+
+                                <input
+                                    type="password"
+                                    name="password_baru_confirmation"
+                                    class="admin-profil-form-control"
+                                    required
+                                >
+
+                            </div>
+
 
                         </div>
 
 
-                        {{-- PASSWORD BARU --}}
-                        <div class="profile-form-group">
+                        {{-- FOOTER PASSWORD --}}
 
-                            <label class="profile-form-label">
-                                Password Baru
-                            </label>
+                        <div class="admin-profil-password-footer">
 
-                            <input
-                                type="password"
-                                name="password_baru"
-                                class="profile-form-control"
-                                required
+                            <div class="admin-profil-password-note">
+
+                                Minimal 8 karakter, kombinasi huruf dan angka.
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="admin-profil-button admin-profil-button-primary"
                             >
 
-                        </div>
+                                🔒 &nbsp; Perbarui Kata Sandi
 
-
-                        {{-- KONFIRMASI PASSWORD --}}
-                        <div class="profile-form-group">
-
-                            <label class="profile-form-label">
-                                Konfirmasi Password Baru
-                            </label>
-
-                            <input
-                                type="password"
-                                name="password_baru_confirmation"
-                                class="profile-form-control"
-                                required
-                            >
+                            </button>
 
                         </div>
-
-
-                        <button
-                            type="submit"
-                            class="profile-btn profile-btn-primary"
-                        >
-                            Ubah Password
-                        </button>
 
                     </form>
 
                 </div>
 
             </div>
+
 
         </div>
 

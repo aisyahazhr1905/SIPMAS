@@ -80,16 +80,20 @@
 
             border-radius: 10px;
 
-            background: #3da4dc;
-
             display: flex;
             align-items: center;
             justify-content: center;
 
-            font-size: 22px;
-            font-weight: 800;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
 
-            color: white;
+        .sidebar-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            border-radius: 10px;
         }
 
         .sidebar-brand-title {
@@ -566,9 +570,7 @@
 <div class="admin-wrapper">
 
 
-    {{-- =====================================================
-         SIDEBAR ADMIN
-    ====================================================== --}}
+    {{-- SIDEBAR ADMIN --}}
 
     <aside class="admin-sidebar">
 
@@ -580,7 +582,10 @@
             <div class="brand-row">
 
                 <div class="sidebar-logo">
-                    S
+                    <img
+                        src="{{ asset('images/logo-sipmas.png') }}"
+                        alt="Logo SIPMAS"
+                    >
                 </div>
 
                 <div>
@@ -706,9 +711,7 @@
         </nav>
 
 
-        {{-- =================================================
-             LOGOUT
-        ================================================== --}}
+        {{-- LOGOUT --}}
 
         <div class="sidebar-logout">
 
@@ -744,9 +747,7 @@
 
 
 
-    {{-- =====================================================
-         MAIN CONTENT
-    ====================================================== --}}
+    {{-- MAIN CONTENT --}}
 
     <main class="admin-main">
 
@@ -839,9 +840,7 @@
         </header>
 
 
-        {{-- =================================================
-             CONTENT
-        ================================================== --}}
+        {{-- CONTENT --}}
 
         <main class="admin-content">
 

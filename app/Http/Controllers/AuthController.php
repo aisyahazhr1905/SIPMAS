@@ -21,87 +21,71 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-
     public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => 'required',
-            'password' => 'required',
-            'role' => 'required|in:warga,petugas,lurah,admin',
-        ]);
+{
+    $credentials = $request->validate([
+        'email' => 'required',
+        'password' => 'required',
+    ]);
 
+    // Cari akun berdasarkan Email atau NIK
+    $pengguna = Pengguna::where(function ($query) use ($credentials) {
+        $query->where('email', $credentials['email'])
+              ->orWhere('nik', $credentials['email']);
+    })
+    ->where('status_akun', 'aktif')
+    ->first();
 
-        $pengguna = Pengguna::where(function ($query) use ($credentials) {
-
-            $query->where('email', $credentials['email'])
-                ->orWhere('nik', $credentials['email']);
-
-        })
-        ->where('role', $credentials['role'])
-        ->where('status_akun', 'aktif')
-        ->first();
-
-
-        if (
-            !$pengguna ||
-            !Hash::check(
-                $credentials['password'],
-                $pengguna->kata_sandi
-            )
-        ) {
-
-            return back()
-                ->withErrors([
-                    'email' => 'Akun, password, atau role yang dipilih tidak sesuai.',
-                ])
-                ->withInput();
-        }
-
-
-        Auth::login(
-            $pengguna,
-            $request->boolean('remember')
-        );
-
-        $request->session()->regenerate();
-
-
-        if ($pengguna->role === 'admin') {
-
-            return redirect()->route('admin.dashboard');
-
-        }
-
-
-        if ($pengguna->role === 'petugas') {
-
-            return redirect()->route('petugas.dashboard');
-
-        }
-
-        
-        if ($pengguna->role === 'warga') {
-
-            return redirect()->route('warga.dashboard');
-
-        }
-
-
-        if ($pengguna->role === 'lurah') {
-
-            return redirect()->route('pimpinan.dashboard');
-
-        }
-
-
-        Auth::logout();
-
+    // Jika akun tidak ditemukan atau password salah
+    if (
+        !$pengguna ||
+        !Hash::check(
+            $credentials['password'],
+            $pengguna->kata_sandi
+        )
+    ) {
         return back()
             ->withErrors([
-                'email' => 'Role pengguna tidak dikenali.',
+                'email' => 'Email/NIK atau kata sandi tidak sesuai.',
             ])
             ->withInput();
     }
+
+    // Login
+    Auth::login(
+        $pengguna,
+        $request->boolean('remember')
+    );
+
+    // Regenerasi session
+    $request->session()->regenerate();
+
+    // Redirect berdasarkan role akun
+    if ($pengguna->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    if ($pengguna->role === 'petugas') {
+        return redirect()->route('petugas.dashboard');
+    }
+
+    if ($pengguna->role === 'warga') {
+        return redirect()->route('warga.dashboard');
+    }
+
+    if ($pengguna->role === 'lurah') {
+        return redirect()->route('pimpinan.dashboard');
+    }
+
+    // Jika role tidak dikenali
+    Auth::logout();
+
+    return back()
+        ->withErrors([
+            'email' => 'Role pengguna tidak dikenali.',
+        ])
+        ->withInput();
+}
 
 
     /*

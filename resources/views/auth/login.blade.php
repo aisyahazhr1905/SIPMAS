@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -132,7 +133,7 @@
         }
 
         .login-header {
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
 
         .login-header h2 {
@@ -144,39 +145,6 @@
         .login-header p {
             font-size: 9px;
             color: #8a97a3;
-        }
-
-        /* =========================
-           ROLE
-        ========================== */
-
-        .role-list {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 4px;
-            margin-bottom: 16px;
-        }
-
-        .role-item {
-            border: none;
-            background: #f0f3f6;
-            color: #7d8994;
-            height: 30px;
-            border-radius: 3px;
-            font-size: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .role-item.active {
-            background: #1d5687;
-            color: white;
-            font-weight: bold;
-        }
-
-        .role-item:hover {
-            background: #2d6b9c;
-            color: white;
         }
 
         /* =========================
@@ -354,10 +322,6 @@
             .login-card {
                 padding: 22px;
             }
-
-            .role-list {
-                grid-template-columns: repeat(2, 1fr);
-            }
         }
     </style>
 </head>
@@ -436,54 +400,17 @@
                 <div class="login-header">
 
                     <h2>
-                        Masuk sebagai
+                        Masuk ke SIPMAS
                     </h2>
 
                     <p>
-                        Pilih peran, lalu masukkan akun Anda
+                        Masukkan email dan kata sandi akun Anda
                     </p>
 
                 </div>
 
 
-                <!-- PILIHAN ROLE -->
-
-                <div class="role-list">
-
-                    <button
-                        type="button"
-                        class="role-item active"
-                        data-role="warga"
-                    >
-                        Masyarakat
-                    </button>
-
-                    <button
-                        type="button"
-                        class="role-item"
-                        data-role="petugas"
-                    >
-                        Petugas
-                    </button>
-
-                    <button
-                        type="button"
-                        class="role-item"
-                        data-role="lurah"
-                    >
-                        Pimpinan
-                    </button>
-
-                    <button
-                        type="button"
-                        class="role-item"
-                        data-role="admin"
-                    >
-                        Admin
-                    </button>
-
-                </div>
-
+                <!-- ERROR -->
 
                 @if ($errors->any())
 
@@ -494,6 +421,8 @@
                 @endif
 
 
+                <!-- SUCCESS -->
+
                 @if (session('success'))
 
                     <div class="success">
@@ -503,6 +432,8 @@
                 @endif
 
 
+                <!-- FORM LOGIN -->
+
                 <form
                     action="{{ route('login.process') }}"
                     method="POST"
@@ -510,31 +441,29 @@
 
                     @csrf
 
-                    <input
-                        type="hidden"
-                        name="role"
-                        id="selectedRole"
-                        value="warga"
-                    >
 
+                    <!-- EMAIL -->
 
                     <div class="form-group">
 
                         <label for="email">
-                            Email / NIK
+                            Email
                         </label>
 
                         <input
-                            type="text"
+                            type="email"
                             id="email"
                             name="email"
                             value="{{ old('email') }}"
-                            placeholder="Masukkan email atau NIK"
+                            placeholder="Masukkan email"
                             required
+                            autofocus
                         >
 
                     </div>
 
+
+                    <!-- PASSWORD -->
 
                     <div class="form-group">
 
@@ -552,6 +481,8 @@
 
                     </div>
 
+
+                    <!-- REMEMBER & FORGOT -->
 
                     <div class="form-options">
 
@@ -579,6 +510,8 @@
                     </div>
 
 
+                    <!-- BUTTON LOGIN -->
+
                     <button
                         type="submit"
                         class="btn-login"
@@ -588,6 +521,8 @@
 
                 </form>
 
+
+                <!-- REGISTER -->
 
                 <div class="register">
 
@@ -608,38 +543,6 @@
     </div>
 
 </div>
-
-
-<script>
-
-    const roleButtons = document.querySelectorAll('.role-item');
-
-    const selectedRole =
-        document.getElementById('selectedRole');
-
-
-    roleButtons.forEach(function(button) {
-
-        button.addEventListener('click', function() {
-
-            roleButtons.forEach(function(item) {
-
-                item.classList.remove('active');
-
-            });
-
-
-            this.classList.add('active');
-
-
-            selectedRole.value =
-                this.dataset.role;
-
-        });
-
-    });
-
-</script>
-
 </body>
+
 </html>

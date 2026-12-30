@@ -594,6 +594,9 @@ Route::middleware(['auth', 'role:admin'])
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
         ->name('profil.password');
 
+    Route::post('/profil/foto', [ProfilController::class, 'updateFoto'])
+        ->name('profil.foto');
+
     /*
     |--------------------------------------------------------------------------
     | BACKUP & RESTORE
@@ -634,7 +637,7 @@ Route::middleware(['auth', 'role:admin'])
 
 Route::middleware(['auth'])->group(function () {
 
-    // DASHBOARD PIMPINAN
+    // Dashboard Pimpinan
     Route::get(
         '/pimpinan/dashboard',
         function () {
@@ -643,7 +646,7 @@ Route::middleware(['auth'])->group(function () {
     )->name('pimpinan.dashboard');
 
 
-   // LAPORAN PIMPINAN
+    // Laporan
     Route::get(
         '/pimpinan/laporan',
         [\App\Http\Controllers\Pimpinan\LaporanController::class, 'index']
@@ -655,7 +658,7 @@ Route::middleware(['auth'])->group(function () {
     )->name('pimpinan.laporan.export');
 
 
-    // NOTIFIKASI PIMPINAN
+    // Notifikasi
     Route::get(
         '/pimpinan/notifikasi',
         function () {
@@ -663,7 +666,8 @@ Route::middleware(['auth'])->group(function () {
         }
     )->name('pimpinan.notifikasi');
 
-    // PROFIL PIMPINAN
+
+    // Profil
     Route::get(
         '/pimpinan/profil',
         [\App\Http\Controllers\Pimpinan\ProfilController::class, 'index']
@@ -673,5 +677,19 @@ Route::middleware(['auth'])->group(function () {
         '/pimpinan/profil',
         [\App\Http\Controllers\Pimpinan\ProfilController::class, 'update']
     )->name('pimpinan.profil.update');
+
+
+    // Ubah kata sandi
+    Route::put(
+        '/pimpinan/profil/password',
+        [\App\Http\Controllers\Pimpinan\ProfilController::class, 'updatePassword']
+    )->name('pimpinan.profil.password');
+
+
+    // Ubah foto
+    Route::post(
+        '/pimpinan/profil/foto',
+        [\App\Http\Controllers\Pimpinan\ProfilController::class, 'updateFoto']
+    )->name('pimpinan.profil.foto');
 
 });

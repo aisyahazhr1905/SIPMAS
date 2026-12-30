@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfilController extends Controller
@@ -21,7 +22,6 @@ class ProfilController extends Controller
             compact('admin')
         );
     }
-
 
     /**
      * Update informasi profil.
@@ -42,7 +42,6 @@ class ProfilController extends Controller
                     'required',
                     'email',
                     'max:100',
-
                     Rule::unique(
                         'pengguna',
                         'email'
@@ -56,6 +55,12 @@ class ProfilController extends Controller
                     'nullable',
                     'string',
                     'max:20',
+                ],
+
+                'nik' => [
+                    'nullable',
+                    'string',
+                    'max:30',
                 ],
 
                 'alamat' => [
@@ -83,14 +88,21 @@ class ProfilController extends Controller
                 'no_hp.max' =>
                     'Nomor HP maksimal 20 karakter.',
 
+                'nik.max' =>
+                    'NIP / ID pegawai maksimal 30 karakter.',
+
                 'alamat.max' =>
                     'Alamat maksimal 500 karakter.',
             ]
         );
 
+        $admin->nama_lengkap = $validated['nama_lengkap'];
+        $admin->email = $validated['email'];
+        $admin->no_hp = $validated['no_hp'] ?? null;
+        $admin->nik = $validated['nik'] ?? null;
+        $admin->alamat = $validated['alamat'] ?? null;
 
-        $admin->update($validated);
-
+        $admin->save();
 
         return redirect()
             ->route('admin.profil.index')
@@ -100,15 +112,12 @@ class ProfilController extends Controller
             );
     }
 
-
     /**
      * Update password admin.
      */
-    public function updatePassword(
-        Request $request
-    ) {
+    public function updatePassword(Request $request)
+    {
         $admin = $request->user();
-
 
         $request->validate(
             [
@@ -133,20 +142,12 @@ class ProfilController extends Controller
             ]
         );
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CEK PASSWORD LAMA
-        |--------------------------------------------------------------------------
-        */
-
         if (
             !Hash::check(
                 $request->password_lama,
                 $admin->kata_sandi
             )
         ) {
-
             return back()
                 ->withErrors([
                     'password_lama' =>
@@ -155,26 +156,70 @@ class ProfilController extends Controller
                 ->withInput();
         }
 
+        $admin->kata_sandi = Hash::make(
+            $request->password_baru
+        );
 
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN PASSWORD BARU
-        |--------------------------------------------------------------------------
-        */
-
-        $admin->update([
-            'kata_sandi' =>
-                Hash::make(
-                    $request->password_baru
-                ),
-        ]);
-
+        $admin->save();
 
         return redirect()
             ->route('admin.profil.index')
             ->with(
                 'success',
                 'Password berhasil diperbarui.'
+            );
+    }
+
+    /**
+     * Update foto profil admin.
+     */
+    public function updateFoto(Request $request)
+    {
+        $admin = $request->user();
+
+        $request->validate(
+            [
+                'foto' => [
+                    'required',
+                    'image',
+                    'mimes:jpg,jpeg,png',
+                    'max:2048',
+                ],
+            ],
+            [
+                'foto.required' =>
+                    'Silakan pilih foto terlebih dahulu.',
+
+                'foto.image' =>
+                    'File harus berupa gambar.',
+
+                'foto.mimes' =>
+                    'Foto harus berformat JPG, JPEG, atau PNG.',
+
+                'foto.max' =>
+                    'Ukuran foto maksimal 2 MB.',
+            ]
+        );
+
+        if (
+            !empty($admin->foto) &&
+            Storage::disk('public')->exists($admin->foto)
+        ) {
+            Storage::disk('public')->delete($admin->foto);
+        }
+
+        $path = $request
+            ->file('foto')
+            ->store('foto-profil', 'public');
+
+        $admin->foto = $path;
+        $admin->save();
+
+        return redirect()
+            ->route('admin.profil.index')
+            ->with(
+                'success',
+                'Foto profil berhasil diperbarui.'
             );
     }
 }
