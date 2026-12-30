@@ -21,9 +21,15 @@ jobs:
           tools: composer
 
       - name: Install Composer dependencies
+        run: composer install --no-dev --prefer-dist --optimize-autoloader
+
+      - name: Cek folder vendor
         run: |
-          composer install --no-dev --prefer-dist --optimize-autoloader
-          composer dump-autoload -o
+          if [ ! -f "vendor/autoload.php" ]; then
+            echo "ERROR: vendor/autoload.php tidak ditemukan!"
+            exit 1
+          fi
+          echo "vendor/autoload.php ditemukan."
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -49,7 +55,6 @@ jobs:
           local-dir: ./
           exclude: |
             **/.git*
-            **/.git*/**
             **/.github/**
             **/node_modules/**
             **/tests/**
